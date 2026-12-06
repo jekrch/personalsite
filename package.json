@@ -5,11 +5,12 @@
   "version": "0.0.0",
   "scripts": {
     "start": "vite --port 3000",
+    "start:drafts": "VITE_DRAFTS=1 vite --port 3000",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist --dotfiles"
+    "deploy": "gh-pages -d dist --dotfiles --remove \"{**/*,**/.*}\""
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^6.6.0",

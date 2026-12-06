@@ -1,8 +1,9 @@
 import { CSSProperties, FC, ReactNode, useEffect, useRef, useState } from "react"
+import { Link } from "react-router-dom"
 import OffsetFrames from "./OffsetFrames"
 
 interface BannerProps {
-    /** URL the banner links to */
+    /** Where the banner links: a site path ("/music") or an external URL */
     href: string
     /** Main heading text */
     title: string
@@ -117,9 +118,8 @@ const Banner: FC<BannerProps> = ({
     const [ref, visible] = useRevealOnScroll<HTMLAnchorElement>()
 
     const handleClick = () => {
-        if (href.startsWith("#") || href.startsWith("/#")) {
-            // Let the default navigation happen (URL updates)
-            // Then immediately scroll to top
+        if (href.startsWith("/")) {
+            // Let the route change happen, then scroll to top
             requestAnimationFrame(() => {
                 window.scrollTo({
                     top: 0,
@@ -130,9 +130,9 @@ const Banner: FC<BannerProps> = ({
     }
 
     return (
-        <a
+        <Link
             ref={ref}
-            href={href}
+            to={href}
             onClick={handleClick}
             className={`group reveal relative block no-underline hover:no-underline focus-visible:outline-none ${visible ? "is-visible" : ""} ${className}`}
             style={{ ["--reveal-delay" as string]: `${revealDelay}ms` } as CSSProperties}
@@ -168,7 +168,7 @@ const Banner: FC<BannerProps> = ({
 
             {/* Same hover as the project carousel's featured screenshot */}
             <OffsetFrames className="opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100" />
-        </a>
+        </Link>
     )
 }
 

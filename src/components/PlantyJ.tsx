@@ -11,6 +11,9 @@ import TelegramChat from "./TelegramChat"
 import { plantyjChat } from "./telegramChats"
 import ProjectSources, { Integration, StackLayer, projectSourceSections } from "./ProjectSources"
 import SectionNav, { SectionHeading } from "./SectionNav"
+import { draft } from "./drafts"
+
+const Security = draft("PlantyJSecurity")
 
 const architectureChart = `flowchart TD
   user([User])
@@ -97,7 +100,7 @@ const PlantyJ: FC = () => {
       />
 
       <Container style={{ fontFamily: "helvetica", fontSize: 14 }} >
-        <SectionNav sections={[{ id: "overview", label: "Overview" }, { id: "architecture", label: "Architecture" }, ...projectSourceSections]} />
+        <SectionNav sections={[{ id: "overview", label: "Overview" }, { id: "architecture", label: "Architecture" }, ...(Security ? [{ id: "security", label: "Security" }] : []), ...projectSourceSections]} />
 
         <SectionHeading id="overview" title="Overview" />
         <p>
@@ -110,7 +113,7 @@ const PlantyJ: FC = () => {
         <ImageCarousel items={imagePaths} className="!min-h-[27em] !max-h-[30em]" />
 
         <p className="mt-4">
-        This is driven from a Telegram group. Jenny takes a picture of a plant with a short caption and it's deployed on the site as a static gallery entry, with the plant, its zone, and its tags parsed out of the caption. She can ask the bot a question about the collection (which natives are still missing a tag, which zones don't have a photo yet, what caption to use for a new posting) and it answers from a live rollup of every plant, zone, and photo. The agentic part is what happens when she describes a change in plain English, or just asks a question whose answer implies one. The bot drafts a numbered list of its own commands to make that change, and nothing is written until she replies with /confirm.
+        This is driven from a Telegram group. Jenny takes a picture of a plant with a short caption and it's deployed on the site as a static gallery entry, with the plant, its zone, and its tags parsed out of the caption. She can ask the bot a question about the collection (which natives are still missing a tag, which zones don't have a photo yet, what caption to use for a new posting) and it answers from a live rollup of every plant, zone, and photo. The agentic part is what happens when she describes a change in plain English, or just asks a question whose answer implies one. The bot drafts a numbered list of its own commands to make that change, and nothing is written until she replies with /confirm. The bot only answers our one group and an allowlist of Telegram accounts, and since the captions and notes it reads could carry instructions of their own, the model can't write anything itself: it can only propose commands from a fixed list, which run through the same handlers as typed commands once the person who asked confirms them.
         </p>
 
         <SectionHeading id="architecture" title="Architecture" className="mt-10" />
@@ -153,6 +156,8 @@ const PlantyJ: FC = () => {
         <p>
         After capturing a number of ecological relationships, I added a view that depicts them through a force directed graph, with every plant and animal as a node and typed edges running between them: host plant, pollinator, predator and prey, seed forager, fruit and nut consumer, and so on. The relationships and the relationship types themselves are managed from Telegram, so as Jenny records who eats what and which insect lays its eggs on which plant, the graph fills in with the food web she's been building in the yard. You can filter the graph down to a single relationship type, search for an organism, pan and zoom around it, and click any node to open the same detail panel the phylogenetic tree uses. The selected node is also stored in the URL, so you can link someone straight to a specific part of the web.
         </p>
+
+        {Security && <Security />}
 
         <p>
         It's turned out to be really useful for us. The Telegram first flow means Jenny can log a plant from the garden on her phone without thinking about anything behind it, and it's been great to have everything in the yard documented and searchable in one place. If you have questions or ideas for new features, feel free to reach out.

@@ -9,7 +9,7 @@ import { person, projects as siteProjects } from "../data/site";
 const projects = siteProjects.map(p => ({
   name: p.name,
   imageUrl: p.imageUrl,
-  pageLink: `/#${p.slug}`,
+  pageLink: `/${p.slug}`,
   url: p.url.replace(/^https?:\/\/(www\.)?/, ""),
   description: p.description,
   gallery: p.gallery,
@@ -48,7 +48,7 @@ const Home: FC = () => {
           as an object on the card. */}
       <div className="grid gap-[3rem] mb-4 md:grid-cols-2">
         <Banner
-          href="/#logiclectures"
+          href="/logiclectures"
           title="Logic Lectures"
           description="Slides from the intro course I designed and taught at UW–Madison."
         >
@@ -56,7 +56,7 @@ const Home: FC = () => {
         </Banner>
 
         <Banner
-          href="/#music"
+          href="/music"
           title="Music"
           revealDelay={100}
           motif={1}

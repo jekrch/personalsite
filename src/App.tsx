@@ -1,22 +1,20 @@
 import { Container, createRoot } from 'react-dom/client';
-import LogicLectures from "./components/LogicLectures"
-import ChordBuildr from "./components/ChordBuildr"
-import Music from "./components/Music"
-import EurovisionRanker from "./components/Eurovision"
-import Home from "./components/Home"
 import AppNavbar from "./components/AppNavbar"
 import SocialIconBar from "./components/SocialIconBar"
-import { HashRouter as Router, Routes, Route } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import "./App.css"
-import FilmClub from './components/FilmClub';
-import JuxtaGlobe from './components/JuxtaGlobe';
-import ModalChordBuildr from './components/ModalChordBuildr';
 import GeometricBackground from './components/GeometricBackground';
-import GbMeter from './components/GbMeter';
-import ComicSnaps from './components/ComicSnaps';
-import PlantyJ from './components/PlantyJ';
 import PageTransition from './components/PageTransition';
 import RouteMeta from './components/RouteMeta';
+import { pages } from './routes';
+
+// The site used HashRouter until 2026-11, so links to it in the wild look like
+// /#plantyj or /#/plantyj. Move those onto the real path before routing.
+// Only known slugs, so an in-page anchor can never be mistaken for a route.
+const legacy = window.location.pathname === "/" && window.location.hash.match(/^#\/?([\w-]*)\/?$/);
+if (legacy && legacy[1] in pages) {
+  window.history.replaceState(null, "", `/${legacy[1]}${window.location.search}`);
+}
 
 const rootElement = document.getElementById('root') as Container;
 const root = createRoot(rootElement);
@@ -35,17 +33,9 @@ root.render(
       <div className="app content-max-width">
         <PageTransition>
           <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/logiclectures" element={<LogicLectures />} />
-            <Route path="/chordbuildr" element={<ChordBuildr />} />
-            <Route path="/modal-chordbuildr" element={<ModalChordBuildr />} />
-            <Route path="/eurovision-ranker" element={<EurovisionRanker />} />
-            <Route path="/music" element={<Music />} />
-            <Route path="/criterion-club" element={<FilmClub />} />
-            <Route path="/juxtaglobe" element={<JuxtaGlobe />} />
-            <Route path="/gb-meter" element={<GbMeter />} />
-            <Route path="/comic-snaps" element={<ComicSnaps />} />
-            <Route path="/plantyj" element={<PlantyJ />} />
+            {Object.entries(pages).map(([slug, Page]) => (
+              <Route key={slug} path={`/${slug}`} element={<Page />} />
+            ))}
           </Routes>
         </PageTransition>
       </div>

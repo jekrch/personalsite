@@ -118,7 +118,7 @@ export const projects: Project[] = [
     startYear: 2025,
     description: "Collect comic panels with neural-network image analysis.",
     summary:
-      "A zero-cost gallery of comic panels posted through a Telegram bot and a Cloudflare Worker that commits straight to GitHub. A Python pipeline in GitHub Actions computes SigLIP, DINOv2 and VGG-16 style embeddings, perceptual hashes and colour features for similarity browsing, and an LLM agent (Gemini with function calling, Cloudflare Queues) answers questions, proposes edits behind /confirm, and judges automated photo restorations.",
+      "A zero-cost gallery of comic panels posted through a Telegram bot and a Cloudflare Worker that commits straight to GitHub. A Python pipeline in GitHub Actions computes SigLIP, DINOv2, VGG-16 and CSD style embeddings, perceptual hashes and colour features for similarity browsing, and an LLM agent (Gemini with function calling, Cloudflare Queues) answers questions, proposes edits behind /confirm, and judges automated photo restorations.",
     tech: ["React 19", "TypeScript", "Cloudflare Workers", "Cloudflare Queues", "Gemini", "GitHub Actions", "Python", "PyTorch", "Hugging Face Transformers", "OpenCV", "WebGL"],
     imageUrl: "/images/comicSnaps1.png",
     gallery: [

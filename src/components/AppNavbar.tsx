@@ -12,12 +12,11 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLinkedin, faGithub } from '@fortawesome/free-brands-svg-icons';
 import classNames from "classnames";
 import { Sling as Hamburger } from 'hamburger-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 interface NavbarState {
   isOpen: boolean;
   currentAnimation: string;
-  currentPath: string;
 }
 
 interface NavItemConfig {
@@ -52,8 +51,9 @@ const AppNavbar: FC = () => {
   const [state, setState] = useState<NavbarState>({
     isOpen: false,
     currentAnimation: '',
-    currentPath: ''
   });
+
+  const { pathname } = useLocation();
 
   const [indicatorPos, setIndicatorPos] = useState<IndicatorPosition>({
     top: 0,
@@ -68,32 +68,12 @@ const AppNavbar: FC = () => {
   const navContainerRef = useRef<HTMLDivElement>(null);
   const navItemRefs = useRef<Map<string, HTMLElement>>(new Map());
 
-  const updateCurrentPath = useCallback(() => {
-    const path = window.location.pathname + window.location.hash;
-    setState(prev => ({ ...prev, currentPath: path }));
-  }, []);
-
+  // Internal links are plain paths ("/music"); the trailing slash GitHub
+  // Pages can add is ignored.
   const isLinkActive = useCallback((href: string): boolean => {
-    const { currentPath } = state;
-
-    // Handle external links (never active on this site)
-    if (href.startsWith('http') && !href.includes(window.location.hostname)) {
-      return window.location.href === href;
-    }
-
-    // Handle hash links like "/#music"
-    if (href.startsWith('/#')) {
-      const hash = href.substring(1); // Remove leading "/"
-      return currentPath === href || currentPath.endsWith(hash);
-    }
-
-    // Handle root
-    if (href === '/#' || href === '/') {
-      return currentPath === '/' || currentPath === '/#' || currentPath === '/#/' || currentPath === '';
-    }
-
-    return currentPath === href;
-  }, [state.currentPath]);
+    if (!href.startsWith('/')) return false;
+    return (pathname.replace(/\/+$/, '') || '/') === href;
+  }, [pathname]);
 
   // Update indicator position when active link changes
   const updateIndicatorPosition = useCallback(() => {
@@ -162,7 +142,7 @@ const AppNavbar: FC = () => {
         window.removeEventListener('resize', handleResize);
       };
     }
-  }, [state.currentPath, state.isOpen, updateIndicatorPosition]);
+  }, [pathname, state.isOpen, updateIndicatorPosition]);
 
   const triggerLogoAnimation = useCallback((animationName: string, duration: number) => {
     setState(prev => ({ ...prev, currentAnimation: animationName }));
@@ -180,24 +160,17 @@ const AppNavbar: FC = () => {
 
   const handleNavClick = useCallback((item: NavItemConfig) => {
     if (item.animation) triggerLogoAnimation(item.animation, 1000);
+  }, [triggerLogoAnimation]);
 
-    // Update path and indicator after a small delay to allow navigation
-    setTimeout(() => {
-      updateCurrentPath();
-      updateIndicatorPosition();
-    }, 50);
-  }, [triggerLogoAnimation, updateCurrentPath, updateIndicatorPosition]);
-
-  // The logo routes home through the router instead of a raw href="/#".
-  // As a plain anchor, the browser handled the empty fragment itself:
-  // it jumped the old page to the top before React swapped in Home, which
-  // read as the whole page blinking. Scrolling here, in the same click task
-  // as the route change, lets both land in one paint.
+  // The logo routes home through the router instead of a raw anchor, and
+  // scrolls in the same click task as the route change so both land in one
+  // paint. (As a plain href="/#" under the old HashRouter, the browser jumped
+  // the old page to the top before React swapped in Home, which read as the
+  // whole page blinking.)
   const handleBrandClick = useCallback(() => {
     triggerLogoAnimation('bouncy-animation', 1000);
     window.scrollTo({ top: 0, behavior: 'instant' });
-    setTimeout(updateCurrentPath, 50);
-  }, [triggerLogoAnimation, updateCurrentPath]);
+  }, [triggerLogoAnimation]);
 
   // Register a nav item ref
   const setNavItemRef = useCallback((href: string, element: HTMLElement | null) => {
@@ -210,26 +183,15 @@ const AppNavbar: FC = () => {
 
   useEffect(() => {
     triggerLogoAnimation('tada-animation', 1000);
-    updateCurrentPath();
-
-    // Listen for hash changes
-    window.addEventListener('hashchange', updateCurrentPath);
-    // Listen for popstate (back/forward navigation)
-    window.addEventListener('popstate', updateCurrentPath);
-
-    return () => {
-      window.removeEventListener('hashchange', updateCurrentPath);
-      window.removeEventListener('popstate', updateCurrentPath);
-    };
-  }, [triggerLogoAnimation, updateCurrentPath]);
+  }, [triggerLogoAnimation]);
 
   const navCategories: NavCategory[] = [
     {
       name: "Personal",
       allowTwoColLinks: false,
       items: [
-        { href: "/#logiclectures", text: "logic lectures", animation: "side-to-side-animation" },
-        { href: "/#music", text: "music", animation: "bouncy-dance-animation" },
+        { href: "/logiclectures", text: "logic lectures", animation: "side-to-side-animation" },
+        { href: "/music", text: "music", animation: "bouncy-dance-animation" },
         { href: "https://comics.jacobkrch.com", text: "top comics from 2025", animation: "bouncy-dance-animation" },
       ]
     },
@@ -237,14 +199,14 @@ const AppNavbar: FC = () => {
       name: "Projects",
       allowTwoColLinks: true,
       items: [
-        { href: "/#eurovision-ranker", text: "eurovision ranker", animation: "shiver-animation" },
-        { href: "/#chordbuildr", text: "chord buildr", animation: "rotate-animation" },
-        { href: "/#modal-chordbuildr", text: "modal buildr", animation: "bouncy-dance-animation" },
-        { href: "/#criterion-club", text: "criterion club", animation: "shiver-animation" },
-        { href: "/#juxtaglobe", text: "juxta globe", animation: "side-to-side-animation" },
-        { href: "/#gb-meter", text: "gb meter", animation: "shiver-animation" },
-        { href: "/#comic-snaps", text: "comic snaps", animation: "bouncy-dance-animation" },
-        { href: "/#plantyj", text: "plantyJ", animation: "rotate-animation" },
+        { href: "/eurovision-ranker", text: "eurovision ranker", animation: "shiver-animation" },
+        { href: "/chordbuildr", text: "chord buildr", animation: "rotate-animation" },
+        { href: "/modal-chordbuildr", text: "modal buildr", animation: "bouncy-dance-animation" },
+        { href: "/criterion-club", text: "criterion club", animation: "shiver-animation" },
+        { href: "/juxtaglobe", text: "juxta globe", animation: "side-to-side-animation" },
+        { href: "/gb-meter", text: "gb meter", animation: "shiver-animation" },
+        { href: "/comic-snaps", text: "comic snaps", animation: "bouncy-dance-animation" },
+        { href: "/plantyj", text: "plantyJ", animation: "rotate-animation" },
       ]
     }
   ];
@@ -338,7 +300,9 @@ const AppNavbar: FC = () => {
                           return (
                             <NavItem key={item.href}>
                               <NavLink
-                                href={item.href}
+                                {...(item.href.startsWith('/')
+                                  ? { tag: Link, to: item.href }
+                                  : { href: item.href })}
                                 innerRef={(el: HTMLElement | null) => setNavItemRef(item.href, el)}
                                 onClick={() => handleNavClick(item)}
                                 className={classNames(

@@ -9,6 +9,9 @@ import PageHeader from "./PageHeader"
 import MermaidDiagram from "./MermaidDiagram"
 import ProjectSources, { Integration, StackLayer, projectSourceSections } from "./ProjectSources"
 import SectionNav, { SectionHeading } from "./SectionNav"
+import { draft } from "./drafts"
+
+const Security = draft("FilmClubSecurity")
 
 const architectureChart = `flowchart TD
   user([Browser])
@@ -83,7 +86,7 @@ const FilmClub: FC = () => {
       />
 
       <Container style={{ fontFamily: "helvetica", fontSize: 14 }}>
-        <SectionNav sections={[{ id: "overview", label: "Overview" }, { id: "architecture", label: "Architecture" }, ...projectSourceSections]} />
+        <SectionNav sections={[{ id: "overview", label: "Overview" }, { id: "architecture", label: "Architecture" }, ...(Security ? [{ id: "security", label: "Security" }] : []), ...projectSourceSections]} />
 
         <SectionHeading id="overview" title="Overview" />
         <p>
@@ -111,9 +114,11 @@ const FilmClub: FC = () => {
         Before each build, CI adds films members submitted (with details from OMDb and TMDb), merges member edits into the film data, and caches posters for films that only appear on members' lists and watch logs.
         </p>
 
-        <p className="mb-4">
-        The Worker handles the writes, token checks, and an OMDb search proxy that keeps the API key off the client. The list of member emails is a Worker secret, since the repo is public, and an account that isn't on it can't save.
-        </p>
+        {Security ? <Security /> : (
+          <p className="mb-4">
+          The Worker handles the writes, token checks, and an OMDb search proxy that keeps the API key off the client. The list of member emails is a Worker secret, since the repo is public, and an account that isn't on it can't save.
+          </p>
+        )}
 
         <ProjectSources integrations={integrations} stack={stack} />
       </Container>

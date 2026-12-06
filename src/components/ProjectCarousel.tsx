@@ -4,6 +4,7 @@ import {
   CarouselItem,
   CarouselControl,
 } from "reactstrap";
+import { Link } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import OffsetFrames from "./OffsetFrames";
 
@@ -926,8 +927,8 @@ const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages 
 
       {/* Project content - contained within bounds to not overlap controls */}
       <div className="relative z-[5] flex flex-col items-center justify-start h-[460px] sm:h-[520px] min-h-[340px] px-8 pb-8 pointer-events-none">
-        <a
-          href={project.pageLink || '#'}
+        <Link
+          to={project.pageLink || '#'}
           className="group cursor-pointer no-underline hover:no-underline focus-visible:outline-none flex flex-col items-center pointer-events-auto h-full sm:h-auto"
           onClick={(e) => {
             // If it's an external URL without pageLink, open in new tab
@@ -935,8 +936,8 @@ const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages 
               e.preventDefault();
               window.open(project.url.startsWith('http') ? project.url : `https://${project.url}`, '_blank');
             }
-            // If it's a local hash link, scroll to top after navigation
-            else if (project.pageLink?.startsWith('#') || project.pageLink?.startsWith('/#')) {
+            // If it's a page on this site, scroll to top after navigation
+            else if (project.pageLink?.startsWith('/')) {
               requestAnimationFrame(() => {
                 window.scrollTo({
                   top: 0,
@@ -986,7 +987,7 @@ const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages 
               </div>
             </div>
           )}
-        </a>
+        </Link>
       </div>
     </CarouselItem>
    );

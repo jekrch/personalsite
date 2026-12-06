@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react-swc'
 import seo from './seo'
 
 export default defineConfig({
-  base: './',
+  // absolute, so assets resolve from any path the router serves (and from 404.html)
+  base: '/',
   plugins: [react(), seo()],
 })
