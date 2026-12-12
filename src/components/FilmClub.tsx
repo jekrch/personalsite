@@ -64,13 +64,13 @@ const integrations: Integration[] = [
 ]
 
 const stack: StackLayer[] = [
-  { layer: "Frontend", tech: "React 19, TypeScript, Vite, React Router" },
+  { layer: "Frontend", tech: "React 19, TypeScript 7, Vite 8 (Rolldown), React Router" },
   { layer: "UI & visualization", tech: "Tailwind CSS 4, Framer Motion, Swiper, Highcharts (stats), React Flow + dagre (film connection graph), react-markdown, Heroicons" },
   { layer: "Editing", tech: "Cloudflare Worker (Wrangler), jose (JWT verification), Google sign-in" },
   { layer: "Data pipeline", tech: "GitHub Actions on a twice-daily cron and on push, Python (pandas, requests)" },
   { layer: "Storage", tech: "JSON committed to the GitHub repo; Worker and CI write separate files, merged at build" },
   { layer: "Hosting", tech: "GitHub Pages (custom domain), installable PWA via vite-plugin-pwa" },
-  { layer: "Tooling & tests", tech: "Bun, Jest, Testing Library, ESLint, Prettier" },
+  { layer: "Tooling & tests", tech: "Bun, Jest, Testing Library, Oxlint, Prettier" },
 ]
 
 const FilmClub: FC = () => {
