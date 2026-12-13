@@ -13,7 +13,7 @@ import SectionNav, { SectionHeading } from "./SectionNav"
 const architectureChart = `flowchart TD
   user([Browser])
   wiki[Wikipedia]
-  scraper[eurovision-scraper: Scrapy]
+  scraper[eurovision-scraper: Go]
   scripts[Data scripts: Python · Go]
   ranker[(eurovision-ranker repo)]
   pages[GitHub Pages: React SPA + CSVs]
@@ -76,7 +76,7 @@ const stack: StackLayer[] = [
   { layer: "Frontend", tech: "React 18, TypeScript, Vite" },
   { layer: "UI & state", tech: "Tailwind CSS 3, Redux Toolkit, Headless UI, @hello-pangea/dnd (drag-and-drop), React Joyride (tour), React Simple Maps (heat map), Font Awesome" },
   { layer: "Ranking state", tech: "Encoded in the URL so rankings are shareable without an account; pako for compressed sorter state" },
-  { layer: "Contest data", tech: "CSV files parsed in the browser with PapaParse; Python and Go scripts to maintain them; Scrapy spiders (eurovision-scraper) to collect contest data from Wikipedia" },
+  { layer: "Contest data", tech: "CSV files parsed in the browser with PapaParse; Python and Go scripts to maintain them; a Go scraper (eurovision-scraper) that collects contest data from Wikipedia and checks every scoreboard against the published totals" },
   { layer: "Accounts API", tech: "Go, gorilla/mux, pgx, golang-migrate, JWT auth; PostgreSQL 16 (saved rankings and groups)" },
   { layer: "Hosting", tech: "GitHub Pages (custom domain), installable PWA via vite-plugin-pwa; API in Docker on a DigitalOcean droplet (provisioned with Terraform) behind Caddy, image built to GHCR by GitHub Actions" },
   { layer: "Tooling & tests", tech: "Bun, Vitest, Testing Library, ESLint, Prettier" },
@@ -111,7 +111,7 @@ const EurovisionRanker: FC = () => {
         <ImageCarousel items={imagePaths} className="min-h-[20em] lg:min-h-[35em] md:min-h-[35em] sm:min-h-[25em] max-sm:min-h-[25em]" />
         <SectionHeading id="architecture" title="Architecture" className="mt-10" />
         <p>
-          The ranker is a static React app on GitHub Pages. Its contest data comes from my <a href="https://github.com/jekrch/eurovision-scraper" target="_blank" rel="noopener noreferrer">eurovision-scraper</a>, a set of Scrapy spiders that crawl Wikipedia, and Python and Go scripts turn that output into the CSV files the app ships with. Rankings live in the URL, so the API is only needed for optional accounts with saved rankings and groups. It's written in Go and lives in a private repo.
+          The ranker is a static React app on GitHub Pages. Its contest data comes from my <a href="https://github.com/jekrch/eurovision-scraper" target="_blank" rel="noopener noreferrer">eurovision-scraper</a>, a Go tool that reads each contest's Wikipedia article and checks every scoreboard against the published totals, and Python and Go scripts turn that output into the CSV files the app ships with. Rankings live in the URL, so the API is only needed for optional accounts with saved rankings and groups. It's written in Go and lives in a private repo.
         </p>
         <p>
           To keep hosting cheap, the API, Postgres 16, and Caddy (for TLS) run on one small DigitalOcean droplet. Terraform in a private repo provisions it with a firewall, a reserved IP, and a block volume for the database, and cloud-init sets up Docker Compose on first boot.

@@ -97,8 +97,8 @@ export const projects: Project[] = [
     startYear: 2022,
     description: "Rank and share Eurovision contestants from every year.",
     summary:
-      "A web app for ranking Eurovision contestants from every contest since 1956, with rankings encoded in the URL so they can be shared without an account. Contest data is scraped from Wikipedia with Scrapy; optional accounts are served by a Go API on PostgreSQL 16, deployed as a Docker image from GitHub Actions to a Terraform-provisioned DigitalOcean droplet behind Caddy.",
-    tech: ["React", "TypeScript", "Redux Toolkit", "Go", "PostgreSQL", "JWT", "Docker", "Terraform", "DigitalOcean", "GitHub Actions", "Scrapy", "PWA"],
+      "A web app for ranking Eurovision contestants from every contest since 1956, with rankings encoded in the URL so they can be shared without an account. Contest data is scraped from Wikipedia with a Go scraper; optional accounts are served by a Go API on PostgreSQL 16, deployed as a Docker image from GitHub Actions to a Terraform-provisioned DigitalOcean droplet behind Caddy.",
+    tech: ["React", "TypeScript", "Redux Toolkit", "Go", "PostgreSQL", "JWT", "Docker", "Terraform", "DigitalOcean", "GitHub Actions", "PWA"],
     imageUrl: "/images/eurovision-ranker3.png",
     gallery: [
       "/images/eurovision-ranker1.png",
