@@ -94,4 +94,4 @@ A browser tool for building, playing and sharing chord progressions, with guitar
 
 - [Logic Lectures](https://www.jacobkrch.com/logiclectures): Lecture slides and syllabus from the introductory symbolic logic course Jacob designed and taught as a graduate student at the University of Wisconsin–Madison.
 - [Music](https://www.jacobkrch.com/music): Short songs Jacob has recorded between bands.
-- [My top 10 comics of 2025](https://comics.jacobkrch.com)
+- [My top 10 comics of 2026](https://comics.jacobkrch.com)
