@@ -1,6 +1,6 @@
-import { FC, useCallback, useEffect, useRef, useState } from "react"
-import mermaid from "mermaid"
+import { FC, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import MermaidViewer, { DOT_GRID, CheckIcon, CopyIcon, ExpandIcon, ExternalIcon } from "./MermaidViewer"
+import { trackRender } from "../utils/diagramRenders"
 
 // Shared with Mermaid Live so a diagram opens there looking like it does here
 const THEME_CONFIG = {
@@ -20,11 +20,38 @@ const THEME_CONFIG = {
   },
 } as const
 
-mermaid.initialize({
-  startOnLoad: false,
-  securityLevel: "loose",
-  ...THEME_CONFIG,
-})
+type Mermaid = typeof import("mermaid").default
+
+// Mermaid is most of a megabyte, so it loads with the first diagram rather
+// than with the site. A failed load is forgotten so a retry can try again.
+let mermaidLoad: Promise<Mermaid> | undefined
+const loadMermaid = () =>
+  (mermaidLoad ??= import("mermaid")
+    .then(({ default: mermaid }) => {
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "loose",
+        // Otherwise a failed render leaves mermaid's "Syntax error" bomb
+        // stranded at the bottom of <body>; we show our own fallback
+        suppressErrorRendering: true,
+        ...THEME_CONFIG,
+      })
+      return mermaid
+    })
+    .catch(err => {
+      mermaidLoad = undefined
+      throw err
+    }))
+
+// Edge labels read better on a light chip than straight over the lines
+const styleSvg = (svg: string) =>
+  svg.replace(
+    "</svg>",
+    `<style>
+      .edgeLabel text, .edgeLabels text, g.edgeLabel text { fill: #1f2937 !important; font-weight: 500 !important; }
+      .edgeLabel rect, .edgeLabel .labelBkg, .edgeLabels rect { fill: rgba(255,255,255,0.85) !important; stroke: none !important; }
+    </style></svg>`,
+  )
 
 const LIVE_CONFIG = JSON.stringify(THEME_CONFIG, null, 2)
 
@@ -82,6 +109,9 @@ const FOOT_BTN =
 
 const FOOT_LABEL = "hidden xs:inline"
 
+const RETRY_BTN =
+  "flex h-[2.25rem] items-center rounded-[2px] border-[1px] border-solid border-[rgba(91,133,146,0.35)] bg-white px-[0.75rem] text-[0.65rem] font-semibold uppercase tracking-wider text-gray-600 transition-colors duration-150 hover:bg-[rgba(91,133,146,0.1)] hover:text-jk-teal focus-visible:bg-[rgba(91,133,146,0.1)] focus-visible:text-jk-teal focus-visible:outline-none"
+
 interface MermaidDiagramProps {
   chart: string
   // Names the diagram in its caption and in the zoom viewer
@@ -91,57 +121,72 @@ interface MermaidDiagramProps {
 
 const MermaidDiagram: FC<MermaidDiagramProps> = ({ chart, title = "Architecture", className = "" }) => {
   const [svg, setSvg] = useState<string>("")
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const [isOpen, setIsOpen] = useState(false)
   const idRef = useRef(`mermaid-${Math.random().toString(36).slice(2, 11)}`)
   const source = chart.trim()
   const [copied, copy] = useCopy(source)
-  const liveUrl = liveEditorUrl(source)
+  const liveUrl = useMemo(() => liveEditorUrl(source), [source])
 
   useEffect(() => {
     let cancelled = false
-    mermaid
-      .render(idRef.current, chart)
+    setFailed(false)
+    const job = loadMermaid()
+      .then(mermaid => mermaid.render(idRef.current, chart))
       .then(({ svg }) => {
-        if (cancelled) return
-        const styled = svg.replace(
-          "</svg>",
-          `<style>
-            .edgeLabel text, .edgeLabels text, g.edgeLabel text { fill: #1f2937 !important; font-weight: 500 !important; }
-            .edgeLabel rect, .edgeLabel .labelBkg, .edgeLabels rect { fill: rgba(255,255,255,0.85) !important; stroke: none !important; }
-          </style></svg>`,
-        )
-        setSvg(styled)
+        if (!cancelled) setSvg(styleSvg(svg))
       })
-      .catch((err) => {
+      .catch(err => {
         console.error("Mermaid render error:", err)
+        if (!cancelled) setFailed(true)
       })
+    trackRender(job)
     return () => {
       cancelled = true
     }
-  }, [chart])
+  }, [chart, attempt])
 
   const open = useCallback(() => setIsOpen(true), [])
   const close = useCallback(() => setIsOpen(false), [])
+  const retry = useCallback(() => setAttempt(n => n + 1), [])
 
   return (
     <figure className={`mx-0 mb-[2.25rem] mt-[1.75rem] overflow-hidden rounded-[2px] border-[1px] border-solid border-[rgba(91,133,146,0.22)] bg-white shadow-[0_1px_3px_rgba(38,50,54,0.06)] ${className}`}>
-      <button
-        type="button"
-        onClick={open}
-        disabled={!svg}
-        aria-label={`Open ${title} diagram in zoom viewer`}
-        className={`group relative block w-full cursor-zoom-in border-0 focus-visible:outline-offset-[-4px] p-[1.25rem] sm:p-[1.75rem] ${svg ? "" : "min-h-[12rem]"}`}
-        style={DOT_GRID}
-      >
+      {failed && !svg ? (
         <div
-          className="flex justify-center [&_svg]:h-auto [&_svg]:max-w-full"
-          dangerouslySetInnerHTML={{ __html: svg }}
-        />
-        <span className="pointer-events-none absolute right-[0.625rem] top-[0.625rem] flex items-center gap-[0.375rem] rounded-[2px] bg-[rgba(91,133,146,0.92)] px-[0.5rem] py-[0.3125rem] text-[0.65rem] font-semibold uppercase tracking-wider text-white opacity-[0] shadow-[0_2px_6px_rgba(38,50,54,0.18)] transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
-          <ExpandIcon className="size-[0.75rem]" />
-          Zoom
-        </span>
-      </button>
+          className="flex min-h-[12rem] flex-col items-center justify-center gap-[0.75rem] p-[1.25rem] text-center sm:p-[1.75rem]"
+          style={DOT_GRID}
+          role="alert"
+        >
+          <p className="m-0 text-[0.8rem] text-gray-600">This diagram didn't load.</p>
+          <button
+            type="button"
+            onClick={retry}
+            className={RETRY_BTN}
+          >
+            Try again
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={open}
+          disabled={!svg}
+          aria-label={`Open ${title} diagram in zoom viewer`}
+          className={`group relative block w-full cursor-zoom-in border-0 focus-visible:outline-offset-[-4px] p-[1.25rem] sm:p-[1.75rem] ${svg ? "" : "min-h-[12rem]"}`}
+          style={DOT_GRID}
+        >
+          <div
+            className="flex justify-center [&_svg]:h-auto [&_svg]:max-w-full"
+            dangerouslySetInnerHTML={{ __html: svg }}
+          />
+          <span className="pointer-events-none absolute right-[0.625rem] top-[0.625rem] flex items-center gap-[0.375rem] rounded-[2px] bg-[rgba(91,133,146,0.92)] px-[0.5rem] py-[0.3125rem] text-[0.65rem] font-semibold uppercase tracking-wider text-white opacity-[0] shadow-[0_2px_6px_rgba(38,50,54,0.18)] transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+            <ExpandIcon className="size-[0.75rem]" />
+            Zoom
+          </span>
+        </button>
+      )}
 
       <figcaption className="flex items-center justify-end gap-[0.125rem] border-t-[1px] border-solid border-[rgba(91,133,146,0.18)] bg-[rgba(91,133,146,0.04)] px-[0.25rem]">
 

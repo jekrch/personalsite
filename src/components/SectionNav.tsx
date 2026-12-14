@@ -1,5 +1,6 @@
 import { FC, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
+import { diagramsSettled } from "../utils/diagramRenders"
 
 export interface NavSection {
   id: string
@@ -94,12 +95,20 @@ const SectionNav: FC<SectionNavProps> = ({ sections }) => {
   useEffect(() => {
     const id = searchParams.get("section")
     if (!id) return
-    // wait for the carousel and mermaid diagrams to settle before jumping
-    const timer = setTimeout(() => {
+    // wait for the carousel and mermaid diagrams to settle before jumping; the
+    // diagrams start rendering in effects that run after this one, so check
+    // for them only once the timer fires
+    let cancelled = false
+    const timer = setTimeout(async () => {
+      await diagramsSettled()
+      if (cancelled) return
       pinSection(id)
       scrollToSection(id, "auto")
     }, 400)
-    return () => clearTimeout(timer)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
     // only on first load; clicks scroll directly
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

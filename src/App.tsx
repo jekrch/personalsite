@@ -16,6 +16,21 @@ if (legacy && legacy[1] in pages) {
   window.history.replaceState(null, "", `/${legacy[1]}${window.location.search}`);
 }
 
+// Each deploy replaces the hashed chunks and gh-pages deletes the old ones, so a
+// tab opened before a deploy (or a page GitHub's CDN still has cached) asks for
+// lazy chunks that are gone, mermaid's among them. Reload once onto the new
+// build; the timestamp stops a reload loop if the chunk is missing for real.
+window.addEventListener('vite:preloadError', () => {
+  const key = 'jk:chunk-reload';
+  try {
+    if (Date.now() - Number(sessionStorage.getItem(key)) < 30_000) return;
+    sessionStorage.setItem(key, String(Date.now()));
+  } catch {
+    return;
+  }
+  window.location.reload();
+});
+
 const rootElement = document.getElementById('root') as Container;
 const root = createRoot(rootElement);
 

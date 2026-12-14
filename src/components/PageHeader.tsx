@@ -1,6 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { Container } from 'reactstrap';
-import WaterFlush from './WaterFlush';
+
+// Lazy so matter-js (~80 KB) stays out of the main bundle; while the flag below
+// is off it's never fetched at all.
+const WaterFlush = lazy(() => import('./WaterFlush'));
 
 // Scattering-particles animation in the header bar. Disabled for now; flip to
 // true to bring it back.
@@ -31,7 +34,11 @@ const PageHeader = ({ mainLink, mainLinkText, githubLink, githubText, startYear,
 
   return (
     <div className="border-t border-b border-jk-teal bg-white py-[1em] mb-6 relative w-screen left-1/2 -translate-x-1/2 -mt-[1.3em] overflow-hidden">
-      {SHOW_WATER_FLUSH && <WaterFlush delayMs={1000} particleCount={10} />}
+      {SHOW_WATER_FLUSH && (
+        <Suspense fallback={null}>
+          <WaterFlush delayMs={1000} particleCount={10} />
+        </Suspense>
+      )}
       <Container style={{ fontFamily: "helvetica", fontSize: 14 }} className="items-center">
         <div className="flex items-center justify-center">
           <div className="flex items-center gap-2 mr-3">
