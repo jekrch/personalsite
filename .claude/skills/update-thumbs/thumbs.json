@@ -23,6 +23,7 @@
           "file": "filmclub2.png",
           "note": "Almanac: founded header, watch-time/films-logged cards, country-of-origin chart",
           "path": "/#/almanac",
+          "viewport": { "width": 1560, "height": 900 },
           "waitFor": "text=Films by Country of Origin",
           "clip": {
             "top": "text=The Almanac",
