@@ -1,4 +1,5 @@
 import { CSSProperties, FC } from "react"
+import { responsiveImage, sizesForHeight } from "../utils/images"
 
 // Objects for the home page Banners. Each lines up with the card's text on
 // the left (via the Banner's --pad), runs off the card's right (and sometimes
@@ -93,7 +94,7 @@ export const Waveform: FC<{
 export const MiniPlayer: FC<{ src: string }> = ({ src }) => (
     <div className="absolute left-[var(--pad)] right-[-1rem] bottom-[var(--pad)] flex items-end gap-[0.75rem]">
         <img
-            src={src}
+            {...responsiveImage(src, "80px")}
             alt=""
             loading="lazy"
             className="h-20 w-20 flex-none rounded-[2px] object-cover shadow-lg shadow-black/40"
@@ -124,7 +125,7 @@ export const ComicPile: FC<{ pages: string[] }> = ({ pages }) => (
         {pages.map((src, i) => (
             <img
                 key={src}
-                src={src}
+                {...responsiveImage(src, sizesForHeight(src, [[768, 176], [0, 144]]))}
                 alt=""
                 loading="lazy"
                 className={`h-[9rem] md:h-[11rem] w-auto flex-none origin-bottom rounded-[2px] shadow-lg shadow-black/40 transition-transform duration-300 ease-out ${i > 0 ? "-ml-12" : "hidden sm:block"} ${PILE_POSES[i % PILE_POSES.length]}`}

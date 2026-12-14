@@ -13,6 +13,7 @@ import { faLinkedin, faGithub } from '@fortawesome/free-brands-svg-icons';
 import classNames from "classnames";
 import { Sling as Hamburger } from 'hamburger-react';
 import { Link, useLocation } from 'react-router-dom';
+import { responsiveImage } from '../utils/images';
 
 interface NavbarState {
   isOpen: boolean;
@@ -162,15 +163,13 @@ const AppNavbar: FC = () => {
     if (item.animation) triggerLogoAnimation(item.animation, 1000);
   }, [triggerLogoAnimation]);
 
-  // The logo routes home through the router instead of a raw anchor, and
-  // scrolls in the same click task as the route change so both land in one
-  // paint. (As a plain href="/#" under the old HashRouter, the browser jumped
-  // the old page to the top before React swapped in Home, which read as the
-  // whole page blinking.)
+  // The logo routes home through the router instead of a raw anchor. Coming
+  // from another page, the route change opens home at the top (see
+  // utils/routeTransition.ts); already home, it scrolls back up.
   const handleBrandClick = useCallback(() => {
     triggerLogoAnimation('bouncy-animation', 1000);
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [triggerLogoAnimation]);
+    if (pathname === '/') window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [triggerLogoAnimation, pathname]);
 
   // Register a nav item ref
   const setNavItemRef = useCallback((href: string, element: HTMLElement | null) => {
@@ -235,7 +234,7 @@ const AppNavbar: FC = () => {
             onClick={handleBrandClick}
           >
             <img
-              src="/images/jacob-krch.png"
+              {...responsiveImage("/images/jacob-krch.png", "110px")}
               className={`h-[110px] w-[110px] object-cover my-[5px] z-50 ${state.currentAnimation}`}
               height="110"
               alt="Jacob Krch Logo"

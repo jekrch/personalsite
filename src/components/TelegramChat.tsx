@@ -1,6 +1,7 @@
 import { FC, useEffect, useRef, useState } from "react"
 
 import type { ChatMessage, ChatTranscript } from "./telegramChats"
+import { responsiveImage } from "../utils/images"
 
 const Bubble: FC<{
   message: ChatMessage
@@ -34,7 +35,7 @@ const Bubble: FC<{
       >
         {message.image && (
           <img
-            src={message.image}
+            {...responsiveImage(message.image, "(min-width: 640px) 24rem, 85vw")}
             alt=""
             loading="lazy"
             className="block max-h-60 w-full object-cover"
@@ -240,7 +241,7 @@ const TelegramChat: FC<TelegramChatProps> = ({ chat, className }) => {
         </svg>
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-jk-teal/30 text-base">
           {"image" in chat.avatar ? (
-            <img src={chat.avatar.image} alt="" className="h-5 w-5" />
+            <img {...responsiveImage(chat.avatar.image, "20px")} alt="" className="h-5 w-5" />
           ) : (
             chat.avatar.emoji
           )}

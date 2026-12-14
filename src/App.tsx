@@ -1,12 +1,14 @@
 import { Container, createRoot } from 'react-dom/client';
 import AppNavbar from "./components/AppNavbar"
 import SocialIconBar from "./components/SocialIconBar"
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { unstable_HistoryRouter as Router, Routes, Route } from 'react-router-dom'
+import { createBrowserHistory } from '@remix-run/router'
 import "./App.css"
 import GeometricBackground from './components/GeometricBackground';
 import PageTransition from './components/PageTransition';
 import RouteMeta from './components/RouteMeta';
 import { pages } from './routes';
+import { transitionRoute } from './utils/routeTransition';
 
 // The site used HashRouter until 2026-11, so links to it in the wild look like
 // /#plantyj or /#/plantyj. Move those onto the real path before routing.
@@ -31,11 +33,25 @@ window.addEventListener('vite:preloadError', () => {
   window.location.reload();
 });
 
+// BrowserRouter's own history, with every location change (links, the navbar,
+// back and forward) passed through transitionRoute, which animates the swap
+// between pages and handles their scroll.
+const history = createBrowserHistory({ v5Compat: true });
+const listen = history.listen.bind(history);
+history.listen = (listener) => {
+  let current = history.location;
+  return listen((update) => {
+    const from = current;
+    current = update.location;
+    transitionRoute(from, update, () => listener(update));
+  });
+};
+
 const rootElement = document.getElementById('root') as Container;
 const root = createRoot(rootElement);
 
 root.render(
-  <Router>
+  <Router history={history}>
     <RouteMeta />
     <div className="bg-dark pb-[2em] min-h-screen h-full relative app-wrapper bg-white">
       <GeometricBackground />

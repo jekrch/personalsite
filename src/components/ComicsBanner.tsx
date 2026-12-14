@@ -1,4 +1,8 @@
 import { FC, useState, useEffect } from "react"
+import { responsiveImage } from "../utils/images"
+
+// Each image fills half the card at 3x zoom: about 1.5x the card's width
+const COMIC_SIZES = "(min-width: 700px) 1050px, 150vw"
 
 const comicImages = [
   "/images/comics/assorted-crisis-events-1.jpg",
@@ -97,7 +101,7 @@ const ComicsBanner: FC = () => {
             {slots[0] && (
               <div className="absolute left-0 top-0 w-1/2 h-full overflow-hidden">
                 <img
-                  src={slots[0].src}
+                  {...responsiveImage(slots[0].src, COMIC_SIZES)}
                   alt=""
                   className="w-full h-full object-cover scale-[3] transition-all duration-1000"
                   style={{
@@ -114,7 +118,7 @@ const ComicsBanner: FC = () => {
             {slots[1] && (
               <div className="absolute right-0 top-0 w-1/2 h-full overflow-hidden">
                 <img
-                  src={slots[1].src}
+                  {...responsiveImage(slots[1].src, COMIC_SIZES)}
                   alt=""
                   className="w-full h-full object-cover scale-[3] transition-all duration-1000"
                   style={{

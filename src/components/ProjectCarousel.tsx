@@ -7,6 +7,15 @@ import {
 import { Link } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import OffsetFrames from "./OffsetFrames";
+import { preloadImage, responsiveImage, sizesForHeight, type ResponsiveImage } from "../utils/images";
+import { previousPathname } from "../utils/routeTransition";
+
+// Slots the carousel's images fill, for picking the right size of each
+// (see utils/images.ts). The content column is at most 700px wide.
+const HERO_SIZES = "(min-width: 560px) 28rem, 80vw";
+const BACKGROUND_SIZES = "(min-width: 700px) 700px, 100vw";
+// Strip tiles are 8rem tall, 11rem from the sm breakpoint
+const stripTile = (src: string) => responsiveImage(src, sizesForHeight(src, [[640, 176], [0, 128]]));
 
 interface ProjectItem {
   name: string;
@@ -139,7 +148,7 @@ const BottomCardStrip: FC<{ tiles: string[]; onLayout?: (layout: StripLayout | n
             {/* Whole screenshot at its natural aspect ratio — the tile height
                 is fixed and the width follows the image. */}
             <img
-              src={src}
+              {...stripTile(src)}
               alt=""
               decoding="async"
               className="h-full w-auto max-w-none"
@@ -399,41 +408,44 @@ const PRELOAD_CONCURRENCY = 4;
 
 // Fetch and decode every image the carousel will show, before it's needed,
 // so slides and strip tiles never pop in while they're on screen. Slides are
-// queued in carousel order (first slide first), each with its hero, then
-// its background, then its strip. The decoded images are held in a ref so
+// queued in carousel order starting from the open one, each with its hero,
+// then its background, then its strip, at the same sizes the slides render,
+// so the browser reuses the fetch. The decoded images are held in a ref so
 // the browser keeps them warm for the component's lifetime.
-const usePreloadImages = (projects: ProjectItem[], backgroundImages: string[]) => {
+const usePreloadImages = (projects: ProjectItem[], backgroundImages: string[], startIndex: number) => {
   const heldRef = useRef<HTMLImageElement[]>([]);
 
-  const urls: string[] = [];
+  const images: ResponsiveImage[] = [];
   const seen = new Set<string>();
-  const enqueue = (src: string | undefined) => {
+  const enqueue = (src: string | undefined, image: (src: string) => ResponsiveImage) => {
     if (src && !seen.has(src)) {
       seen.add(src);
-      urls.push(src);
+      images.push(image(src));
     }
   };
-  projects.forEach((project, index) => {
-    enqueue(project.imageUrl);
-    if (backgroundImages.length > 0) enqueue(backgroundImages[index % backgroundImages.length]);
-    project.gallery?.forEach(enqueue);
+  projects.forEach((_, i) => {
+    const index = (startIndex + i) % projects.length;
+    const project = projects[index];
+    enqueue(project.imageUrl, src => responsiveImage(src, HERO_SIZES));
+    if (backgroundImages.length > 0) {
+      enqueue(backgroundImages[index % backgroundImages.length], src => responsiveImage(src, BACKGROUND_SIZES));
+    }
+    project.gallery?.forEach(src => enqueue(src, stripTile));
   });
-  // Keyed on the URLs themselves, so a fresh-but-equal props array (like the
+  // Keyed on the content, so a fresh-but-equal props array (like the
   // `backgroundImages = []` default) doesn't restart the queue every render.
-  const urlsKey = urls.join('\n');
+  const imagesKey = JSON.stringify(images);
 
   useEffect(() => {
-    const queue = urlsKey ? urlsKey.split('\n') : [];
+    const queue: ResponsiveImage[] = JSON.parse(imagesKey);
     let cancelled = false;
     const held: HTMLImageElement[] = [];
     heldRef.current = held;
 
     const loadNext = (): Promise<void> => {
-      const src = queue.shift();
-      if (cancelled || !src) return Promise.resolve();
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = src;
+      const image = queue.shift();
+      if (cancelled || !image) return Promise.resolve();
+      const img = preloadImage(image);
       held.push(img);
       // decode() resolves once the image is fetched and ready to paint;
       // a failed image shouldn't stall the rest of the queue.
@@ -445,7 +457,7 @@ const usePreloadImages = (projects: ProjectItem[], backgroundImages: string[]) =
     return () => {
       cancelled = true;
     };
-  }, [urlsKey]);
+  }, [imagesKey]);
 };
 
 interface ProjectCarouselProps {
@@ -454,8 +466,13 @@ interface ProjectCarouselProps {
 }
 
 const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages = [] }) => {
-  usePreloadImages(projects, backgroundImages);
-  const [activeIndex, setActiveIndex] = useState<number>(0);
+  // Coming back from a project's page, open on that project, so its screenshot
+  // morphs back into the slide it came from (see utils/routeTransition.ts)
+  const [initialIndex] = useState(() =>
+    Math.max(0, projects.findIndex((p) => p.pageLink && p.pageLink === previousPathname()))
+  );
+  usePreloadImages(projects, backgroundImages, initialIndex);
+  const [activeIndex, setActiveIndex] = useState<number>(initialIndex);
   const [animating, setAnimating] = useState<boolean>(false);
   const [buttonsOverflow, setButtonsOverflow] = useState<boolean>(false);
   const [fadeLeft, setFadeLeft] = useState<boolean>(false);
@@ -910,7 +927,7 @@ const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages 
         {backgroundImages.length > 0 && (
           <>
             <img
-              src={getBackgroundImage(index)}
+              {...responsiveImage(getBackgroundImage(index), BACKGROUND_SIZES)}
               alt=""
               className="absolute inset-0 w-full h-full object-cover"
             />
@@ -931,19 +948,11 @@ const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages 
           to={project.pageLink || '#'}
           className="group cursor-pointer no-underline hover:no-underline focus-visible:outline-none flex flex-col items-center pointer-events-auto h-full sm:h-auto"
           onClick={(e) => {
-            // If it's an external URL without pageLink, open in new tab
+            // If it's an external URL without pageLink, open in new tab.
+            // (A page on this site opens at the top: see utils/routeTransition.ts)
             if (!project.pageLink && project.url) {
               e.preventDefault();
               window.open(project.url.startsWith('http') ? project.url : `https://${project.url}`, '_blank');
-            }
-            // If it's a page on this site, scroll to top after navigation
-            else if (project.pageLink?.startsWith('/')) {
-              requestAnimationFrame(() => {
-                window.scrollTo({
-                  top: 0,
-                  behavior: 'smooth',
-                });
-              });
             }
           }}
         >
@@ -955,7 +964,8 @@ const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages 
               behind an opaque image so it was invisible anyway. */}
           <div className="relative mb-6">
             <img
-              src={project.imageUrl}
+              {...responsiveImage(project.imageUrl, HERO_SIZES)}
+              data-vt-src={project.imageUrl}
               alt={project.name}
               className="block w-full max-w-[min(28rem,80vw)] h-auto object-contain rounded-sm shadow-lg shadow-black/40"
               style={{ maxHeight: '500px' }}
@@ -975,7 +985,10 @@ const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages 
             <div className="order-first w-full my-[1em] flex flex-col items-center sm:my-[1em] sm:w-auto">
               <div className="flex flex-col items-center gap-0.5 px-6 py-1.5">
                 {project.url && (
-                  <span className="text-white text-md leading-tight opacity-90 group-hover:opacity-100 transition-opacity">
+                  <span
+                    data-vt-text={project.url}
+                    className="text-white text-md leading-tight opacity-90 group-hover:opacity-100 transition-opacity"
+                  >
                     {project.url}
                   </span>
                 )}

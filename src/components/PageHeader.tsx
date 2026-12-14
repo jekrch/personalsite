@@ -1,5 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { Container } from 'reactstrap';
+import { arrivedByTransition } from '../utils/routeTransition';
 
 // Lazy so matter-js (~80 KB) stays out of the main bundle; while the flag below
 // is off it's never fetched at all.
@@ -21,7 +22,9 @@ interface PageHeaderProps {
 }
 
 const PageHeader = ({ mainLink, mainLinkText, githubLink, githubText, startYear, endYear }: PageHeaderProps) => {
-  const [isVisible, setIsVisible] = useState(false);
+  // Arriving through a view transition, the header is already in place (its
+  // link is what the home carousel's caption morphs into), so no slide-in
+  const [isVisible, setIsVisible] = useState(arrivedByTransition);
 
   useEffect(() => {
     // trigger animation shortly after component mounts
@@ -66,6 +69,7 @@ const PageHeader = ({ mainLink, mainLinkText, githubLink, githubText, startYear,
           </div>
           <a
             href={mainLink}
+            data-vt-text={mainLinkText}
             target="_blank"
             rel="noopener noreferrer"
             className={`

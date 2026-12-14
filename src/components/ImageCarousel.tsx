@@ -11,6 +11,20 @@ import classNames from "classnames";
 import { ImageViewer, type ViewerItem } from "@jekrch/react-viewport-lightbox";
 import "@jekrch/react-viewport-lightbox/styles.css";
 import { resampleSafariChrome } from "../utils/safariChrome";
+import { imageAspect, responsiveImage } from "../utils/images";
+
+// The slides span the content column, at most 700px wide
+const SLIDE_SIZES = "(min-width: 700px) 700px, 100vw";
+
+// The narrowest aspect ratio among the slides, which sizes every slide so the
+// carousel doesn't change height as it turns. Known up front for images with
+// a manifest entry; null when any has to be measured after loading.
+const knownMinAspect = (items: string[]): number | null => {
+  const ratios = items.map(imageAspect);
+  return ratios.every((r): r is number => r !== undefined && r > 0) && ratios.length
+    ? Math.min(...ratios)
+    : null;
+};
 
 interface ImageCarouselProps {
   items: string[];
@@ -28,13 +42,13 @@ const TAP_THRESHOLD = 10;
 const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [animating, setAnimating] = useState<boolean>(false);
-  const [minAspectRatio, setMinAspectRatio] = useState<number | null>(null);
+  const [minAspectRatio, setMinAspectRatio] = useState<number | null>(() => knownMinAspect(items));
   const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
   const imageRefs = useRef<(HTMLImageElement | null)[]>([]);
 
   const viewerItems = useMemo(
-    (): ViewerItem[] => items.map((src) => ({ id: src, src })),
+    (): ViewerItem[] => items.map((src) => ({ id: src, ...responsiveImage(src, "100vw") })),
     [items]
   );
 
@@ -60,6 +74,11 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
   }, []);
 
   useEffect(() => {
+    const known = knownMinAspect(items);
+    if (known) {
+      setMinAspectRatio(known);
+      return;
+    }
     let cancelled = false;
     Promise.all(
       items.map(
@@ -137,7 +156,8 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
             ref={(el) => {
               imageRefs.current[i] = el;
             }}
-            src={src}
+            {...responsiveImage(src, SLIDE_SIZES)}
+            data-vt-src={src}
             alt=""
             draggable={false}
             onPointerDown={handlePointerDown}

@@ -877,6 +877,63 @@ body {
   }
 }
 
+/* Route changes through view transitions (src/utils/routeTransition.ts).
+   The two pages are captured apart from the root (`vt-page-out` and
+   `vt-page-in`), so what's left in the root is the chrome around them, the
+   same on both sides, and its crossfade holds still. The outgoing page drifts
+   off and fades; the incoming one rises in on the same curve as .page-enter.
+   `--vt-dir` is 1 going into a page and -1 coming back out, which turns the
+   drift around. A screenshot and caption on screen in both pages morph from
+   one spot to the other above it all. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  /* Duration only: replacing `animation` would drop WebKit's plus-lighter
+     blend (applied as one more animation in the list) and dip to black */
+  animation-duration: 320ms;
+}
+
+::view-transition-old(vt-page-out) {
+  animation: vt-page-out 240ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(vt-page-in) {
+  animation: vt-page-in 520ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+@keyframes vt-page-out {
+  to {
+    opacity: 0;
+    transform: translate3d(0, calc(var(--vt-dir, 1) * -10px), 0);
+  }
+}
+
+@keyframes vt-page-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, calc(var(--vt-dir, 1) * 18px), 0);
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+::view-transition-group(vt-hero),
+::view-transition-group(vt-title) {
+  animation-duration: 580ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Groups stack in capture order, so the incoming page (named only in the new
+   state) would otherwise land on top and its white header bar hide the title */
+::view-transition-group(vt-hero),
+::view-transition-group(vt-title) {
+  z-index: 2;
+}
+
 /* Scroll-in reveal for home page Banners: the card eases up from slightly
    faded, then its object settles a beat later. Starts partly visible so it
    reads as a settle rather than an appearance. `transform: none` once shown

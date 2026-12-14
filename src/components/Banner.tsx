@@ -117,23 +117,10 @@ const Banner: FC<BannerProps> = ({
     const { light, shapes } = MOTIFS[motif % MOTIFS.length]
     const [ref, visible] = useRevealOnScroll<HTMLAnchorElement>()
 
-    const handleClick = () => {
-        if (href.startsWith("/")) {
-            // Let the route change happen, then scroll to top
-            requestAnimationFrame(() => {
-                window.scrollTo({
-                    top: 0,
-                    behavior: "smooth",
-                })
-            })
-        }
-    }
-
     return (
         <Link
             ref={ref}
             to={href}
-            onClick={handleClick}
             className={`group reveal relative block no-underline hover:no-underline focus-visible:outline-none ${visible ? "is-visible" : ""} ${className}`}
             style={{ ["--reveal-delay" as string]: `${revealDelay}ms` } as CSSProperties}
         >
