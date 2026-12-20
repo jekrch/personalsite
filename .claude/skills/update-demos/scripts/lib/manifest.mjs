@@ -69,7 +69,7 @@ export function resolveTargets(manifest, query) {
 // Effective settings for one demo: defaults < project < demo.
 export function demoConfig(manifest, project, demo) {
   const pick = ["viewport", "scale", "gpu", "timeScale", "colorScheme", "fps", "pace", "leadIn", "tail",
-    "loopFade", "boomerang", "zoomMs", "cursor", "style", "formats", "outDir"];
+    "loopFade", "boomerang", "zoomMs", "cursor", "style", "formats", "outDir", "jpegQuality"];
   const layer = (src) => Object.fromEntries(pick.filter((k) => src[k] !== undefined).map((k) => [k, src[k]]));
   return merge(layer(manifest.defaults), layer(project), layer(demo));
 }

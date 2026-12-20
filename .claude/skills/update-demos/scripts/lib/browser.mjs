@@ -18,9 +18,9 @@ if (existsSync("/mnt/c/Windows/Fonts") && existsSync(fontsConf) && !process.env.
 // CSS-pixel size. A real device scale factor (the launch flag, with viewport: null) makes the
 // compositor render — and the screencast deliver — full device-pixel frames.
 //
-// gpu: true renders WebGL on the real GPU (ANGLE over OpenGL; under WSL that's D3D12 via
-// /dev/dxg). The default SwiftShader software WebGL manages ~4 fps at 2×, but it's fine for
-// ordinary DOM pages, where the GPU path isn't faster.
+// gpu: true renders on the real GPU (ANGLE over OpenGL; under WSL that's D3D12 via /dev/dxg).
+// WebGL needs it: SwiftShader's software WebGL manages ~4 fps at 2×. On DOM pages it's a
+// per-site call (doubled Modal Chord Buildr, nothing for PlantyJ); see SKILL.md.
 const GPU_FLAGS = ["--enable-gpu", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=gl"];
 
 export async function launchRecorder({ viewport, scale, gpu }) {
@@ -70,11 +70,32 @@ export async function primeLazyContent(page) {
     }
     el.scrollTop = 0;
   });
+  // Listeners, not img.onload = …: assigning would replace handlers the site set itself.
   await page.evaluate(() => Promise.race([
-    Promise.all([...document.images].map((img) =>
-      img.complete ? null : new Promise((r) => { img.onload = img.onerror = r; }))),
+    Promise.all([...document.images].map((img) => img.complete ? null : new Promise((r) => {
+      img.addEventListener("load", r, { once: true });
+      img.addEventListener("error", r, { once: true });
+    }))),
     new Promise((r) => setTimeout(r, 8000)),
   ]));
+}
+
+// Every hide/remove selector, checked against the page as it stands: invalid ones would be
+// dropped by the browser, and ones matching nothing usually mean the site changed and the UI
+// they hid is back on screen.
+export async function checkSelectors(page, { project, demo }) {
+  const sels = [
+    ...[...(project.hide ?? []), ...(demo.hide ?? [])].map((s) => ["hide", s]),
+    ...[...(project.remove ?? []), ...(demo.remove ?? [])].map((s) => ["remove", s]),
+  ];
+  if (!sels.length) return [];
+  return page.evaluate((sels) => sels.map(([kind, sel]) => {
+    try {
+      return { kind, sel, count: document.querySelectorAll(sel).length };
+    } catch {
+      return { kind, sel, count: -1 };
+    }
+  }), sels);
 }
 
 // CDP screencast → JPEG files on disk plus their capture times (epoch seconds).

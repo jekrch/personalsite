@@ -416,20 +416,23 @@ const useMomentumScroll = (
 // started on, so the rest picks up where it left off without a cut.
 const HERO_CLIP_DELAY_MS = 700; // after the slide settles in
 const HERO_CLIP_REST_MS = 5000;
+const SLIDE_TRANSITION_MS = 700; // Bootstrap's .carousel-item transition (0.6s), plus a margin
 
 const HERO_IMAGE_CLASS =
   "block w-full max-w-[min(28rem,80vw)] h-auto object-contain rounded-sm shadow-lg shadow-black/40";
 
 // The slide's picture: its screenshot, or its clip over the clip's poster.
 // A clip downloads only once its slide has been open, and plays only while
-// that slide is open, the carousel is at least half on screen and the page
-// is visible. Under reduced motion it stays on its poster.
-const HeroShot: FC<{ project: ProjectItem; active: boolean; inView: boolean; reducedMotion: boolean }> = ({
-  project,
-  active,
-  inView,
-  reducedMotion,
-}) => {
+// that slide is open and settled, the carousel is at least half on screen
+// and the page is visible. With `still` (reduced motion, or the visitor
+// saving data) it stays on its poster.
+const HeroShot: FC<{
+  project: ProjectItem;
+  current: boolean; // the open slide
+  settled: boolean; // no slide change under way
+  inView: boolean;
+  still: boolean;
+}> = ({ project, current, settled, inView, still }) => {
   const clip = project.heroClip;
   const videoRef = useRef<HTMLVideoElement>(null);
   const [loaded, setLoaded] = useState(false);
@@ -438,18 +441,24 @@ const HeroShot: FC<{ project: ProjectItem; active: boolean; inView: boolean; red
   const [framed, setFramed] = useState(false);
 
   useEffect(() => {
-    if (clip && !reducedMotion && active && inView) setLoaded(true);
-  }, [clip, reducedMotion, active, inView]);
+    if (clip && !still && current && settled && inView) setLoaded(true);
+  }, [clip, still, current, settled, inView]);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    if (!active) {
+    if (!current) {
       video.pause();
-      video.currentTime = 0;
-      return;
+      // Rewind once the slide has finished leaving, not while it's still
+      // sliding out, where the jump back to the first frame would show.
+      // (The carousel reports a slide change only after this has run, so
+      // `settled` can't tell us; Bootstrap's slide takes 0.6s.)
+      const rewind = window.setTimeout(() => {
+        video.currentTime = 0;
+      }, SLIDE_TRANSITION_MS);
+      return () => window.clearTimeout(rewind);
     }
-    if (!inView || reducedMotion) {
+    if (!settled || !inView || still) {
       video.pause();
       return;
     }
@@ -460,7 +469,9 @@ const HeroShot: FC<{ project: ProjectItem; active: boolean; inView: boolean; red
         timer = window.setTimeout(play, HERO_CLIP_REST_MS);
         return;
       }
-      video.currentTime = 0;
+      // From the start after a rest; a clip paused part way (the carousel
+      // was scrolled away) carries on from where it stopped.
+      if (video.ended) video.currentTime = 0;
       video.play().catch(() => {});
     };
     const rest = () => {
@@ -473,7 +484,7 @@ const HeroShot: FC<{ project: ProjectItem; active: boolean; inView: boolean; red
       video.removeEventListener("ended", rest);
       video.pause();
     };
-  }, [active, inView, reducedMotion, loaded]);
+  }, [current, settled, inView, still, loaded]);
 
   const onPlaying = (e: React.SyntheticEvent<HTMLVideoElement>) => {
     const video = e.currentTarget;
@@ -503,29 +514,32 @@ const HeroShot: FC<{ project: ProjectItem; active: boolean; inView: boolean; red
     );
   }
 
-  // `data-vt-src` sits on the wrapper, so the page transition carries
-  // whichever of poster or video is showing.
+  // `data-vt-src` sits on a box around just the poster and video, so the
+  // page transition carries whichever of them is showing, but not the hover
+  // frames (shown whenever the slide is clicked), which sit outside it.
   return (
-    <div className="relative mb-6" data-vt-src={project.imageUrl}>
-      <img
-        src={clip.poster}
-        alt={project.name}
-        className={HERO_IMAGE_CLASS}
-        style={{ maxHeight: '500px' }}
-      />
-      {loaded && (
-        <video
-          ref={videoRef}
-          src={clip.video}
-          aria-hidden
-          muted
-          playsInline
-          preload="auto"
-          disablePictureInPicture
-          onPlaying={onPlaying}
-          className={`pointer-events-none absolute inset-0 h-full w-full rounded-sm object-contain ${framed ? 'opacity-100' : 'opacity-0'}`}
+    <div className="relative mb-6">
+      <div className="relative" data-vt-src={project.imageUrl}>
+        <img
+          src={clip.poster}
+          alt={project.name}
+          className={HERO_IMAGE_CLASS}
+          style={{ maxHeight: '500px' }}
         />
-      )}
+        {loaded && (
+          <video
+            ref={videoRef}
+            src={clip.video}
+            aria-hidden
+            muted
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            onPlaying={onPlaying}
+            className={`pointer-events-none absolute inset-0 h-full w-full rounded-sm object-contain ${framed ? 'opacity-100' : 'opacity-0'}`}
+          />
+        )}
+      </div>
       {frames}
     </div>
   );
@@ -620,7 +634,7 @@ const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages 
   const ghostTrackRef = useRef<HTMLDivElement>(null);
   const [ghostRects, setGhostRects] = useState<GhostRect[]>([]);
   const [inView, setInView] = useState<boolean>(false);
-  const [reducedMotion, setReducedMotion] = useState<boolean>(false);
+  const [stillClips, setStillClips] = useState<boolean>(false);
 
   // Pin the ghost outlines to the real buttons. The track's on-screen box
   // already reflects scroll position and any rubber-band translate.
@@ -986,11 +1000,13 @@ const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages 
   }, [stripGhostLayout]);
 
   // Hero clips play only while the carousel is at least half on screen, and
-  // not at all under reduced motion.
+  // not at all under reduced motion or when the visitor is saving data.
   useEffect(() => {
     const query = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    setReducedMotion(!!query?.matches);
-    const onChange = () => setReducedMotion(!!query?.matches);
+    const saveData =
+      (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
+    const onChange = () => setStillClips(saveData || !!query?.matches);
+    onChange();
     query?.addEventListener?.('change', onChange);
 
     const card = cardRef.current;
@@ -1121,9 +1137,10 @@ const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages 
               behind an opaque image so it was invisible anyway. */}
           <HeroShot
             project={project}
-            active={index === activeIndex && !animating}
+            current={index === activeIndex}
+            settled={!animating}
             inView={inView}
-            reducedMotion={reducedMotion}
+            still={stillClips}
           />
 
           {/* Show URL if provided — anchored above the image on every screen

@@ -1,6 +1,6 @@
 ---
 name: update-demos
-description: Record, refresh or author short animated demos (MP4 + poster for the site's pages; animated WebP or GIF on request) of a project's key features, captured from its live website with a smooth drawn cursor, eased scrolling, zooms and minimal captions. Use when the user runs /update-demos or asks to make, record, refresh or re-record a demo, animated preview, GIF, screen recording or walkthrough video of one of their projects, or says a demo is out of date because the UI changed.
+description: Record, refresh or author short animated demos (MP4 + poster for the project pages' carousels, short boomerang clips for the home carousel; animated WebP or GIF on request) of a project's key features, captured from its live website with a smooth drawn cursor, eased scrolling, zooms and minimal captions. Use when the user runs /update-demos or asks to make, record, refresh or re-record a demo, animated preview, GIF, screen recording or walkthrough video of one of their projects, or says a demo is out of date because the UI changed.
 argument-hint: <project or demo id> [more...]
 ---
 
@@ -54,14 +54,22 @@ Playwright is pinned to 1.61.1 to match the cached Chromium, like update-thumbs.
 ## 2. Refresh an existing demo
 
 ```bash
-node .claude/skills/update-demos/scripts/record.mjs juxtaglobe --check   # steps at real speed, no capture
-node .claude/skills/update-demos/scripts/record.mjs juxtaglobe           # record + compose + encode
+node .claude/skills/update-demos/scripts/record.mjs --all --check            # every demo, steps only
+node .claude/skills/update-demos/scripts/record.mjs juxtaglobe --check       # one project's demos
+node .claude/skills/update-demos/scripts/record.mjs juxtaglobe-tour          # record + compose + encode one demo
 ```
 
-Always run `--check` first. It takes about as long as the demo and reports each step, and a
-failure names the step and selector. When a step fails because the UI changed, re-probe the
-page (see §3), fix that step, and check again. If a feature moved or was renamed, keep the
-demo's intent (its `note`), update the caption if the wording no longer fits, and tell the user.
+A project name means all of its demos (most have a `-tour` and a `-hero`); pass a demo id, or
+`--only <id,id>`, to do fewer. After a site's UI changes, start with `--all --check` (or that
+project's `--check`): it runs the steps at real speed without capturing, about as long as the
+demos themselves. A failure names the step (or "setup step") and selector. It also warns when a
+`hide`/`remove` selector is invalid or matches nothing, which usually means the site changed
+and the UI that selector hid is back on screen. When a step fails, re-probe the page (see §3),
+fix that step, and check again. If a feature moved or was renamed, keep the demo's intent (its
+`note`), update the caption if the wording no longer fits, and tell the user.
+
+A recording goes to `scripts/.work/<id>.tmp` and replaces the last one only when it finishes,
+so a failed run still leaves the previous recording for `--compose`/`--encode`.
 
 A full run takes about the demo's length ÷ `timeScale` plus a minute to compose and encode
 (a 52 s DOM-page demo at 0.35×: ~3.5 min; 39 s JuxtaGlobe at 0.6×: ~2.5 min). Each run
@@ -76,8 +84,8 @@ changes, ask first.
 1. **Pick the story.** 30–60 seconds, 4–8 beats, one caption per beat (the user preferred the
    longer cuts over a 24 s one). Each beat should show something the project is *for*, its
    signature interaction, not a tour of every page: the user dropped a Criterion Club demo
-   that walked through pages (home → film → search → sort → log → profile → almanac). Show the features that
-   make the project worth a look, in a natural path through the app: land, open something,
+   that walked through pages (home → film → search → sort → log → profile → almanac). Show
+   the features that make the project worth a look, in a natural path through the app: land, open something,
    use the signature interaction, end on a satisfying view. Read the project's page component
    in `src/components/` and its `Home.tsx` card description to learn what the user highlights.
 2. **Probe** the live pages for selectors. update-thumbs' probe prints headings, buttons and
@@ -109,7 +117,7 @@ changes, ask first.
   "steps": [ /* see below */ ],
   // any default can be overridden per project or per demo:
   "viewport": {…}, "gpu": false, "timeScale": 0.35, "pace": 700, "style": { "frame": "browser" }, "formats": {…},
-  "boomerang": false            // play forward, then backward to the opening frame (set loopFade: 0)
+  "boomerang": false            // play forward, then backward to the opening frame (replaces loopFade)
 }
 ```
 
@@ -158,13 +166,31 @@ count frames per second.
 `defaults.style` controls the look. `frame` is `none` (just the page, the default for site
 carousels), `window` (rounded window with shadow on a gradient) or `browser` (window plus a slim
 title bar with traffic lights and the site's host; good for social posts). `width` is the output
-canvas width (1600; must stay ≤ viewport × scale or the zoom goes soft). `caption.*` holds the
-pill's font, size (CSS px at 1280 wide), colors, `accent` (optional dot color), `bottom` offset
-(0.09 of the height, which clears the carousel's indicator bars) and fade timings. Try a style without re-recording:
+canvas width (1600; must stay ≤ viewport × scale or the zoom goes soft).
+
+`caption.*` sets the captions ([lib/captions.mjs](scripts/lib/captions.mjs)), sized in CSS px
+at a 1280-wide viewport. The default follows the personal site. A near-square block
+(`radius` 3) of translucent teal glass: the video behind it blurred (`glass.blur` 14), a teal
+`background` gradient at ~64% over that, and a faint inset highlight (`border`). Text is white
+Helvetica (`font`, `size` 18, `weight` 600) after a teal diamond (`marker: "diamond"`, color
+`accent`) like the site's section headings. Behind the block, a thin outline `frame` (`offset` 5,
+`color`, `width`) is offset to the lower right: the layered-frames motif of the logo and
+carousels. It's clipped so it never shows through the glass. `frame: null`, `marker: null` or
+`glass: null` drops each.
+
+Motion: a caption **enters** by rising `rise` px (8) into place on an expo ease-out over
+`enter` ms (460), its text a beat behind and its frame sliding out last. When the next caption
+follows straight on (each step's caption ends where the next begins), the block stays and
+**morphs** over `morph` ms (560). Its width eases to the new line while the old text lifts out
+and the new one rises in. A caption with nothing after it **exits** over `exit` ms (280),
+fading and settling down. `bottom` (0.09 of the height) clears the carousel's indicator bars. A
+caption too wide for 86% of the frame wraps onto balanced lines, and compose warns so you can
+shorten it. Each distinct caption moment is drawn once in Chromium and cached. Captions are
+drawn at compose time, so restyling them needs only `--compose`, not a new recording. Try a style without re-recording:
 
 ```bash
-node .claude/skills/update-demos/scripts/record.mjs juxtaglobe --compose --frame browser --out <scratchpad>/try
-node .claude/skills/update-demos/scripts/record.mjs juxtaglobe --encode --formats gif     # formats only
+node .claude/skills/update-demos/scripts/record.mjs juxtaglobe-tour --compose --frame browser --out <scratchpad>/try
+node .claude/skills/update-demos/scripts/record.mjs juxtaglobe-tour --encode --formats gif     # formats only
 ```
 
 Caption copy: sentence case, no trailing period, about 3–7 words, naming what the viewer
@@ -204,7 +230,6 @@ Recipes the manifest depends on that aren't obvious from the live site:
   scales altitude by ~0.6. Escape doesn't close *Options & Info*; click
   `div:has(> h2:has-text('Options & Info')) > button`. Dragging the primary globe also moves the
   primary point, so a later *Compare Sizes* compares wherever the drag left it.
-
 - **GB Meter** (`gbmeter-tour`): setup clicks *Try the Demo* (unrecorded). The demo dataset
   ships a sample time-of-use schedule; the user finds it busy and niche, so setup turns its
   bands off with a JS click (`eval`, since the chip is collapsed) and `remove` collapses the
@@ -222,7 +247,6 @@ Recipes the manifest depends on that aren't obvious from the live site:
   textarea; `/` starts a section. Piano/Guitar/Ukulele, Full/Tab and Export are buttons below
   the cards; **piano has no Tab view**, so switch to guitar or ukulele before `Tab`. Switching
   format scrolls you to those buttons, so scroll up (`"scroll": 0`) to show the change.
-
 - **PlantyJ** (`plantyj-tour`, viewport 1280×870 to match its 1.47 screenshots,
   `timeScale: 0.25`; `mp4` at 1280 wide, CRF 26, since the photo wall is costly to encode
   and ran 15 MB at the defaults). `plantyj:welcomed` comes from thumbs.json. A wall photo
@@ -234,7 +258,11 @@ Recipes the manifest depends on that aren't obvious from the live site:
   relationships. The Telegram agent isn't on the site.
 - **Modal Chord Buildr** (`modal-tour`, viewport 1280×940 to match its 1.36 screenshots,
   `timeScale: 1` for the audio clock, `gpu`, `scale: 1.5`). The thumbs recipes apply (seeded
-  songs, Grid editor, `.vf-stavenote`). Setup clicks Both, Pin and chord 1. The chord bar's
+  songs, Grid editor, `.vf-stavenote`). Setup clicks Both, Pin and chord 1, then calms the sequencer for the pattern beat: opens it,
+  sets 92 BPM (an `eval` through the range input's native setter; the step asserts the `BPM(92)`
+  label), 8th notes, and the "Up-down" preset (`button[title='Up, then back down']`) on C6, and
+  hides it again. The user found the default 16-step pattern with double stops, and Vary,
+  too fast and chaotic; the on-camera edit is Invert. The chord bar's
   Play doesn't draw notes, so tap chords (`button[aria-label^='Chord 2:']`) to show
   voicings. The sequencer's Play is `button >> text="Play" >> nth=0`; the chord bar's
   Play/Stop is `nth=-1` and stops everything. With Pin on, the pinned keyboard/score
@@ -243,23 +271,6 @@ Recipes the manifest depends on that aren't obvious from the live site:
   `[title='Add to sequence']` or `[aria-label=…]` depending on state. The mode picker
   options are `button:has(span:text-is('Lydian'))`. Song Sheets: `Sheet`, `Transpose up a
   semitone`, `button:visible:has-text('Step')` (a hidden "Steps" button also matches).
-
-### Home carousel clips (`<project>-hero`)
-
-Each project also has a short `-hero` demo that the home page's carousel plays in place of the
-project's screenshot (`heroClip` in `src/data/site.ts`, rendered by `HeroShot` in
-ProjectCarousel.tsx). The open slide plays its clip, rests 5 s on the poster, and plays again.
-These differ from the tours:
-
-- No captions, one signature interaction, about 2.5 s forward. `boomerang: true` plays it back
-  in reverse to the opening frame (≈5 s in all), so it loops without a cut and the rest frame
-  is the poster. Don't add steps that undo the action (closing, clicking back); the reverse
-  half does that.
-- Viewport matches the project's home screenshot (thumbs.json) so the clip shows the same view.
-- Kept small: `style.width` 960 (the hero is at most 28rem, so 2× is ~900 px), mp4 CRF 28,
-  poster at 960. Expect 0.05–0.5 MB per clip.
-- Short cursor moves (`moveMs` 400–450) and, where the first target is far from the default
-  start, a `cursor.start` near it, so the time goes to the interaction.
 
 ## 4. Report
 
@@ -270,8 +281,9 @@ These differ from the tours:
   Animated WebP runs larger (~10 MB for 40 s at 1200 px), which is why it's off by default.
 - `scripts/optimize-images.ts` only processes png/jpg under `public/images`, so files in
   `public/demos` are served as written.
-- Say which pages show the demo (grep `src/components` for `/demos/<id>`). A new demo isn't on any page until
-  it's added (§5); offer that rather than doing it unasked.
+- Say which pages show the demo (grep `src` for `/demos/<id>`). A new demo isn't on any page
+  until it's added (§5, or `heroClip` in `src/data/site.ts` for a hero clip); offer that rather
+  than doing it unasked.
 - If you added or changed demos.json entries, say so. They're part of the skill and should be
   committed with it (`scripts/.work/` is gitignored).
 
@@ -314,3 +326,23 @@ build runs it).
 
 JuxtaGlobe, GB Meter, ChordBuildr, PlantyJ and Modal Chord Buildr have one. Refreshing a demo updates the page with no
 code change.
+
+## 6. Home carousel clips (`<project>-hero`)
+
+Each project also has a short `-hero` demo that the home page's carousel plays in place of the
+project's screenshot (`heroClip` in `src/data/site.ts`, rendered by `HeroShot` in
+ProjectCarousel.tsx). The open slide plays its clip, rests 5 s on the poster, and plays again.
+These differ from the tours:
+
+- No captions, one signature interaction, about 2.5 s forward. `boomerang: true` plays it back
+  in reverse to the opening frame (≈5 s in all), so it loops without a cut and the rest frame
+  is the poster. The compositor renders the backward half frame by frame, so length isn't
+  limited by memory, and it skips the `loopFade` crossfade. Don't add steps that undo the action (closing, clicking back); the reverse
+  half does that.
+- Viewport matches the project's home screenshot (thumbs.json) so the clip shows the same view.
+- Kept small: `style.width` 960 (the hero is at most 28rem, so 2× is ~900 px), mp4 CRF 28,
+  poster as WebP at 960. Expect 0.03–0.6 MB per clip.
+- `cursor.size` 52 (twice the tours'): the clip shows the page at a quarter of its width or less,
+  so a normal cursor shrinks to a few pixels and the interaction can't be followed.
+- Short cursor moves (`moveMs` 400–450) and, where the first target is far from the default
+  start, a `cursor.start` near it, so the time goes to the interaction.

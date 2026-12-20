@@ -235,14 +235,16 @@ export function demoOverlay(opts) {
   }
 
   // ---- hidden selectors ------------------------------------------------------------------
-  // `hide` keeps the element's space (visibility), `remove` collapses it (display).
+  // `hide` keeps the element's space (visibility), `remove` collapses it (display). One rule per
+  // selector: in a comma list, a single invalid selector would drop the whole rule.
   function hideSelectors() {
     if ((!opts.hide?.length && !opts.remove?.length) || document.getElementById("__demo-hide")) return;
     const style = document.createElement("style");
     style.id = "__demo-hide";
-    style.textContent =
-      (opts.hide?.length ? `${opts.hide.join(",")}{visibility:hidden!important}` : "") +
-      (opts.remove?.length ? `${opts.remove.join(",")}{display:none!important}` : "");
+    style.textContent = [
+      ...(opts.hide ?? []).map((sel) => `${sel}{visibility:hidden!important}`),
+      ...(opts.remove ?? []).map((sel) => `${sel}{display:none!important}`),
+    ].join("\n");
     (document.head ?? document.documentElement).appendChild(style);
   }
 

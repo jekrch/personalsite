@@ -1,14 +1,15 @@
 // Turns a recording (frames + timeline) into a constant-frame-rate lossless master video:
 // holds frames across idle gaps, applies eased zooms by cropping the full-resolution frames,
-// draws captions, optionally sets the page in a window frame, and crossfades the end back to
-// the start so loops are seamless.
+// draws captions, optionally sets the page in a window frame, and makes the loop seamless:
+// either a crossfade from the end back to the start, or a boomerang (forward, then backward).
 
 import sharp from "sharp";
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
-import { readFile, rename } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import ffmpegPath from "ffmpeg-static";
+import { createCaptioner } from "./captions.mjs";
 
 sharp.concurrency(4);
 
@@ -26,55 +27,36 @@ export function layout(style, viewport) {
   return { frame, W, H: even(ch + bar + pad * 2), pad, bar, cw, ch, left: pad, top: pad + bar, k: cw / viewport.width };
 }
 
-// Caption pills, window plate and corner mask are drawn with HTML/CSS in Chromium, which gives
-// real font rendering and shadows for free.
-async function renderAssets({ L, style, captions, site }) {
+// The window plate and corner mask (frame: window | browser) are drawn with HTML/CSS in
+// Chromium, which gives real font rendering and shadows for free. Captions: captions.mjs.
+async function renderAssets({ L, style, site }) {
+  if (L.frame === "none") return {};
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: L.W, height: L.H }, deviceScaleFactor: 1 });
-  const cap = style.caption;
-  const font = cap.font;
-  const out = { captions: new Map() };
+  const font = style.caption.font;
+  const out = {};
 
-  for (const text of new Set(captions.map((c) => c.text))) {
-    const px = (n) => `${(n * L.k).toFixed(2)}px`;
-    await page.setContent(`<!doctype html><html><body style="margin:0;background:transparent">
-      <div id="c" style="display:inline-flex;align-items:center;gap:${px(10)};max-width:${L.cw * 0.86}px;
-        padding:${px(cap.padY)} ${px(cap.padX)};border-radius:${px(cap.radius)};
-        background:${cap.background};border:${px(1)} solid ${cap.border};
-        box-shadow:0 ${px(8)} ${px(28)} rgba(0,0,0,.28);
-        font:${cap.weight} ${px(cap.size)}/1.3 ${font};letter-spacing:${cap.tracking};color:${cap.color};
-        -webkit-font-smoothing:antialiased;white-space:nowrap">
-        ${cap.accent ? `<span style="width:${px(7)};height:${px(7)};border-radius:50%;background:${cap.accent};flex:none"></span>` : ""}
-        <span>${esc(text)}</span></div></body></html>`);
-    await page.evaluate(() => document.fonts.ready);
-    const png = await page.locator("#c").screenshot({ omitBackground: true });
-    const meta = await sharp(png).metadata();
-    out.captions.set(text, { png, width: meta.width, height: meta.height });
-  }
+  const r = style.radius;
+  const host = site ? new URL(site).host : "";
+  await page.setContent(`<!doctype html><html><body style="margin:0;width:${L.W}px;height:${L.H}px;
+    background:${style.background};overflow:hidden">
+    <div style="position:absolute;left:${L.pad}px;top:${L.pad}px;width:${L.cw}px;height:${L.ch + L.bar}px;
+      border-radius:${r}px;background:${style.windowColor};
+      box-shadow:0 30px 80px rgba(0,0,0,.45),0 10px 24px rgba(0,0,0,.25),0 0 0 1px ${style.windowBorder};overflow:hidden">
+      ${L.bar ? `<div style="height:${L.bar}px;display:flex;align-items:center;gap:${L.bar * 0.22}px;padding:0 ${L.bar * 0.45}px;
+          background:${style.barColor};border-bottom:1px solid ${style.windowBorder}">
+        ${["#ff5f57", "#febc2e", "#28c840"].map((c) => `<span style="width:${L.bar * 0.3}px;height:${L.bar * 0.3}px;border-radius:50%;background:${c};opacity:.9"></span>`).join("")}
+        <span style="flex:1;text-align:center;margin-right:${L.bar * 1.6}px;font:500 ${L.bar * 0.36}px/1 ${font};color:${style.barText}">${esc(host)}</span>
+      </div>` : ""}
+    </div></body></html>`);
+  out.plate = await sharp(await page.screenshot()).removeAlpha().raw().toBuffer();
 
-  if (L.frame !== "none") {
-    const r = style.radius;
-    const host = site ? new URL(site).host : "";
-    await page.setContent(`<!doctype html><html><body style="margin:0;width:${L.W}px;height:${L.H}px;
-      background:${style.background};overflow:hidden">
-      <div style="position:absolute;left:${L.pad}px;top:${L.pad}px;width:${L.cw}px;height:${L.ch + L.bar}px;
-        border-radius:${r}px;background:${style.windowColor};
-        box-shadow:0 30px 80px rgba(0,0,0,.45),0 10px 24px rgba(0,0,0,.25),0 0 0 1px ${style.windowBorder};overflow:hidden">
-        ${L.bar ? `<div style="height:${L.bar}px;display:flex;align-items:center;gap:${L.bar * 0.22}px;padding:0 ${L.bar * 0.45}px;
-            background:${style.barColor};border-bottom:1px solid ${style.windowBorder}">
-          ${["#ff5f57", "#febc2e", "#28c840"].map((c) => `<span style="width:${L.bar * 0.3}px;height:${L.bar * 0.3}px;border-radius:50%;background:${c};opacity:.9"></span>`).join("")}
-          <span style="flex:1;text-align:center;margin-right:${L.bar * 1.6}px;font:500 ${L.bar * 0.36}px/1 ${font};color:${style.barText}">${esc(host)}</span>
-        </div>` : ""}
-      </div></body></html>`);
-    out.plate = await sharp(await page.screenshot()).removeAlpha().raw().toBuffer();
-
-    // Mask: opaque rounded rect (top corners square when a browser bar sits above the page).
-    const tr = L.bar ? 0 : r;
-    await page.setViewportSize({ width: L.cw, height: L.ch });
-    await page.setContent(`<!doctype html><html><body style="margin:0;background:transparent">
-      <div style="width:${L.cw}px;height:${L.ch}px;background:#fff;border-radius:${tr}px ${tr}px ${r}px ${r}px"></div></body></html>`);
-    out.mask = await page.screenshot({ omitBackground: true });
-  }
+  // Mask: opaque rounded rect (top corners square when a browser bar sits above the page).
+  const tr = L.bar ? 0 : r;
+  await page.setViewportSize({ width: L.cw, height: L.ch });
+  await page.setContent(`<!doctype html><html><body style="margin:0;background:transparent">
+    <div style="width:${L.cw}px;height:${L.ch}px;background:#fff;border-radius:${tr}px ${tr}px ${r}px ${r}px"></div></body></html>`);
+  out.mask = await page.screenshot({ omitBackground: true });
   await browser.close();
   return out;
 }
@@ -95,19 +77,6 @@ function zoomAt(zooms, t, viewport) {
   return cur;
 }
 
-// Caption at time t with its fade (0..1) — fades in rising slightly, fades out in place.
-function captionAt(captions, t, fadeIn, fadeOut) {
-  for (const c of captions) {
-    const end = c.end ?? Infinity;
-    if (t >= c.start && t < end) {
-      const a = Math.min(ease((t - c.start) / fadeIn), ease((end - t) / fadeOut));
-      const rise = 1 - ease((t - c.start) / fadeIn);
-      return { text: c.text, alpha: a, rise };
-    }
-  }
-  return null;
-}
-
 export async function compose({ workDir, cfg, site, log = console.log }) {
   const frames = JSON.parse(await readFile(path.join(workDir, "frames.json"), "utf8"));
   const tl = JSON.parse(await readFile(path.join(workDir, "timeline.json"), "utf8"));
@@ -115,14 +84,16 @@ export async function compose({ workDir, cfg, site, log = console.log }) {
   const style = cfg.style;
   const fps = cfg.fps;
   const L = layout(style, viewport);
-  const assets = await renderAssets({ L, style, captions: tl.captions, site });
+  const assets = await renderAssets({ L, style, site });
+  const captioner = await createCaptioner({ L, cap: style.caption, captions: tl.captions, log });
 
   const first = await sharp(path.join(workDir, "frames", frames[0].file)).metadata();
   const srcW = first.width, srcH = first.height;
   const pxPerCss = srcW / viewport.width;
   if (L.cw > srcW * 1.01) log(`  ⚠ output content (${L.cw}px) is wider than the capture (${srcW}px); raise scale`);
 
-  const fadeOutMs = cfg.loopFade ?? 0;
+  // A boomerang already returns to its opening frame, so it never crossfades.
+  const fadeOutMs = cfg.boomerang ? 0 : cfg.loopFade ?? 0;
   const total = Math.max(1, Math.round(tl.duration * fps));
   const master = path.join(workDir, "master.mkv");
   const ff = spawn(ffmpegPath, [
@@ -132,18 +103,6 @@ export async function compose({ workDir, cfg, site, log = console.log }) {
   ], { stdio: ["pipe", "inherit", "inherit"] });
   const ffDone = new Promise((res, rej) => ff.on("close", (code) => (code ? rej(new Error(`ffmpeg exited ${code}`)) : res())));
   const write = (buf) => new Promise((res) => (ff.stdin.write(buf) ? res() : ff.stdin.once("drain", res)));
-
-  const capCache = new Map();
-  async function captionPng(text, alpha) {
-    const level = Math.round(alpha * 20) / 20;
-    const key = `${text}|${level}`;
-    if (!capCache.has(key)) {
-      const c = assets.captions.get(text);
-      capCache.set(key, level >= 1 ? c.png
-        : await sharp(c.png).ensureAlpha().linear([1, 1, 1, level], [0, 0, 0, 0]).png().toBuffer());
-    }
-    return capCache.get(key);
-  }
 
   const decoded = new Map(); // frame file → decoded RGB buffer (small LRU)
   async function source(file) {
@@ -167,16 +126,14 @@ export async function compose({ workDir, cfg, site, log = console.log }) {
     img = img.resize(L.cw, L.ch, { fit: "fill", kernel: "lanczos3" });
 
     const layers = [];
-    if (cap && cap.alpha > 0.01) {
-      const c = assets.captions.get(cap.text);
-      layers.push({
-        input: await captionPng(cap.text, cap.alpha),
-        left: Math.round((L.cw - c.width) / 2),
-        top: Math.round(L.ch - c.height - L.ch * style.caption.bottom + cap.rise * 10 * L.k),
-      });
+    if (cap) {
+      // The caption's glass blurs the frame behind it, so it needs the frame at content size.
+      const base = await img.raw().toBuffer();
+      layers.push(...await captioner.layers(cap, base));
+      img = sharp(base, { raw: { width: L.cw, height: L.ch, channels: 3 } });
     }
     if (L.frame === "none") {
-      if (layers.length) img = sharp(await img.raw().toBuffer(), { raw: { width: L.cw, height: L.ch, channels: 3 } }).composite(layers);
+      if (layers.length) img = img.composite(layers);
       return img.removeAlpha().raw().toBuffer();
     }
     layers.push({ input: assets.mask, blend: "dest-in" });
@@ -188,18 +145,35 @@ export async function compose({ workDir, cfg, site, log = console.log }) {
 
   // Frame times in page seconds; frames captured before the timeline started show at t=0.
   const times = frames.map((f) => f.t);
-  let fi = 0, lastKey = null, lastBuf = null, firstBuf = null;
+  const frameAt = (t) => {
+    let lo = 0, hi = times.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (times[mid] <= t) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo;
+  };
+
+  // Output frame order. A boomerang plays forward, then backward to the opening frame without
+  // showing the turnaround frame twice, so it loops with no cut. The backward half re-renders
+  // its frames rather than buffering the whole clip (ffmpeg's reverse filter holds every frame
+  // in memory: ~7 GB for a 50 s tour at 1600 px).
+  const order = Array.from({ length: total }, (_, i) => i);
+  if (cfg.boomerang) for (let i = total - 2; i >= 0; i--) order.push(i);
+
+  let lastKey = null, lastBuf = null, firstBuf = null;
   const started = Date.now();
-  for (let i = 0; i < total; i++) {
+  for (const i of order) {
     const t = i / fps;
-    while (fi + 1 < times.length && times[fi + 1] <= t) fi++;
+    const fi = frameAt(t);
     const z = zoomAt(tl.zooms, t, viewport);
-    const cap = captionAt(tl.captions, t, style.caption.fadeIn / 1000, style.caption.fadeOut / 1000);
-    const key = `${fi}|${z.scale.toFixed(4)}|${z.cx.toFixed(2)}|${z.cy.toFixed(2)}|${cap ? `${cap.text}|${cap.alpha.toFixed(2)}|${cap.rise.toFixed(2)}` : ""}`;
+    const cap = captioner?.stateAt(t) ?? null;
+    const key = `${fi}|${z.scale.toFixed(4)}|${z.cx.toFixed(2)}|${z.cy.toFixed(2)}|${cap ? captioner.keyOf(cap) : ""}`;
     let buf = key === lastKey ? lastBuf : await render(frames[fi].file, z, cap);
     lastKey = key;
     lastBuf = buf;
-    if (i === 0) firstBuf = buf;
+    if (i === 0 && !firstBuf) firstBuf = buf;
 
     // Crossfade the last `loopFade` ms into the opening frame.
     const tail = (total - i) / fps;
@@ -213,21 +187,9 @@ export async function compose({ workDir, cfg, site, log = console.log }) {
   }
   ff.stdin.end();
   await ffDone;
+  await captioner?.close();
 
-  // Boomerang: play the clip forward, then backward to its opening frame, so it loops
-  // with no cut or crossfade. The turnaround frame isn't shown twice.
-  let duration = tl.duration;
-  if (cfg.boomerang) {
-    const fwd = path.join(workDir, "forward.mkv");
-    await rename(master, fwd);
-    await new Promise((res, rej) => {
-      const p = spawn(ffmpegPath, ["-y", "-loglevel", "error", "-i", fwd, "-filter_complex",
-        "[0:v]split[a][b];[b]reverse,trim=start_frame=1,setpts=PTS-STARTPTS[r];[a][r]concat=n=2:v=1[v]",
-        "-map", "[v]", "-c:v", "libx264rgb", "-preset", "ultrafast", "-qp", "0", master], { stdio: ["ignore", "inherit", "inherit"] });
-      p.on("close", (code) => (code ? rej(new Error(`ffmpeg (boomerang) exited ${code}`)) : res()));
-    });
-    duration = (total * 2 - 1) / fps;
-  }
-  log(`  composed ${total} frames (${tl.duration.toFixed(1)}s @ ${fps}fps, ${L.W}x${L.H}, frame=${L.frame}${cfg.boomerang ? `, boomerang → ${duration.toFixed(1)}s` : ""}) in ${((Date.now() - started) / 1000).toFixed(1)}s`);
+  const duration = order.length / fps;
+  log(`  composed ${order.length} frames (${tl.duration.toFixed(1)}s @ ${fps}fps, ${L.W}x${L.H}, frame=${L.frame}${cfg.boomerang ? `, boomerang → ${duration.toFixed(1)}s` : ""}) in ${((Date.now() - started) / 1000).toFixed(1)}s`);
   return { master, width: L.W, height: L.H, duration };
 }

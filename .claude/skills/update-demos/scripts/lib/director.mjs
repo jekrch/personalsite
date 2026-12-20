@@ -142,7 +142,8 @@ export class Director {
     return t;
   }
 
-  async click(x, y) {
+  // Press where the pointer already is (pointAt/moveTo put it there).
+  async click() {
     await this.page.evaluate(() => window.__demo.press());
     await this.sleep(70);
     await this.page.mouse.down();
@@ -211,7 +212,8 @@ export class Director {
     }
   }
 
-  async run(steps) {
+  // `phase` names the list in errors ("setup step 2" vs "step 2").
+  async run(steps, phase = "step") {
     for (const [i, step] of steps.entries()) {
       const label = describe(step);
       const started = this.now();
@@ -219,7 +221,7 @@ export class Director {
         await this.step(step);
         this.log(`    ${String(i + 1).padStart(2)}. ${label}  @${started.toFixed(1)}s`);
       } catch (err) {
-        throw new Error(`step ${i + 1} (${label}): ${err.message.split("\n")[0]}`);
+        throw new Error(`${phase} ${i + 1} (${label}): ${err.message.split("\n")[0]}`);
       }
     }
   }
@@ -231,14 +233,14 @@ export class Director {
     if (s.click) {
       const t = await this.pointAt(s, s.click);
       await this.sleep(s.dwell ?? 120);
-      await this.click(t.x, t.y);
+      await this.click();
     } else if (s.hover) {
       await this.pointAt(s, s.hover);
     } else if (s.type !== undefined) {
       if (s.into) {
-        const t = await this.pointAt(s, s.into);
+        await this.pointAt(s, s.into);
         await this.sleep(100);
-        await this.click(t.x, t.y);
+        await this.click();
         await this.sleep(250);
       }
       if (s.clear) await this.page.keyboard.press("Control+A").then(() => this.page.keyboard.press("Backspace"));
@@ -255,7 +257,7 @@ export class Director {
       await this.page.keyboard.press(s.press);
     } else if (s.select) {
       const t = await this.pointAt(s, s.select);
-      await this.click(t.x, t.y);
+      await this.click();
       await t.loc.selectOption(s.value);
     } else if (s.scroll !== undefined) {
       await this.scroll(s);

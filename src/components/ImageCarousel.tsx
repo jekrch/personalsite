@@ -76,6 +76,8 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
   // a video slide the visitor started (under reduced motion) or paused
   const [videoChoice, setVideoChoice] = useState<"play" | "pause" | null>(null);
   const [videoPlaying, setVideoPlaying] = useState(false);
+  // video slides the browser refused to autoplay (iOS Low Power Mode, data saver)
+  const [blocked, setBlocked] = useState<ReadonlySet<number>>(() => new Set());
 
   const viewerItems = useMemo(
     (): ViewerItem[] =>
@@ -121,8 +123,8 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
   // A video slide plays while it's the active slide, at least half on screen
   // and the lightbox is closed, from the start each time it comes round.
   // It downloads from a screen away (preload="auto" once near), not before.
-  // Under reduced motion it
-  // waits on its poster until the visitor presses play.
+  // Under reduced motion, or when the browser blocks autoplay, it waits on its
+  // poster until the visitor presses play.
   const activeIsVideo = isVideo(items[activeIndex] ?? "");
   useEffect(() => {
     setVideoChoice(null);
@@ -131,15 +133,19 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
     items.forEach((slide, i) => {
       const el = imageRefs.current[i];
       if (!isVideo(slide) || !(el instanceof HTMLVideoElement)) return;
-      const wanted = videoChoice ?? (reducedMotion ? "pause" : "play");
+      const wanted = videoChoice ?? (reducedMotion || blocked.has(i) ? "pause" : "play");
       if (i === activeIndex && inView && !lightboxOpen && wanted === "play") {
-        el.play().catch(() => {});
+        el.play().catch((err: unknown) => {
+          if (err instanceof DOMException && err.name === "NotAllowedError") {
+            setBlocked((prev) => (prev.has(i) ? prev : new Set(prev).add(i)));
+          }
+        });
       } else {
         el.pause();
         if (i !== activeIndex) el.currentTime = 0;
       }
     });
-  }, [items, activeIndex, inView, lightboxOpen, reducedMotion, videoChoice]);
+  }, [items, activeIndex, inView, lightboxOpen, reducedMotion, videoChoice, blocked]);
 
   // the viewer unpins the page and restores its colors as it unmounts, which
   // iOS Safari won't notice on its own: its bars would stay black
@@ -323,9 +329,10 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
 
   const indicatorItems = items.map((slide): CarouselIndicatorItem => ({ src: slideKey(slide) }));
 
-  // A playing (or paused) video holds the carousel; under reduced motion an
-  // unstarted one turns like a screenshot.
-  const holdForVideo = activeIsVideo && (videoChoice !== null || !reducedMotion);
+  // A playing (or paused) video holds the carousel; one that hasn't started
+  // (reduced motion, autoplay blocked) turns like a screenshot.
+  const holdForVideo =
+    activeIsVideo && (videoChoice !== null || (!reducedMotion && !blocked.has(activeIndex)));
 
   return (
     <div ref={rootRef} className="relative w-full h-auto">

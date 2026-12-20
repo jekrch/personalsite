@@ -92,7 +92,9 @@ const decoded = (el: HTMLElement) => {
     poster.src = el.poster
     return decodeImage(poster)
   }
-  return Promise.resolve()
+  // A box around a picture (the home carousel's clip over its poster)
+  const img = el.querySelector("img")
+  return img ? decodeImage(img) : Promise.resolve()
 }
 
 // Pairs each element in `before` with one in the new page carrying the same

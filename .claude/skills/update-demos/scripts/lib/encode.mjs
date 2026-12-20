@@ -43,8 +43,13 @@ const ENCODERS = {
       "[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle",
       "-loop", "0", out]);
   },
+  // JPEG by default (`quality` is ffmpeg's -q:v, 2 best); `format: "webp"` writes WebP
+  // instead (`quality` 0–100), about half the size.
   async poster(master, out, o) {
-    await ffmpeg(["-ss", String(o.at ?? 0), "-i", master, "-frames:v", "1", "-vf", scale(o.width), "-q:v", String(o.quality ?? 2), out]);
+    const codec = o.format === "webp"
+      ? ["-c:v", "libwebp", "-quality", String(o.quality ?? 80)]
+      : ["-q:v", String(o.quality ?? 2)];
+    await ffmpeg(["-ss", String(o.at ?? 0), "-i", master, "-frames:v", "1", "-vf", scale(o.width), ...codec, out]);
   },
 };
 
@@ -56,7 +61,8 @@ export async function encode({ master, outDir, id, formats, only, log = console.
   const list = only ? only.map((f) => [f, formats[f] || {}]) : Object.entries(formats).filter(([, o]) => o && o.enabled !== false);
   for (const [fmt, opts] of list) {
     if (!ENCODERS[fmt]) throw new Error(`unknown format "${fmt}"`);
-    const out = path.join(outDir, id + EXT[fmt]);
+    const ext = fmt === "poster" && opts?.format === "webp" ? ".poster.webp" : EXT[fmt];
+    const out = path.join(outDir, id + ext);
     const t = Date.now();
     await ENCODERS[fmt](master, out, opts === true ? {} : opts);
     const { size } = await stat(out);
