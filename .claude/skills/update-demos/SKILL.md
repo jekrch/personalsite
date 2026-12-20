@@ -271,6 +271,25 @@ Recipes the manifest depends on that aren't obvious from the live site:
   `[title='Add to sequence']` or `[aria-label=…]` depending on state. The mode picker
   options are `button:has(span:text-is('Lydian'))`. Song Sheets: `Sheet`, `Transpose up a
   semitone`, `button:visible:has-text('Step')` (a hidden "Steps" button also matches).
+- **Eurovision Ranker** (`eurovision-tour`, viewport 1000×740 to match its screenshots, aspect
+  `1600 / 1184`). The categories URL (`c=vocals-1|song-1|staging-1` plus `r1`–`r3`;
+  keep it as demos.json has it) opens on the Total tab, where dragging is disabled; switch to a category tab
+  (`button:text-is('vocals')`) first. Cards are hello-pangea/dnd handles,
+  `[data-rfd-drag-handle-draggable-id] >> nth=N`; `drag` with `to` another card's handle
+  reorders. A step's `assert` runs before its `wait`, i.e. before the drop animation commits
+  the new order, so check a drag in a following `{ "assert": …, "wait": 0 }` step (the demo
+  stores the order in `window.__ids` with an `eval` before each drag). Heat map: the ellipsis
+  menu (`button:has(svg[data-icon=ellipsis])`), then `[role=menuitem]:has-text('Heat Map')`.
+- **Comic Snaps** (`comicsnaps-tour`, viewport 1280×985, aspect `1600 / 1232`; `mp4` at 1280
+  wide, CRF 26, since the art ran 6.3 MB at the defaults). Visual search asks before its model
+  download unless `comic-snaps:visual-search` is `"on"` in localStorage. The model then
+  takes ~7 s to load on first use and matches words until it's ready, so setup warms it with
+  a throwaway query (an `eval` that resolves once the "Starting visual search…" note is gone)
+  and clears it. The search field is `input.filter-search-input` inside the FILTER card; a
+  visual query flips the sort header to `BY MATCH`. The full view's `Show details` and
+  `Similarity graph` are aria-labelled buttons; the graph's metric dropdown is
+  `button:visible:has-text('SigLIP')`, then `button:visible:has-text('CSD')`. Results depend
+  on the live gallery, so the opened panel changes as panels are added.
 
 ## 4. Report
 
@@ -324,7 +343,7 @@ frame at 1600 wide 1600×1086). Match the viewport to the page's screenshots so 
 doesn't letterbox. Then run `npx tsc -b` (stricter than `tsc --noEmit -p .`; the
 build runs it).
 
-JuxtaGlobe, GB Meter, ChordBuildr, PlantyJ and Modal Chord Buildr have one. Refreshing a demo updates the page with no
+JuxtaGlobe, GB Meter, ChordBuildr, PlantyJ, Modal Chord Buildr, Eurovision Ranker and Comic Snaps have one. Refreshing a demo updates the page with no
 code change.
 
 ## 6. Home carousel clips (`<project>-hero`)

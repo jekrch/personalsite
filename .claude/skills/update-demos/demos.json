@@ -363,7 +363,7 @@
         },
         {
           "id": "gbmeter-hero",
-          "note": "Home carousel clip (no captions, boomerang: ~2.5s forward then back): monthly cost with Minneapolis temperature overlay, cursor sweeps the bars and the tooltip follows",
+          "note": "Home carousel clip (no captions, boomerang: ~2.5s forward then back): monthly cost with Minneapolis temperature overlay, switch the chart to Avg, then group by Hour (the average daily load curve)",
           "path": "/",
           "waitFor": "button:has-text('Try the Demo')",
           "viewport": {
@@ -417,22 +417,14 @@
           ],
           "steps": [
             {
-              "hover": "svg.recharts-surface >> nth=0",
-              "offset": [
-                0.25,
-                0.45
-              ],
+              "click": "button:text-is('Avg')",
               "moveMs": 450,
-              "wait": 200
+              "wait": 900
             },
             {
-              "hover": "svg.recharts-surface >> nth=0",
-              "offset": [
-                0.78,
-                0.45
-              ],
-              "moveMs": 1200,
-              "wait": 300
+              "click": "button:text-is('Hour')",
+              "moveMs": 420,
+              "wait": 1100
             }
           ],
           "leadIn": 200,
@@ -455,6 +447,10 @@
           },
           "boomerang": true,
           "cursor": {
+            "start": [
+              0.3,
+              0.95
+            ],
             "size": 52
           }
         }
@@ -957,9 +953,91 @@
     "eurovision-ranker": {
       "demos": [
         {
+          "id": "eurovision-tour",
+          "note": "2026 Final ranked by category: Total → vocals, drag the 5th entry to the top and the 7th up to 3rd → staging, drag the leader down to 4th → back to Total, which recomputes from the categories → heat map of the ranking",
+          "path": "/?r=.h8cwnl1gro6a4ik.b0je.gyq.dh&y=26&n=Final&c=vocals-1|song-1|staging-1&r1=.hc8nw1lgro6a4ik.b0je.gyq.dh&r2=.h8wcln1gro6a4ik.b0je.gyq.dh&r3=8.hclwn1gro6a4ik.b0je.gyq.dh",
+          "waitFor": "text=Bangaranga",
+          "viewport": {
+            "width": 1000,
+            "height": 740
+          },
+          "steps": [
+            {
+              "caption": "Rank the 2026 Final, or any contest since 1956",
+              "wait": 1800
+            },
+            {
+              "caption": "Rank each category on its own",
+              "click": "button:text-is('vocals')",
+              "wait": 1600
+            },
+            {
+              "eval": "window.__ids = [...document.querySelectorAll('[data-rfd-draggable-id]')].map((e) => e.dataset.rfdDraggableId)",
+              "wait": 0
+            },
+            {
+              "caption": "Drag to reorder",
+              "drag": "[data-rfd-drag-handle-draggable-id] >> nth=4",
+              "to": "[data-rfd-drag-handle-draggable-id] >> nth=0",
+              "duration": 1600,
+              "wait": 900
+            },
+            {
+              "assert": "[...document.querySelectorAll('[data-rfd-draggable-id]')].map((e) => e.dataset.rfdDraggableId)[0] === window.__ids[4]",
+              "wait": 0
+            },
+            {
+              "eval": "window.__ids = [...document.querySelectorAll('[data-rfd-draggable-id]')].map((e) => e.dataset.rfdDraggableId)",
+              "wait": 0
+            },
+            {
+              "drag": "[data-rfd-drag-handle-draggable-id] >> nth=6",
+              "to": "[data-rfd-drag-handle-draggable-id] >> nth=2",
+              "duration": 1400,
+              "wait": 1200
+            },
+            {
+              "assert": "[...document.querySelectorAll('[data-rfd-draggable-id]')].map((e) => e.dataset.rfdDraggableId)[2] === window.__ids[6]",
+              "wait": 0
+            },
+            {
+              "click": "button:text-is('staging')",
+              "wait": 1100
+            },
+            {
+              "eval": "window.__ids = [...document.querySelectorAll('[data-rfd-draggable-id]')].map((e) => e.dataset.rfdDraggableId)",
+              "wait": 0
+            },
+            {
+              "drag": "[data-rfd-drag-handle-draggable-id] >> nth=0",
+              "to": "[data-rfd-drag-handle-draggable-id] >> nth=3",
+              "duration": 1400,
+              "wait": 1200
+            },
+            {
+              "assert": "[...document.querySelectorAll('[data-rfd-draggable-id]')].map((e) => e.dataset.rfdDraggableId)[3] === window.__ids[0]",
+              "wait": 0
+            },
+            {
+              "caption": "The total follows every category",
+              "click": "button:text-is('Total')",
+              "wait": 2600
+            },
+            {
+              "caption": "See the ranking on a map",
+              "click": "button:has(svg[data-icon=ellipsis])",
+              "wait": 600
+            },
+            {
+              "click": "[role=menuitem]:has-text('Heat Map')",
+              "wait": 3500
+            }
+          ]
+        },
+        {
           "id": "eurovision-hero",
           "note": "Home carousel clip (no captions, boomerang: ~2.5s forward then back): 2026 Final ranked by category, switch Total → vocals → staging and the list reorders",
-          "path": "/?r=.hv8cwnl1gro6a4ik.b0je.gyq.dh&y=26&n=Final&c=vocals-1|song-1|staging-1&r1=v.hc8nw1lgro6a4ik.b0je.gyq.dh&r2=.h8vwcln1gro6a4ik.b0je.gyq.dh&r3=8.hvclwn1gro6a4ik.b0je.gyq.dh",
+          "path": "/?r=.h8cwnl1gro6a4ik.b0je.gyq.dh&y=26&n=Final&c=vocals-1|song-1|staging-1&r1=.hc8nw1lgro6a4ik.b0je.gyq.dh&r2=.h8wcln1gro6a4ik.b0je.gyq.dh&r3=8.hclwn1gro6a4ik.b0je.gyq.dh",
           "waitFor": "text=Bangaranga",
           "viewport": {
             "width": 1000,
@@ -1009,6 +1087,107 @@
     "comic-snaps": {
       "demos": [
         {
+          "id": "comicsnaps-tour",
+          "note": "Panel wall → visual search 'a city at night' (results sorted by match) → open the top match → details drawer (series, credits, covers) → similarity graph by SigLIP, then switched to CSD (drawing style). Setup turns visual search on (localStorage) and warms the model with a throwaway query, since it loads ~7 s and matches words until then.",
+          "path": "/",
+          "waitFor": "button[aria-label^='View ']",
+          "viewport": {
+            "width": 1280,
+            "height": 985
+          },
+          "settle": 2500,
+          "steps": [
+            {
+              "caption": "Comic panels, posted from a Telegram bot",
+              "wait": 1800
+            },
+            {
+              "caption": "Search by what's in the picture",
+              "click": "button:has-text('FILTER')",
+              "wait": 600
+            },
+            {
+              "type": "a city at night",
+              "into": "input.filter-search-input",
+              "wait": 900,
+              "waitFor": "button[aria-label$=' full screen']"
+            },
+            {
+              "click": "button:has-text('FILTER')",
+              "wait": 2000,
+              "assert": "[...document.querySelectorAll('button')].some((b) => b.innerText.trim() === 'BY MATCH')"
+            },
+            {
+              "caption": "Open any panel",
+              "click": "button[aria-label$=' full screen'] >> nth=0",
+              "waitFor": "[aria-label$='full view']",
+              "wait": 1500
+            },
+            {
+              "caption": "Series, credits and covers for each panel",
+              "click": "button[aria-label='Show details']",
+              "wait": 2600
+            },
+            {
+              "caption": "Its nearest neighbors by SigLIP",
+              "click": "button[aria-label='Similarity graph']",
+              "waitFor": ".similarity-node",
+              "wait": 3000
+            },
+            {
+              "click": "button:visible:has-text('SigLIP')",
+              "wait": 500
+            },
+            {
+              "caption": "Or by drawing style, with CSD",
+              "click": "button:visible:has-text('CSD')",
+              "wait": 3500
+            }
+          ],
+          "localStorage": {
+            "comic-snaps:visual-search": "on"
+          },
+          "setup": [
+            {
+              "click": "button:has-text('FILTER')",
+              "wait": 600
+            },
+            {
+              "type": "a city",
+              "into": "input.filter-search-input",
+              "delay": 20,
+              "wait": 300
+            },
+            {
+              "eval": "new Promise((done) => { const t0 = Date.now(); const tick = setInterval(() => { const box = document.querySelector('.filter-search-box')?.parentElement; const loading = /Starting visual search|Downloading/i.test(box?.innerText ?? ''); if ((!loading && document.querySelector(\"button[aria-label$=' full screen']\") && Date.now() - t0 > 1500) || Date.now() - t0 > 90000) { clearInterval(tick); done(); } }, 250); })",
+              "wait": 500
+            },
+            {
+              "click": "button[aria-label='Clear search']",
+              "wait": 800
+            },
+            {
+              "click": "button:has-text('FILTER')",
+              "wait": 800
+            },
+            {
+              "scroll": 0,
+              "duration": 50,
+              "wait": 500
+            }
+          ],
+          "formats": {
+            "mp4": {
+              "crf": 26,
+              "width": 1280
+            },
+            "poster": {
+              "at": 0,
+              "width": 1280
+            }
+          }
+        },
+        {
           "id": "comicsnaps-hero",
           "note": "Home carousel clip (no captions, boomerang: ~2.5s forward then back): panel mosaic, open a panel",
           "path": "/",
@@ -1054,7 +1233,7 @@
       "demos": [
         {
           "id": "criterion-hero",
-          "note": "Home carousel clip (no captions, boomerang: ~2.5s forward then back): home page, cursor glides along the Recent Club Picks posters",
+          "note": "Home carousel clip (no captions, boomerang: ~2.5s forward then back): home page, click the Alphaville poster in Recent Club Picks and its film page opens",
           "path": "/#/",
           "waitFor": "text=Recent Club Picks",
           "viewport": {
@@ -1064,14 +1243,10 @@
           "settle": 1500,
           "steps": [
             {
-              "hover": "img[alt$=' poster'] >> nth=1",
+              "click": "img[alt='Alphaville poster']",
               "moveMs": 450,
-              "wait": 400
-            },
-            {
-              "hover": "img[alt$=' poster'] >> nth=2",
-              "moveMs": 400,
-              "wait": 350
+              "waitFor": "h1:has-text('Alphaville')",
+              "wait": 1400
             }
           ],
           "leadIn": 200,
@@ -1095,8 +1270,8 @@
           "boomerang": true,
           "cursor": {
             "start": [
-              0.16,
-              0.8
+              0.2,
+              0.72
             ],
             "size": 52
           }

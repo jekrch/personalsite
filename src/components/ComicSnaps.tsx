@@ -4,7 +4,7 @@ import {
   Container,
 } from "reactstrap"
 import "bootstrap/dist/css/bootstrap.min.css"
-import ImageCarousel from "./ImageCarousel"
+import ImageCarousel, { type CarouselSlide } from "./ImageCarousel"
 import PageHeader from "./PageHeader"
 import MermaidDiagram from "./MermaidDiagram"
 import TelegramChat from "./TelegramChat"
@@ -88,7 +88,15 @@ const agentChart = `flowchart TD
   class agent,judge,user ext
 `
 
-const imagePaths = [
+// The demo leads; `heroOf` keeps the home card's screenshot morphing into it
+const imagePaths: CarouselSlide[] = [
+  {
+    video: "/demos/comicsnaps-tour.mp4",
+    poster: "/demos/comicsnaps-tour.poster.jpg",
+    label: "Comic Snaps demo: the panel wall, a visual search for a city at night, opening the top match with its series and credits, and its similarity graph by SigLIP and then by drawing style",
+    aspect: 1600 / 1232,
+    heroOf: "/images/comicSnaps1.png",
+  },
   "/images/comicSnaps1.png",
   "/images/comicSnaps8.png",
   "/images/comicSnaps2.png",

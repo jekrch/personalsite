@@ -4,7 +4,7 @@ import {
   Container,
 } from "reactstrap"
 import "bootstrap/dist/css/bootstrap.min.css"
-import ImageCarousel from "./ImageCarousel"
+import ImageCarousel, { type CarouselSlide } from "./ImageCarousel"
 import PageHeader from "./PageHeader"
 import MermaidDiagram from "./MermaidDiagram"
 import ProjectSources, { Integration, StackLayer, projectSourceSections } from "./ProjectSources"
@@ -53,7 +53,15 @@ const architectureChart = `flowchart TD
   style droplet fill:#f7fafb,stroke:#5b8592,stroke-dasharray:4 3,color:#3f5e69
 `
 
-const imagePaths = [
+// The demo leads; `heroOf` keeps the home card's screenshot morphing into it
+const imagePaths: CarouselSlide[] = [
+  {
+    video: "/demos/eurovision-tour.mp4",
+    poster: "/demos/eurovision-tour.poster.jpg",
+    label: "Eurovision Ranker demo: the 2026 Final ranked by vocals, song and staging, dragging entries to reorder the vocals and staging rankings, the total ranking recomputing from the categories, and the ranking's heat map of Europe",
+    aspect: 1600 / 1184,
+    heroOf: "/images/eurovision-ranker3.png",
+  },
   "/images/eurovision-ranker1.png",
   "/images/eurovision-ranker2.png",
   "/images/eurovision-ranker3.png",
