@@ -16,18 +16,39 @@ import { imageAspect, responsiveImage } from "../utils/images";
 // The slides span the content column, at most 700px wide
 const SLIDE_SIZES = "(min-width: 700px) 700px, 100vw";
 
+// A demo recording (made by the update-demos skill, in public/demos) shown as
+// one of the slides, with its poster as the still and in the lightbox.
+export interface VideoSlide {
+  video: string;
+  poster: string;
+  // what happens in it, for screen readers
+  label: string;
+  // width over height; update-demos writes 1600×1000
+  aspect?: number;
+  // When the video is the first slide: the home card's screenshot, so the page
+  // transition still morphs the card into this slide (via its poster)
+  heroOf?: string;
+}
+
+export type CarouselSlide = string | VideoSlide;
+
+const isVideo = (slide: CarouselSlide): slide is VideoSlide => typeof slide !== "string";
+const slideKey = (slide: CarouselSlide) => (isVideo(slide) ? slide.video : slide);
+const videoAspect = (slide: VideoSlide): number => slide.aspect ?? imageAspect(slide.poster) ?? 1.6;
+const slideAspect = (slide: CarouselSlide) => (isVideo(slide) ? videoAspect(slide) : imageAspect(slide));
+
 // The narrowest aspect ratio among the slides, which sizes every slide so the
 // carousel doesn't change height as it turns. Known up front for images with
-// a manifest entry; null when any has to be measured after loading.
-const knownMinAspect = (items: string[]): number | null => {
-  const ratios = items.map(imageAspect);
+// a manifest entry (and videos); null when any has to be measured after loading.
+const knownMinAspect = (items: CarouselSlide[]): number | null => {
+  const ratios = items.map(slideAspect);
   return ratios.every((r): r is number => r !== undefined && r > 0) && ratios.length
     ? Math.min(...ratios)
     : null;
 };
 
 interface ImageCarouselProps {
-  items: string[];
+  items: CarouselSlide[];
   className?: string;
 }
 
@@ -45,12 +66,80 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
   const [minAspectRatio, setMinAspectRatio] = useState<number | null>(() => knownMinAspect(items));
   const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
-  const imageRefs = useRef<(HTMLImageElement | null)[]>([]);
+  const imageRefs = useRef<(HTMLImageElement | HTMLVideoElement | null)[]>([]);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  const [nearView, setNearView] = useState(false);
+  // video slides that have put a frame on screen (their poster image can go)
+  const [framed, setFramed] = useState<ReadonlySet<number>>(() => new Set());
+  const [reducedMotion, setReducedMotion] = useState(false);
+  // a video slide the visitor started (under reduced motion) or paused
+  const [videoChoice, setVideoChoice] = useState<"play" | "pause" | null>(null);
+  const [videoPlaying, setVideoPlaying] = useState(false);
 
   const viewerItems = useMemo(
-    (): ViewerItem[] => items.map((src) => ({ id: src, ...responsiveImage(src, "100vw") })),
+    (): ViewerItem[] =>
+      items.map((slide) =>
+        isVideo(slide)
+          ? { id: slide.video, src: slide.poster, alt: slide.label, data: { video: slide.video } }
+          : { id: slide, ...responsiveImage(slide, "100vw") }
+      ),
     [items]
   );
+
+  useEffect(() => {
+    setReducedMotion(!!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    const root = rootRef.current;
+    if (!root) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.intersectionRatio >= 0.5),
+      { threshold: [0, 0.5] }
+    );
+    // starts a video slide downloading a screen's worth before it plays
+    const near = new IntersectionObserver(([entry]) => setNearView(entry.isIntersecting), {
+      rootMargin: "100% 0px",
+    });
+    observer.observe(root);
+    near.observe(root);
+    return () => {
+      observer.disconnect();
+      near.disconnect();
+    };
+  }, []);
+
+  // Mobile browsers drop a video's poster the moment it's asked to play and
+  // show nothing until the first frame decodes, which reads as a blink. The
+  // poster is drawn as an image over the video instead and fades out once a
+  // frame is actually on screen; it's the video's own first frame, so the
+  // hand-off doesn't show.
+  const markFramed = useCallback((i: number, video: HTMLVideoElement) => {
+    const done = () => setFramed((prev) => (prev.has(i) ? prev : new Set(prev).add(i)));
+    if ("requestVideoFrameCallback" in video) video.requestVideoFrameCallback(() => done());
+    else setTimeout(done, 100);
+  }, []);
+
+  // A video slide plays while it's the active slide, at least half on screen
+  // and the lightbox is closed, from the start each time it comes round.
+  // It downloads from a screen away (preload="auto" once near), not before.
+  // Under reduced motion it
+  // waits on its poster until the visitor presses play.
+  const activeIsVideo = isVideo(items[activeIndex] ?? "");
+  useEffect(() => {
+    setVideoChoice(null);
+  }, [activeIndex]);
+  useEffect(() => {
+    items.forEach((slide, i) => {
+      const el = imageRefs.current[i];
+      if (!isVideo(slide) || !(el instanceof HTMLVideoElement)) return;
+      const wanted = videoChoice ?? (reducedMotion ? "pause" : "play");
+      if (i === activeIndex && inView && !lightboxOpen && wanted === "play") {
+        el.play().catch(() => {});
+      } else {
+        el.pause();
+        if (i !== activeIndex) el.currentTime = 0;
+      }
+    });
+  }, [items, activeIndex, inView, lightboxOpen, reducedMotion, videoChoice]);
 
   // the viewer unpins the page and restores its colors as it unmounts, which
   // iOS Safari won't notice on its own: its bars would stay black
@@ -81,14 +170,15 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
     }
     let cancelled = false;
     Promise.all(
-      items.map(
-        (src) =>
-          new Promise<number>((resolve) => {
-            const img = new Image();
-            img.onload = () => resolve(img.naturalWidth / img.naturalHeight);
-            img.onerror = () => resolve(Number.POSITIVE_INFINITY);
-            img.src = src;
-          })
+      items.map((slide) =>
+        isVideo(slide)
+          ? Promise.resolve(videoAspect(slide))
+          : new Promise<number>((resolve) => {
+              const img = new Image();
+              img.onload = () => resolve(img.naturalWidth / img.naturalHeight);
+              img.onerror = () => resolve(Number.POSITIVE_INFINITY);
+              img.src = slide;
+            })
       )
     ).then((ratios) => {
       if (cancelled) return;
@@ -117,6 +207,14 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
     setActiveIndex(newIndex);
   }, [animating]);
 
+  // a video slide hands on to the next slide when it finishes
+  const nextRef = useRef(next);
+  nextRef.current = next;
+
+  const toggleVideo = useCallback(() => {
+    setVideoChoice(videoPlaying ? "pause" : "play");
+  }, [videoPlaying]);
+
   const onExiting = useCallback(() => setAnimating(true), []);
   const onExited = useCallback(() => setAnimating(false), []);
 
@@ -138,11 +236,11 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
     []
   );
 
-  const slides = items.map((src, i) => (
+  const slides = items.map((slide, i) => (
     <CarouselItem
       onExiting={onExiting}
       onExited={onExited}
-      key={src}
+      key={slideKey(slide)}
     >
       <div
         className={classNames(
@@ -152,18 +250,52 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
         style={minAspectRatio ? { aspectRatio: String(minAspectRatio) } : undefined}
       >
         <div className="group relative h-full w-full flex items-center justify-center">
-          <img
-            ref={(el) => {
-              imageRefs.current[i] = el;
-            }}
-            {...responsiveImage(src, SLIDE_SIZES)}
-            data-vt-src={src}
-            alt=""
-            draggable={false}
-            onPointerDown={handlePointerDown}
-            onPointerUp={handlePointerUp}
-            className="max-w-full max-h-full object-contain cursor-zoom-in select-none"
-          />
+          {isVideo(slide) ? (
+            <>
+              <video
+                ref={(el) => {
+                  imageRefs.current[i] = el;
+                }}
+                src={slide.video}
+                poster={slide.poster}
+                data-vt-src={slide.heroOf}
+                aria-label={slide.label}
+                muted
+                playsInline
+                preload={nearView && i === activeIndex ? "auto" : "none"}
+                onPlaying={(e) => markFramed(i, e.currentTarget)}
+                onPlay={() => setVideoPlaying(true)}
+                onPause={() => setVideoPlaying(false)}
+                onEnded={() => nextRef.current()}
+                onPointerDown={handlePointerDown}
+                onPointerUp={handlePointerUp}
+                className="max-w-full max-h-full object-contain cursor-zoom-in select-none"
+              />
+              <img
+                src={slide.poster}
+                alt=""
+                aria-hidden
+                draggable={false}
+                className={classNames(
+                  "pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-200",
+                  framed.has(i) ? "opacity-0" : "opacity-100"
+                )}
+              />
+            </>
+          ) : (
+            <img
+              ref={(el) => {
+                imageRefs.current[i] = el;
+              }}
+              {...responsiveImage(slide, SLIDE_SIZES)}
+              data-vt-src={slide}
+              alt=""
+              draggable={false}
+              onPointerDown={handlePointerDown}
+              onPointerUp={handlePointerUp}
+              className="max-w-full max-h-full object-contain cursor-zoom-in select-none"
+            />
+          )}
           <span
             aria-hidden
             className="pointer-events-none absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100"
@@ -189,16 +321,20 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
     </CarouselItem>
   ));
 
-  const indicatorItems = items.map((src): CarouselIndicatorItem => ({ src }));
+  const indicatorItems = items.map((slide): CarouselIndicatorItem => ({ src: slideKey(slide) }));
+
+  // A playing (or paused) video holds the carousel; under reduced motion an
+  // unstarted one turns like a screenshot.
+  const holdForVideo = activeIsVideo && (videoChoice !== null || !reducedMotion);
 
   return (
-    <div className="relative w-full h-auto">
+    <div ref={rootRef} className="relative w-full h-auto">
       <Carousel
         activeIndex={activeIndex}
         next={next}
         previous={previous}
         className="image-carousel shadow-[5px_6px_11px_0px_rgba(0,_0,_0,_0.3)] overflow-hidden rounded-sm hover:duration-200 hover:shadow-[rgba(0,_0,_0,_0.4)]"
-        interval={lightboxOpen ? false : 5000}
+        interval={lightboxOpen || holdForVideo ? false : 5000}
       >
         <CarouselIndicators
           items={indicatorItems}
@@ -217,6 +353,27 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
           onClickHandler={next}
         />
       </Carousel>
+      {activeIsVideo && (
+        // outside the slides, whose stacking context would put it under the
+        // full-height prev/next strips
+        <button
+          type="button"
+          onClick={toggleVideo}
+          aria-label={videoPlaying ? "Pause demo" : "Play demo"}
+          className="absolute bottom-3 left-3 z-[3] flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white opacity-70 backdrop-blur-sm transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className="h-3.5 w-3.5">
+            {videoPlaying ? (
+              <>
+                <rect x="6" y="4.5" width="4" height="15" rx="1" />
+                <rect x="14" y="4.5" width="4" height="15" rx="1" />
+              </>
+            ) : (
+              <path d="M7 4.5v15l12.5-7.5z" />
+            )}
+          </svg>
+        </button>
+      )}
 
       {lightboxOpen &&
         createPortal(
@@ -229,6 +386,20 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
             loop={items.length > 1}
             closeOnBackdropClick
             classNames={{ root: "image-carousel-viewer" }}
+            renderImageOverlay={(ctx) => {
+              const video = (ctx.item.data as { video?: string } | undefined)?.video;
+              return video && !reducedMotion && !ctx.isZoomed ? (
+                <video
+                  key={video}
+                  src={video}
+                  className="absolute inset-0 h-full w-full object-contain"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                />
+              ) : null;
+            }}
           />,
           document.body
         )}

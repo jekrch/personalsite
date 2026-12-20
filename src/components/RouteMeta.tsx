@@ -1,5 +1,5 @@
 import { useEffect } from "react"
-import { useLocation } from "react-router-dom"
+import { useLocation } from "react-router"
 import { SITE_URL, pageMeta } from "../data/site"
 
 // Each page ships its own prerendered head (see seo.ts); this keeps <title>,

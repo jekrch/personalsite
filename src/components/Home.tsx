@@ -13,6 +13,7 @@ const projects = siteProjects.map(p => ({
   url: p.url.replace(/^https?:\/\/(www\.)?/, ""),
   description: p.description,
   gallery: p.gallery,
+  heroClip: p.heroClip,
 }));
 
 const backgroundImages = [
@@ -24,10 +25,9 @@ const backgroundImages = [
 // Pile order, back to front; the wide splash page goes last so it
 // bleeds off the card's right edge.
 const comicPages = [
-  "/images/comics/assorted-crisis-events-1.jpg",
-  "/images/comics/beneath-the-trees-1.jpg",
-  "/images/comics/were-taking-everyone-down-2.jpg",
-  "/images/comics/invisible-man-3.jpg",
+  "/images/comics/bleeding-hearts-9.jpg",
+  "/images/comics/concrete-4.jpg",
+  "/images/comics/minor-arcana-19.jpg",
 ];
 
 const Home: FC = () => {
@@ -67,7 +67,7 @@ const Home: FC = () => {
 
         <Banner
           href="https://comics.jacobkrch.com"
-          title="My top 10 comics of 2025"
+          title="My top 10 comics of 2026"
           description="comics.jacobkrch.com"
           className="md:col-span-2"
           revealDelay={200}

@@ -4,12 +4,19 @@ import {
   Container,
 } from "reactstrap"
 import "bootstrap/dist/css/bootstrap.min.css"
-import ImageCarousel from "./ImageCarousel"
+import ImageCarousel, { type CarouselSlide } from "./ImageCarousel"
 import PageHeader from "./PageHeader"
 import ProjectSources, { Integration, StackLayer, projectSourceSections } from "./ProjectSources"
 import SectionNav, { SectionHeading } from "./SectionNav"
 
-const imagePaths = [
+// The demo leads; `heroOf` keeps the home card's screenshot morphing into it
+const imagePaths: CarouselSlide[] = [
+  {
+    video: "/demos/juxtaglobe-tour.mp4",
+    poster: "/demos/juxtaglobe-tour.poster.jpg",
+    label: "JuxtaGlobe demo: turning a globe as its antipode follows, setting today's Earth beside the Middle Jurassic, searching for Shanghai, and comparing it with the Arc de Triomphe at the same scale",
+    heroOf: "/images/juxtaglobe1.png",
+  },
   "/images/juxtaglobe1.png",
   "/images/juxtaglobe2.png",
   "/images/juxtaglobe5.png",

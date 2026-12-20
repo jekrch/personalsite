@@ -12,7 +12,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLinkedin, faGithub } from '@fortawesome/free-brands-svg-icons';
 import classNames from "classnames";
 import { Sling as Hamburger } from 'hamburger-react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import { responsiveImage } from '../utils/images';
 
 interface NavbarState {
@@ -191,7 +191,7 @@ const AppNavbar: FC = () => {
       items: [
         { href: "/logiclectures", text: "logic lectures", animation: "side-to-side-animation" },
         { href: "/music", text: "music", animation: "bouncy-dance-animation" },
-        { href: "https://comics.jacobkrch.com", text: "top comics from 2025", animation: "bouncy-dance-animation" },
+        { href: "https://comics.jacobkrch.com", text: "top comics from 2026", animation: "bouncy-dance-animation" },
       ]
     },
     {

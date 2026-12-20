@@ -4,7 +4,7 @@ import {
   Container,
 } from "reactstrap"
 import "bootstrap/dist/css/bootstrap.min.css"
-import ImageCarousel from "./ImageCarousel"
+import ImageCarousel, { type CarouselSlide } from "./ImageCarousel"
 import PageHeader from "./PageHeader"
 import MermaidDiagram from "./MermaidDiagram"
 import ProjectSources, { Integration, StackLayer, projectSourceSections } from "./ProjectSources"
@@ -53,7 +53,15 @@ const architectureChart = `flowchart TD
   class user,sf,drive,gis,llm ext
 `
 
-const imagePaths = [
+// The demo leads; `heroOf` keeps the home card's screenshot morphing into it
+const imagePaths: CarouselSlide[] = [
+  {
+    video: "/demos/modal-tour.mp4",
+    poster: "/demos/modal-tour.poster.jpg",
+    label: "Modal Chord Buildr demo: switching C Mixolydian to Lydian, tapping through a progression's chord voicings, playing, reversing and varying C6's sequencer pattern, adding a chord from the Chord Explorer, and transposing and stepping through a song sheet",
+    aspect: 1600 / 1176,
+    heroOf: "/images/modal1.png",
+  },
   "/images/modal1.png",
   "/images/modal2.png",
   "/images/modal3.png",

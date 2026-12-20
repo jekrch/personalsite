@@ -81,10 +81,19 @@ const name = (el: HTMLElement | null | undefined, value: string) => {
 
 const timeout = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 
-const decoded = (el: HTMLElement) =>
-  el instanceof HTMLImageElement
-    ? Promise.race([el.decode().catch(() => {}), timeout(DECODE_WAIT_MS)])
-    : Promise.resolve()
+const decodeImage = (img: HTMLImageElement) =>
+  Promise.race([img.decode().catch(() => {}), timeout(DECODE_WAIT_MS)])
+
+// A video hero (a demo slide) shows its poster until it plays, so wait on that
+const decoded = (el: HTMLElement) => {
+  if (el instanceof HTMLImageElement) return decodeImage(el)
+  if (el instanceof HTMLVideoElement && el.poster) {
+    const poster = new Image()
+    poster.src = el.poster
+    return decodeImage(poster)
+  }
+  return Promise.resolve()
+}
 
 // Pairs each element in `before` with one in the new page carrying the same
 // attribute value, and names both halves of the pair.

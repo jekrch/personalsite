@@ -1,5 +1,5 @@
 import { renderToString } from "react-dom/server"
-import { StaticRouter } from "react-router-dom/server"
+import { StaticRouter } from "react-router"
 import { pages } from "./routes"
 
 // Build-time only (loaded by seo.ts through Vite's SSR loader): the markup of

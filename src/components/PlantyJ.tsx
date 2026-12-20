@@ -4,7 +4,7 @@ import {
   Container,
 } from "reactstrap"
 import "bootstrap/dist/css/bootstrap.min.css"
-import ImageCarousel from "./ImageCarousel"
+import ImageCarousel, { type CarouselSlide } from "./ImageCarousel"
 import PageHeader from "./PageHeader"
 import MermaidDiagram from "./MermaidDiagram"
 import TelegramChat from "./TelegramChat"
@@ -47,7 +47,15 @@ const architectureChart = `flowchart TD
   class gem,enrich,user ext
 `
 
-const imagePaths = [
+// The demo leads; `heroOf` keeps the home card's screenshot morphing into it
+const imagePaths: CarouselSlide[] = [
+  {
+    video: "/demos/plantyj-tour.mp4",
+    poster: "/demos/plantyj-tour.poster.jpg",
+    label: "PlantyJ demo: scrolling the wall of garden photos, searching for asters, opening a New England Aster and its species details, lighting up the Cardinal's and Red Admiral's relationships in the web view, and the taxonomy tree",
+    aspect: 1600 / 1088,
+    heroOf: "/images/plantyj1.png",
+  },
     "/images/plantyj1.png",
     "/images/plantyj2.png",
     "/images/plantyj8.png",

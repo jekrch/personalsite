@@ -1,5 +1,5 @@
 import { FC, useEffect, useLayoutEffect, useRef, useState } from "react"
-import { Link, useSearchParams } from "react-router-dom"
+import { Link, useSearchParams } from "react-router"
 import { diagramsSettled } from "../utils/diagramRenders"
 
 export interface NavSection {

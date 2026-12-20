@@ -42,6 +42,9 @@ export interface Project {
   summary: string
   tech: string[]
   imageUrl: string
+  // a few seconds of the site in use, played on the home carousel in place of
+  // imageUrl (public/demos/<id>.mp4 and its poster, from the update-demos skill)
+  heroClip?: { video: string, poster: string }
   gallery: string[]
 }
 
@@ -57,6 +60,7 @@ export const projects: Project[] = [
       "A garden journal driven from a Telegram group with an LLM agent built in. Photos and captions are committed to the repo by a Cloudflare Worker; questions and plain-English change requests go through a KV-backed job queue drained by a cron Worker that calls Gemini, and every proposed change waits for /confirm. A GitHub Actions pipeline runs BioCLIP for species prediction and embeddings and enriches records from GBIF, POWO and Wikipedia.",
     tech: ["React 19", "TypeScript", "Cloudflare Workers", "Cloudflare KV", "Gemini", "Telegram Bot API", "GitHub Actions", "Python", "PyTorch", "BioCLIP", "D3"],
     imageUrl: "/images/plantyj1.png",
+    heroClip: { video: "/demos/plantyj-hero.mp4", poster: "/demos/plantyj-hero.poster.jpg" },
     gallery: [
       "/images/plantyj2.png",
       "/images/plantyj3.png",
@@ -80,6 +84,7 @@ export const projects: Project[] = [
       "A songwriting tool that generates chords for any mode and key, with a sequencer, MIDI export, staff notation, and song sheets saved locally or to Google Drive. The music-theory engine is a PostgreSQL database of chords, scales and modes with voice-leading pathfinding in SQL, exported to static JSON, plus a Go API and MCP server for prompting progressions from LLM clients.",
     tech: ["React", "TypeScript", "Zustand", "Web Audio", "VexFlow", "PostgreSQL", "Go", "MCP", "Python", "Docker Compose"],
     imageUrl: "/images/modal1.png",
+    heroClip: { video: "/demos/modal-hero.mp4", poster: "/demos/modal-hero.poster.jpg" },
     gallery: [
       "/images/modal2.png",
       "/images/modal3.png",
@@ -100,6 +105,7 @@ export const projects: Project[] = [
       "A web app for ranking Eurovision contestants from every contest since 1956, with rankings encoded in the URL so they can be shared without an account. Contest data is scraped from Wikipedia with a Go scraper; optional accounts are served by a Go API on PostgreSQL 16, deployed as a Docker image from GitHub Actions to a Terraform-provisioned DigitalOcean droplet behind Caddy.",
     tech: ["React", "TypeScript", "Redux Toolkit", "Go", "PostgreSQL", "JWT", "Docker", "Terraform", "DigitalOcean", "GitHub Actions", "PWA"],
     imageUrl: "/images/eurovision-ranker3.png",
+    heroClip: { video: "/demos/eurovision-hero.mp4", poster: "/demos/eurovision-hero.poster.jpg" },
     gallery: [
       "/images/eurovision-ranker1.png",
       "/images/eurovision-ranker2.png",
@@ -121,6 +127,7 @@ export const projects: Project[] = [
       "A zero-cost gallery of comic panels posted through a Telegram bot and a Cloudflare Worker that commits straight to GitHub. A Python pipeline in GitHub Actions computes SigLIP, DINOv2, VGG-16 and CSD style embeddings, perceptual hashes and colour features for similarity browsing, and an LLM agent (Gemini with function calling, Cloudflare Queues) answers questions, proposes edits behind /confirm, and judges automated photo restorations.",
     tech: ["React 19", "TypeScript", "Cloudflare Workers", "Cloudflare Queues", "Gemini", "GitHub Actions", "Python", "PyTorch", "Hugging Face Transformers", "OpenCV", "WebGL"],
     imageUrl: "/images/comicSnaps1.png",
+    heroClip: { video: "/demos/comicsnaps-hero.mp4", poster: "/demos/comicsnaps-hero.poster.jpg" },
     gallery: [
       "/images/comicSnaps2.png",
       "/images/comicSnaps3.png",
@@ -141,6 +148,7 @@ export const projects: Project[] = [
       "The site for a film club running since 2020: upcoming picks, where to stream them, every member's scores and reviews, and stats on the club's taste. Members sign in with Google and edit on the site; a Cloudflare Worker verifies the token and commits changes through the GitHub API, and a GitHub Actions pipeline enriches films from OMDb and TMDb and rebuilds the static site.",
     tech: ["React 19", "TypeScript", "Cloudflare Workers", "Google sign-in", "JWT", "GitHub Actions", "Python", "pandas", "Highcharts", "PWA"],
     imageUrl: "/images/filmclub1.png",
+    heroClip: { video: "/demos/criterion-hero.mp4", poster: "/demos/criterion-hero.poster.jpg" },
     gallery: [
       "/images/filmclub2.png",
       "/images/filmclub3.png",
@@ -159,6 +167,7 @@ export const projects: Project[] = [
       "Two linked 3D globes for exploring the point on the opposite side of the Earth, comparing the scale of any two places, and viewing prehistoric maps from Pangea to the present. View state lives in the URL for sharing.",
     tech: ["React 19", "TypeScript", "Three.js", "react-globe.gl", "Tailwind CSS", "PWA"],
     imageUrl: "/images/juxtaglobe1.png",
+    heroClip: { video: "/demos/juxtaglobe-hero.mp4", poster: "/demos/juxtaglobe-hero.poster.jpg" },
     gallery: [
       "/images/juxtaglobe2.png",
       "/images/juxtaglobe5.png",
@@ -177,6 +186,7 @@ export const projects: Project[] = [
       "A client-side analytics tool that parses Green Button XML and CSV utility exports, joins hourly usage with Open-Meteo temperature data, and answers questions about usage patterns through flexible aggregations and charts. Everything runs in the browser with IndexedDB and optional Google Drive storage.",
     tech: ["React 19", "TypeScript", "Recharts", "IndexedDB", "Google Drive API", "Open-Meteo"],
     imageUrl: "/images/gbmeter2.png",
+    heroClip: { video: "/demos/gbmeter-hero.mp4", poster: "/demos/gbmeter-hero.poster.jpg" },
     gallery: [
       "/images/gbmeter1.png",
       "/images/gbmeter3.png",
@@ -194,6 +204,7 @@ export const projects: Project[] = [
       "A browser tool for building, playing and sharing chord progressions, with guitar and ukulele diagrams, Roman numeral analysis, synth playback, and PNG chart export. Progressions are encoded in the URL, so it needs no backend.",
     tech: ["React 19", "TypeScript", "Tone.js", "Tonal", "shadcn/ui", "Vitest", "GitHub Actions"],
     imageUrl: "/images/chordbuildr3.png",
+    heroClip: { video: "/demos/chordbuildr-hero.mp4", poster: "/demos/chordbuildr-hero.poster.jpg" },
     gallery: [
       "/images/chordbuildr1.png",
       "/images/chordbuildr2.png",
@@ -223,7 +234,7 @@ export const otherPages = [
 
 export const elsewhere = [
   {
-    name: "My top 10 comics of 2025",
+    name: "My top 10 comics of 2026",
     url: "https://comics.jacobkrch.com",
   },
 ]

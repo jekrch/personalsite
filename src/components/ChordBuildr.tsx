@@ -4,12 +4,19 @@ import {
   Container,
 } from "reactstrap"
 import "bootstrap/dist/css/bootstrap.min.css"
-import ImageCarousel from "./ImageCarousel"
+import ImageCarousel, { type CarouselSlide } from "./ImageCarousel"
 import PageHeader from "./PageHeader"
 import ProjectSources, { Integration, StackLayer, projectSourceSections } from "./ProjectSources"
 import SectionNav, { SectionHeading } from "./SectionNav"
 
-const imagePaths = [
+// The demo leads; `heroOf` keeps the home card's screenshot morphing into it
+const imagePaths: CarouselSlide[] = [
+  {
+    video: "/demos/chordbuildr-tour.mp4",
+    poster: "/demos/chordbuildr-tour.poster.jpg",
+    label: "ChordBuildr demo: playing a guitar progression, changing G11 to G9, stepping through voicings, typing a new two-section progression, viewing it on piano and as ukulele tab, and exporting a chord sheet",
+    heroOf: "/images/chordbuildr3.png",
+  },
   "/images/chordbuildr1.png",
   "/images/chordbuildr2.png",
   "/images/chordbuildr3.png",

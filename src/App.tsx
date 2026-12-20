@@ -1,8 +1,8 @@
 import { Container, createRoot } from 'react-dom/client';
 import AppNavbar from "./components/AppNavbar"
 import SocialIconBar from "./components/SocialIconBar"
-import { unstable_HistoryRouter as Router, Routes, Route } from 'react-router-dom'
-import { createBrowserHistory } from '@remix-run/router'
+import { unstable_HistoryRouter as Router, Routes, Route } from 'react-router'
+import { UNSAFE_createBrowserHistory as createBrowserHistory } from 'react-router'
 import "./App.css"
 import GeometricBackground from './components/GeometricBackground';
 import PageTransition from './components/PageTransition';

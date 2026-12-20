@@ -5,10 +5,9 @@ import { responsiveImage } from "../utils/images"
 const COMIC_SIZES = "(min-width: 700px) 1050px, 150vw"
 
 const comicImages = [
-  "/images/comics/assorted-crisis-events-1.jpg",
-  "/images/comics/beneath-the-trees-1.jpg",
-  "/images/comics/invisible-man-3.jpg",
-  "/images/comics/were-taking-everyone-down-2.jpg",
+  "/images/comics/bleeding-hearts-9.jpg",
+  "/images/comics/concrete-4.jpg",
+  "/images/comics/minor-arcana-19.jpg",
 ]
 
 interface ImageSlot {
@@ -135,7 +134,7 @@ const ComicsBanner: FC = () => {
           {/* Content */}
           <div className="relative z-10 text-center">
             <p className="text-white  text-sm m-0 mb-1">
-              What were my fav comics from 2025? 
+              What were my fav comics from 2026? 
             </p>
             <h3 className="text-white text-lg font-semibold m-0 group-hover:underline">
               I made a list →

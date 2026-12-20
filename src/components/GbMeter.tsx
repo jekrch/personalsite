@@ -4,7 +4,7 @@ import {
   Container,
 } from "reactstrap"
 import "bootstrap/dist/css/bootstrap.min.css"
-import ImageCarousel from "./ImageCarousel"
+import ImageCarousel, { type CarouselSlide } from "./ImageCarousel"
 import PageHeader from "./PageHeader"
 import MermaidDiagram from "./MermaidDiagram"
 import ProjectSources, { Integration, StackLayer, projectSourceSections } from "./ProjectSources"
@@ -54,7 +54,14 @@ const architectureChart = `flowchart TD
   class utility,file,drive,gis,zip,geo,weather ext
 `
 
-const imagePaths = [
+// The demo leads; `heroOf` keeps the home card's screenshot morphing into it
+const imagePaths: CarouselSlide[] = [
+  {
+    video: "/demos/gbmeter-tour.mp4",
+    poster: "/demos/gbmeter-tour.poster.jpg",
+    label: "GB Meter demo: a monthly cost chart with a bar's details, outdoor temperature for Minneapolis laid over it, the guided question 'When do I use the most energy?' answered as an hourly chart, filters narrowed to winter weekdays, and the costliest and hottest days ranked",
+    heroOf: "/images/gbmeter2.png",
+  },
   "/images/gbmeter1.png",
   "/images/gbmeter2.png",
   "/images/gbmeter3.png",

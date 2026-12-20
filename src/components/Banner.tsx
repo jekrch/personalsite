@@ -1,5 +1,5 @@
 import { CSSProperties, FC, ReactNode, useEffect, useRef, useState } from "react"
-import { Link } from "react-router-dom"
+import { Link } from "react-router"
 import OffsetFrames from "./OffsetFrames"
 
 interface BannerProps {

@@ -1,0 +1,1045 @@
+{
+  "defaults": {
+    "outDir": "public/demos",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "scale": 2,
+    "timeScale": 0.35,
+    "colorScheme": "dark",
+    "fps": 30,
+    "pace": 700,
+    "leadIn": 900,
+    "tail": 1400,
+    "loopFade": 600,
+    "zoomMs": 900,
+    "cursor": {
+      "size": 26,
+      "start": [
+        0.62,
+        0.7
+      ]
+    },
+    "style": {
+      "width": 1600,
+      "frame": "none",
+      "padding": 64,
+      "radius": 12,
+      "barHeight": 38,
+      "background": "radial-gradient(140% 120% at 0% 0%, #2b3040 0%, #14161d 50%, #0a0b0f 100%)",
+      "windowColor": "#0d0f14",
+      "windowBorder": "rgba(255,255,255,.08)",
+      "barColor": "#17191f",
+      "barText": "rgba(255,255,255,.5)",
+      "caption": {
+        "font": "'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif",
+        "size": 17,
+        "weight": 500,
+        "tracking": "-0.005em",
+        "color": "#f4f4f6",
+        "background": "rgba(14,15,20,.8)",
+        "border": "rgba(255,255,255,.10)",
+        "accent": null,
+        "padX": 18,
+        "padY": 10,
+        "radius": 999,
+        "bottom": 0.09,
+        "fadeIn": 320,
+        "fadeOut": 260
+      }
+    },
+    "formats": {
+      "mp4": {
+        "crf": 22
+      },
+      "webp": {
+        "fps": 20,
+        "width": 1200,
+        "quality": 72,
+        "enabled": false
+      },
+      "poster": {
+        "at": 0
+      },
+      "gif": {
+        "enabled": false,
+        "fps": 12,
+        "width": 960
+      },
+      "webm": {
+        "enabled": false,
+        "crf": 32
+      }
+    }
+  },
+  "projects": {
+    "juxtaglobe": {
+      "gpu": true,
+      "timeScale": 0.6,
+      "demos": [
+        {
+          "id": "juxtaglobe-tour",
+          "note": "Antipodal view from Minneapolis, drag the globe → Middle Jurassic Earth beside today's, drag → search Shanghai (both globes fly there) → Compare Sizes: Shanghai beside the Arc de Triomphe at the same scale, pull back",
+          "path": "/antipodal?lat=44.98&lng=-93.26&alt=2.5",
+          "waitFor": "h1:has-text('JuxtaGlobe')",
+          "settle": 3000,
+          "steps": [
+            {
+              "caption": "What's on the exact opposite side of the Earth?",
+              "wait": 1300
+            },
+            {
+              "caption": "Turn one globe and its antipode follows",
+              "drag": "canvas >> nth=1",
+              "by": [
+                -230,
+                70
+              ],
+              "duration": 2200,
+              "wait": 900
+            },
+            {
+              "caption": "Set today's Earth beside its prehistoric past",
+              "click": "button:has-text('Display Options')",
+              "waitFor": "h2:has-text('Options & Info')",
+              "wait": 400
+            },
+            {
+              "click": "[aria-label='Secondary globe display']",
+              "waitFor": "[role=option]:has-text('Middle Jurassic')",
+              "wait": 400
+            },
+            {
+              "click": "[role=option]:has-text('Middle Jurassic')",
+              "wait": 700
+            },
+            {
+              "click": "div:has(> h2:has-text('Options & Info')) > button",
+              "waitForHidden": "h2:has-text('Options & Info')",
+              "wait": 1000
+            },
+            {
+              "drag": "canvas >> nth=1",
+              "by": [
+                210,
+                -50
+              ],
+              "duration": 2400,
+              "wait": 1200
+            },
+            {
+              "caption": "Jump to any place",
+              "click": "button[aria-label^='Primary view']",
+              "waitFor": "input[role=combobox]",
+              "wait": 300
+            },
+            {
+              "type": "Shanghai",
+              "delay": 85,
+              "waitFor": "[role=option]:has-text('Shanghai')",
+              "wait": 500
+            },
+            {
+              "click": "[role=option]:has-text('Shanghai')",
+              "wait": 2600
+            },
+            {
+              "caption": "Compare two places at the same scale",
+              "click": "button:has-text('Compare Sizes')",
+              "waitFor": "[role=option]",
+              "wait": 400
+            },
+            {
+              "type": "Arc de",
+              "delay": 85,
+              "waitFor": "[role=option]:has-text('Arc de Triomphe')",
+              "wait": 400
+            },
+            {
+              "click": "[role=option]:has-text('Arc de Triomphe')",
+              "wait": 4200
+            },
+            {
+              "wheel": "canvas >> nth=1",
+              "by": 2600,
+              "duration": 3000,
+              "wait": 2200
+            }
+          ]
+        },
+        {
+          "id": "juxtaglobe-hero",
+          "note": "Home carousel clip (no captions, boomerang: ~2.5s forward then back): drag the primary globe over Minneapolis and its antipode follows",
+          "path": "/antipodal?lat=44.98&lng=-93.26&alt=2.5",
+          "waitFor": "h1:has-text('JuxtaGlobe')",
+          "settle": 3000,
+          "steps": [
+            {
+              "drag": "canvas >> nth=1",
+              "by": [
+                -200,
+                55
+              ],
+              "duration": 1700,
+              "moveMs": 450,
+              "wait": 300
+            }
+          ],
+          "leadIn": 200,
+          "tail": 200,
+          "loopFade": 0,
+          "style": {
+            "width": 960
+          },
+          "formats": {
+            "mp4": {
+              "crf": 28,
+              "width": 960
+            },
+            "poster": {
+              "at": 0,
+              "width": 960,
+              "quality": 3
+            }
+          },
+          "boomerang": true
+        }
+      ]
+    },
+    "gbmeter": {
+      "demos": [
+        {
+          "id": "gbmeter-tour",
+          "note": "Demo data dashboard without the sample TOU schedule: monthly cost with a bar tooltip → temperature overlay for Minneapolis → guided question 'When do I use the most energy?' → filter to winter weekdays → Top Rankings (costliest days, then hottest)",
+          "path": "/",
+          "waitFor": "button:has-text('Try the Demo')",
+          "setup": [
+            {
+              "click": "button:has-text('Try the Demo')",
+              "waitFor": "text=Monthly cost timeline",
+              "wait": 1500
+            },
+            {
+              "eval": "[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Sample TOU Schedule')?.click()",
+              "wait": 800
+            }
+          ],
+          "steps": [
+            {
+              "caption": "Two years of hourly meter data, explored in the browser",
+              "wait": 1000
+            },
+            {
+              "scroll": "button:has-text('Analysis')",
+              "offset": -24,
+              "duration": 1300,
+              "wait": 400
+            },
+            {
+              "hover": "svg.recharts-surface",
+              "offset": [
+                0.78,
+                0.45
+              ],
+              "wait": 1500
+            },
+            {
+              "caption": "Set against outdoor temperature",
+              "click": "button:has-text('Temp')",
+              "waitFor": "input[placeholder^='Zip code']",
+              "wait": 300
+            },
+            {
+              "type": "Minneapolis",
+              "delay": 75,
+              "wait": 300
+            },
+            {
+              "click": "button:text-is('Set')",
+              "waitFor": "text=Show on charts",
+              "wait": 1200
+            },
+            {
+              "press": "Escape",
+              "waitForHidden": "text=Temperature Overlay",
+              "wait": 300
+            },
+            {
+              "scroll": "button:has-text('Analysis')",
+              "offset": -24,
+              "duration": 900,
+              "wait": 2000
+            },
+            {
+              "caption": "Ask a question, get the chart that answers it",
+              "click": "button:has-text('Answer Questions About Your Usage')",
+              "waitFor": "text=Click a question to see the answer",
+              "wait": 900
+            },
+            {
+              "hover": "button:has-text('When do I use the most energy?')",
+              "wait": 400
+            },
+            {
+              "click": "button:has-text('When do I use the most energy?')",
+              "waitForHidden": "text=Click a question to see the answer",
+              "wait": 600
+            },
+            {
+              "scroll": "button:has-text('Analysis')",
+              "offset": -24,
+              "duration": 1100,
+              "wait": 2000
+            },
+            {
+              "caption": "Filter by day, month and time of day",
+              "click": "button:has-text('Weekdays')",
+              "wait": 700
+            },
+            {
+              "click": "button:text-is('Dec')",
+              "wait": 350
+            },
+            {
+              "click": "button:text-is('Jan')",
+              "wait": 350
+            },
+            {
+              "click": "button:text-is('Feb')",
+              "wait": 800
+            },
+            {
+              "scroll": "button:has-text('Analysis')",
+              "offset": -24,
+              "duration": 1100,
+              "wait": 2000
+            },
+            {
+              "caption": "Rank the costliest days, hours and weeks",
+              "click": "button:has-text('Answer Questions About Your Usage')",
+              "waitFor": "text=Click a question to see the answer",
+              "wait": 600
+            },
+            {
+              "click": "[role=tab]:has-text('Top Rankings')",
+              "wait": 1800
+            },
+            {
+              "click": "button:text-is('Heat')",
+              "wait": 2200
+            },
+            {
+              "press": "Escape",
+              "waitForHidden": "text=Click a question to see the answer",
+              "wait": 200
+            },
+            {
+              "scroll": "button:has-text('Analysis')",
+              "offset": -24,
+              "duration": 1100,
+              "wait": 1600
+            }
+          ],
+          "remove": [
+            "div:has(> button > svg.lucide-calendar-clock)",
+            "div[class='rise-in'][style*='420ms']"
+          ]
+        },
+        {
+          "id": "gbmeter-hero",
+          "note": "Home carousel clip (no captions, boomerang: ~2.5s forward then back): monthly cost with Minneapolis temperature overlay, cursor sweeps the bars and the tooltip follows",
+          "path": "/",
+          "waitFor": "button:has-text('Try the Demo')",
+          "viewport": {
+            "width": 900,
+            "height": 580
+          },
+          "remove": [
+            "div:has(> button > svg.lucide-calendar-clock)",
+            "div[class='rise-in'][style*='420ms']"
+          ],
+          "setup": [
+            {
+              "click": "button:has-text('Try the Demo')",
+              "waitFor": "text=Monthly cost timeline",
+              "wait": 1500
+            },
+            {
+              "eval": "[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Sample TOU Schedule')?.click()",
+              "wait": 800
+            },
+            {
+              "eval": "[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Month')?.click()",
+              "wait": 800
+            },
+            {
+              "click": "button:has-text('Temp')",
+              "waitFor": "input[placeholder^='Zip code']",
+              "wait": 300
+            },
+            {
+              "type": "Minneapolis",
+              "delay": 20,
+              "wait": 300
+            },
+            {
+              "click": "button:text-is('Set')",
+              "waitFor": "text=Show on charts",
+              "wait": 1500
+            },
+            {
+              "press": "Escape",
+              "waitForHidden": "text=Temperature Overlay",
+              "wait": 300
+            },
+            {
+              "scroll": "button:has-text('Analysis')",
+              "offset": -22,
+              "duration": 50,
+              "wait": 800
+            }
+          ],
+          "steps": [
+            {
+              "hover": "svg.recharts-surface >> nth=0",
+              "offset": [
+                0.25,
+                0.45
+              ],
+              "moveMs": 450,
+              "wait": 200
+            },
+            {
+              "hover": "svg.recharts-surface >> nth=0",
+              "offset": [
+                0.78,
+                0.45
+              ],
+              "moveMs": 1200,
+              "wait": 300
+            }
+          ],
+          "leadIn": 200,
+          "tail": 200,
+          "loopFade": 0,
+          "style": {
+            "width": 960
+          },
+          "formats": {
+            "mp4": {
+              "crf": 28,
+              "width": 960
+            },
+            "poster": {
+              "at": 0,
+              "width": 960,
+              "quality": 3
+            }
+          },
+          "boomerang": true
+        }
+      ]
+    },
+    "chordbuildr": {
+      "demos": [
+        {
+          "id": "chordbuildr-tour",
+          "note": "Cmaj7 A13 Fmaj13 G11 E7 on guitar: play it → change G11 to G9 → step through Cmaj7 voicings → type a new two-section progression → piano (scrolled up to show the keyboards) → ukulele tab view → export dialog",
+          "path": "/?s=el:80:g:3.3.-4&p=(1Cmaj7*)(1A13)(1Fmaj13)(1G11)(1E7)",
+          "waitFor": "button:has-text('Play')",
+          "steps": [
+            {
+              "caption": "Build a chord progression and hear it",
+              "wait": 800
+            },
+            {
+              "click": "button:has-text('Play')",
+              "wait": 3200
+            },
+            {
+              "caption": "Change any chord's root or quality",
+              "click": "[aria-label='Chord type'] >> nth=3",
+              "waitFor": "[role=option]",
+              "wait": 500
+            },
+            {
+              "click": "role=option[name=\"9\"s]",
+              "wait": 1200
+            },
+            {
+              "caption": "Step through voicings on the fretboard",
+              "click": "button[aria-label='Voicing 2 of 4'] >> nth=0",
+              "wait": 900
+            },
+            {
+              "click": "button[aria-label='Voicing 3 of 4'] >> nth=0",
+              "wait": 900
+            },
+            {
+              "click": "button[aria-label='Voicing 4 of 4'] >> nth=0",
+              "wait": 1000
+            },
+            {
+              "caption": "Or type a whole progression, with sections",
+              "click": "button[aria-label='Edit progression as text']",
+              "waitFor": "textarea",
+              "wait": 400
+            },
+            {
+              "type": "Am7 D9 Gmaj7 Cmaj7 / F#m7b5 B7b9 Em9",
+              "clear": true,
+              "delay": 55,
+              "wait": 500
+            },
+            {
+              "click": "button:has-text('Update')",
+              "waitForHidden": "textarea",
+              "wait": 1400
+            },
+            {
+              "caption": "See it on piano, guitar or ukulele",
+              "click": "button:text-is('Piano')",
+              "wait": 500
+            },
+            {
+              "scroll": 0,
+              "duration": 1500,
+              "wait": 2000
+            },
+            {
+              "click": "button:text-is('Ukulele')",
+              "wait": 900
+            },
+            {
+              "click": "button:text-is('Tab')",
+              "wait": 2200
+            },
+            {
+              "caption": "Export a printable chord sheet",
+              "click": "button:text-is('Export')",
+              "wait": 2800
+            }
+          ]
+        },
+        {
+          "id": "chordbuildr-hero",
+          "note": "Home carousel clip (no captions, boomerang: ~2.5s forward then back): step Cmaj7 through voicings 2 and 3",
+          "path": "/?s=el:80:g:3.3.-4&p=(1Cmaj7*)(1A13)(1Fmaj13)(1G11)(1E7)",
+          "waitFor": "button:has-text('Play')",
+          "steps": [
+            {
+              "click": "button[aria-label='Voicing 2 of 4'] >> nth=0",
+              "moveMs": 450,
+              "wait": 700
+            },
+            {
+              "click": "button[aria-label='Voicing 3 of 4'] >> nth=0",
+              "moveMs": 400,
+              "wait": 600
+            }
+          ],
+          "leadIn": 200,
+          "tail": 200,
+          "loopFade": 0,
+          "style": {
+            "width": 960
+          },
+          "formats": {
+            "mp4": {
+              "crf": 28,
+              "width": 960
+            },
+            "poster": {
+              "at": 0,
+              "width": 960,
+              "quality": 3
+            }
+          },
+          "boomerang": true
+        }
+      ],
+      "timeScale": 0.28
+    },
+    "plantyj": {
+      "demos": [
+        {
+          "id": "plantyj-tour",
+          "note": "Wall of garden photos → search 'aster' → open a New England Aster and scroll its details (species, tags, zone) → Web view, hovering the Cardinal and Red Admiral to light up who eats, pollinates and hosts whom → Tree view",
+          "path": "/",
+          "waitFor": "button:has-text('Wall')",
+          "steps": [
+            {
+              "caption": "A journal of what grows in and visits the garden",
+              "wait": 900
+            },
+            {
+              "scroll": {
+                "by": 620
+              },
+              "duration": 1600,
+              "wait": 700
+            },
+            {
+              "scroll": 0,
+              "duration": 1100,
+              "wait": 300
+            },
+            {
+              "caption": "Search by name, taxonomy or tag",
+              "click": "button:has-text('FILTER')",
+              "waitFor": "input[placeholder^='name, taxa']",
+              "wait": 300
+            },
+            {
+              "type": "aster",
+              "into": "input[placeholder^='name, taxa']",
+              "delay": 90,
+              "wait": 1600
+            },
+            {
+              "caption": "Each photo opens to its species and place in the garden",
+              "hover": "img[alt='New England Aster']",
+              "wait": 500
+            },
+            {
+              "click": "button[aria-label='View New England Aster full screen']",
+              "waitFor": "button:has-text('Details')",
+              "wait": 1300
+            },
+            {
+              "click": "button:has-text('Details')",
+              "waitFor": ".info-modal-scroll",
+              "wait": 1000
+            },
+            {
+              "scroll": {
+                "by": 650
+              },
+              "within": ".info-modal-scroll",
+              "duration": 1800,
+              "wait": 1200
+            },
+            {
+              "press": "Escape",
+              "wait": 300
+            },
+            {
+              "press": "Escape",
+              "wait": 500
+            },
+            {
+              "caption": "See who eats, pollinates and hosts whom",
+              "click": "button:has-text('Web')",
+              "waitFor": "text=Cardinal",
+              "wait": 1200
+            },
+            {
+              "hover": "text=Cardinal",
+              "offset": [
+                0.5,
+                -1.05
+              ],
+              "wait": 2000
+            },
+            {
+              "hover": "text=Red Admiral",
+              "offset": [
+                0.5,
+                -1.05
+              ],
+              "wait": 2000
+            },
+            {
+              "caption": "And trace every species up the tree of life",
+              "click": "button:has-text('Tree')",
+              "wait": 2600
+            }
+          ]
+        },
+        {
+          "id": "plantyj-hero",
+          "note": "Home carousel clip (no captions, boomerang: ~2.5s forward then back): wall view, open the first photo full screen",
+          "path": "/",
+          "waitFor": "button:has-text('Wall')",
+          "steps": [
+            {
+              "hover": "button[aria-label$='full screen'] >> nth=0",
+              "moveMs": 450,
+              "wait": 200
+            },
+            {
+              "click": "button[aria-label$='full screen'] >> nth=0",
+              "waitFor": "button:has-text('Details')",
+              "wait": 900
+            }
+          ],
+          "leadIn": 200,
+          "tail": 200,
+          "loopFade": 0,
+          "style": {
+            "width": 960
+          },
+          "formats": {
+            "mp4": {
+              "crf": 28,
+              "width": 960
+            },
+            "poster": {
+              "at": 0,
+              "width": 960,
+              "quality": 3
+            }
+          },
+          "boomerang": true
+        }
+      ],
+      "formats": {
+        "mp4": {
+          "crf": 26,
+          "width": 1280
+        },
+        "poster": {
+          "at": 0,
+          "width": 1280,
+          "quality": 5
+        }
+      },
+      "viewport": {
+        "width": 1280,
+        "height": 870
+      },
+      "timeScale": 0.25
+    },
+    "modal-chordbuildr": {
+      "viewport": {
+        "width": 1280,
+        "height": 940
+      },
+      "scale": 1.5,
+      "timeScale": 1,
+      "demos": [
+        {
+          "id": "modal-tour",
+          "note": "C6 · E7sus4 · F6/9 · Bbadd(2) in C, Both view pinned: switch Mixolydian → Lydian (keyboard scale marks move) → tap each chord to draw its voicing → give C6 a sequencer pattern, play it, Reverse and Vary it live → add a chord from the Chord Explorer → Song Sheets: Red River Valley as a sheet, transposed up two semitones, stepped through",
+          "path": "/?s=v10_0_4_1%2B.2.3.4_1f-1-0-8_s----5--7-757_0.2n0-4-7-9k00p1a1%2B.2.2a1%2B.3a1%2B.3%2B.1a4%2B.4.3%2B.1a3.2%2B.2a3.1a4.4a2%2B.3.2.1%2Ba3%2B%2C2.Vn4-9-b-2k00p1a1%2B.2.3.1a4.2%2B.1.4.3.2.1a4.1%2B.3%2B.1a1%2B.3%2B.3.2a4%2C3.dn5-9-0-2-7k00p1.3%2B.2%2B.1a2%2B.3.3%2B.4.1a5.1a4.3.3.4.2a5.5%2B.3%2B.2%2C6f.1ana-0-2-5k04p1a1%2B.1a3.4.1%2B.2%2B.3.1a3.4.2%2B.3.1%2B.1.4.3.1.1",
+          "waitFor": "button[aria-label='Chord 1: C6']",
+          "setup": [
+            {
+              "click": "button:has-text('Both')",
+              "wait": 600
+            },
+            {
+              "click": "button:has-text('Pin')",
+              "wait": 600
+            },
+            {
+              "click": "button[aria-label='Chord 1: C6']",
+              "wait": 600
+            }
+          ],
+          "steps": [
+            {
+              "caption": "Pick a key and mode; the keyboard marks its scale",
+              "click": "button:has-text('Mixolydian')",
+              "waitFor": "button:has(span:text-is('Lydian'))",
+              "wait": 500
+            },
+            {
+              "click": "button:has(span:text-is('Lydian'))",
+              "wait": 1600
+            },
+            {
+              "caption": "Tap a chord to hear it and see its voicing",
+              "click": "button[aria-label^='Chord 2:']",
+              "wait": 1300
+            },
+            {
+              "click": "button[aria-label^='Chord 3:']",
+              "wait": 1300
+            },
+            {
+              "click": "button[aria-label^='Chord 4:']",
+              "wait": 1300
+            },
+            {
+              "click": "button[aria-label='Chord 1: C6']",
+              "wait": 1100
+            },
+            {
+              "caption": "Give each chord its own step pattern",
+              "click": "button:has-text('Show') >> nth=0",
+              "waitFor": "button:has-text('Reverse')",
+              "wait": 600,
+              "block": "center"
+            },
+            {
+              "click": "button >> text=\"Play\" >> nth=0",
+              "waitFor": "button >> text=\"Stop\"",
+              "wait": 3000,
+              "block": "center"
+            },
+            {
+              "click": "button:has-text('Reverse')",
+              "wait": 2400,
+              "block": "center"
+            },
+            {
+              "click": "button:has-text('Vary')",
+              "wait": 2400,
+              "block": "center"
+            },
+            {
+              "click": "button >> text=\"Stop\" >> nth=-1",
+              "wait": 500
+            },
+            {
+              "caption": "Add chords that fit the mode",
+              "scroll": "h2:has-text('Chord Explorer')",
+              "duration": 1300,
+              "wait": 800,
+              "block": "center"
+            },
+            {
+              "click": "button:is([title='Add to sequence'],[aria-label='Add to sequence']) >> nth=4",
+              "wait": 1800,
+              "block": "center"
+            },
+            {
+              "caption": "Write song sheets with the chords over the lyrics",
+              "click": "button[aria-label='Open menu']",
+              "waitFor": "text=Song Sheets",
+              "wait": 400
+            },
+            {
+              "click": "text=Song Sheets",
+              "waitFor": "text=Red River Valley",
+              "wait": 800
+            },
+            {
+              "click": "button:has-text('Sheet')",
+              "wait": 1500
+            },
+            {
+              "click": "button[aria-label='Transpose up a semitone']",
+              "wait": 700
+            },
+            {
+              "click": "button[aria-label='Transpose up a semitone']",
+              "wait": 1200
+            },
+            {
+              "click": "button:visible:has-text('Step')",
+              "wait": 900
+            },
+            {
+              "click": "button:visible:has-text('Step')",
+              "wait": 900
+            },
+            {
+              "click": "button:visible:has-text('Step')",
+              "wait": 1800
+            }
+          ]
+        },
+        {
+          "id": "modal-hero",
+          "note": "Home carousel clip (no captions, boomerang: ~2.5s forward then back): tap chords 2 and 3, each drawing its voicing",
+          "path": "/?s=v10_0_4_1%2B.2.3.4_1f-1-0-8_s----5--7-757_0.2n0-4-7-9k00p1a1%2B.2.2a1%2B.3a1%2B.3%2B.1a4%2B.4.3%2B.1a3.2%2B.2a3.1a4.4a2%2B.3.2.1%2Ba3%2B%2C2.Vn4-9-b-2k00p1a1%2B.2.3.1a4.2%2B.1.4.3.2.1a4.1%2B.3%2B.1a1%2B.3%2B.3.2a4%2C3.dn5-9-0-2-7k00p1.3%2B.2%2B.1a2%2B.3.3%2B.4.1a5.1a4.3.3.4.2a5.5%2B.3%2B.2%2C6f.1ana-0-2-5k04p1a1%2B.1a3.4.1%2B.2%2B.3.1a3.4.2%2B.3.1%2B.1.4.3.1.1",
+          "waitFor": "button[aria-label='Chord 1: C6']",
+          "setup": [
+            {
+              "click": "button:has-text('Both')",
+              "wait": 600
+            },
+            {
+              "click": "button:has-text('Pin')",
+              "wait": 600
+            },
+            {
+              "click": "button[aria-label='Chord 1: C6']",
+              "wait": 600
+            }
+          ],
+          "steps": [
+            {
+              "click": "button[aria-label^='Chord 2:']",
+              "moveMs": 450,
+              "wait": 700
+            },
+            {
+              "click": "button[aria-label^='Chord 3:']",
+              "moveMs": 400,
+              "wait": 600
+            }
+          ],
+          "leadIn": 200,
+          "tail": 200,
+          "loopFade": 0,
+          "style": {
+            "width": 960
+          },
+          "formats": {
+            "mp4": {
+              "crf": 28,
+              "width": 960
+            },
+            "poster": {
+              "at": 0,
+              "width": 960,
+              "quality": 3
+            }
+          },
+          "boomerang": true
+        }
+      ],
+      "gpu": true
+    },
+    "eurovision-ranker": {
+      "demos": [
+        {
+          "id": "eurovision-hero",
+          "note": "Home carousel clip (no captions, boomerang: ~2.5s forward then back): 2026 Final ranked by category, switch Total → vocals → staging and the list reorders",
+          "path": "/?r=.hv8cwnl1gro6a4ik.b0je.gyq.dh&y=26&n=Final&c=vocals-1|song-1|staging-1&r1=v.hc8nw1lgro6a4ik.b0je.gyq.dh&r2=.h8vwcln1gro6a4ik.b0je.gyq.dh&r3=8.hvclwn1gro6a4ik.b0je.gyq.dh",
+          "waitFor": "text=Bangaranga",
+          "viewport": {
+            "width": 1000,
+            "height": 740
+          },
+          "steps": [
+            {
+              "click": "button:text-is('vocals')",
+              "moveMs": 450,
+              "wait": 900
+            },
+            {
+              "click": "button:text-is('staging')",
+              "moveMs": 400,
+              "wait": 600
+            }
+          ],
+          "leadIn": 200,
+          "tail": 200,
+          "loopFade": 0,
+          "style": {
+            "width": 960
+          },
+          "formats": {
+            "mp4": {
+              "crf": 28,
+              "width": 960
+            },
+            "poster": {
+              "at": 0,
+              "width": 960,
+              "quality": 3
+            }
+          },
+          "boomerang": true,
+          "cursor": {
+            "start": [
+              0.42,
+              0.24
+            ]
+          }
+        }
+      ]
+    },
+    "comic-snaps": {
+      "demos": [
+        {
+          "id": "comicsnaps-hero",
+          "note": "Home carousel clip (no captions, boomerang: ~2.5s forward then back): panel mosaic, open a panel",
+          "path": "/",
+          "waitFor": "button[aria-label^='View ']",
+          "viewport": {
+            "width": 1280,
+            "height": 985
+          },
+          "settle": 2500,
+          "steps": [
+            {
+              "click": "button[aria-label^='View '] >> nth=1",
+              "moveMs": 450,
+              "wait": 1000
+            }
+          ],
+          "leadIn": 200,
+          "tail": 200,
+          "loopFade": 0,
+          "style": {
+            "width": 960
+          },
+          "formats": {
+            "mp4": {
+              "crf": 28,
+              "width": 960
+            },
+            "poster": {
+              "at": 0,
+              "width": 960,
+              "quality": 3
+            }
+          },
+          "boomerang": true
+        }
+      ]
+    },
+    "criterion-club": {
+      "demos": [
+        {
+          "id": "criterion-hero",
+          "note": "Home carousel clip (no captions, boomerang: ~2.5s forward then back): home page, cursor glides along the Recent Club Picks posters",
+          "path": "/#/",
+          "waitFor": "text=Recent Club Picks",
+          "viewport": {
+            "width": 1280,
+            "height": 883
+          },
+          "settle": 1500,
+          "steps": [
+            {
+              "hover": "img[alt$=' poster'] >> nth=1",
+              "moveMs": 450,
+              "wait": 350
+            },
+            {
+              "hover": "img[alt$=' poster'] >> nth=2",
+              "moveMs": 400,
+              "wait": 350
+            },
+            {
+              "hover": "img[alt$=' poster'] >> nth=3",
+              "moveMs": 400,
+              "wait": 300
+            }
+          ],
+          "leadIn": 200,
+          "tail": 200,
+          "loopFade": 0,
+          "style": {
+            "width": 960
+          },
+          "formats": {
+            "mp4": {
+              "crf": 28,
+              "width": 960
+            },
+            "poster": {
+              "at": 0,
+              "width": 960,
+              "quality": 3
+            }
+          },
+          "boomerang": true,
+          "cursor": {
+            "start": [
+              0.16,
+              0.8
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -4,7 +4,7 @@ import {
   CarouselItem,
   CarouselControl,
 } from "reactstrap";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import "bootstrap/dist/css/bootstrap.min.css";
 import OffsetFrames from "./OffsetFrames";
 import { preloadImage, responsiveImage, sizesForHeight, type ResponsiveImage } from "../utils/images";
@@ -24,6 +24,15 @@ interface ProjectItem {
   url?: string; // Optional external URL
   description?: string; // Optional one-line summary shown beneath the URL
   gallery?: string[]; // Additional project views, sampled as a background mosaic
+  heroClip?: HeroClip; // A short recording of the site in use, shown in place of the screenshot
+}
+
+// A few seconds of the site in use, recorded by the update-demos skill as a
+// boomerang (forward, then back to its opening frame), with that opening
+// frame as its poster.
+export interface HeroClip {
+  video: string;
+  poster: string;
 }
 
 // Each project view shown at most once so the strip reads as a varied
@@ -402,6 +411,126 @@ const useMomentumScroll = (
   return stopRef;
 };
 
+// The open slide's clip plays, holds still on its poster for a while, then
+// plays again, for as long as the slide stays open. It ends on the frame it
+// started on, so the rest picks up where it left off without a cut.
+const HERO_CLIP_DELAY_MS = 700; // after the slide settles in
+const HERO_CLIP_REST_MS = 5000;
+
+const HERO_IMAGE_CLASS =
+  "block w-full max-w-[min(28rem,80vw)] h-auto object-contain rounded-sm shadow-lg shadow-black/40";
+
+// The slide's picture: its screenshot, or its clip over the clip's poster.
+// A clip downloads only once its slide has been open, and plays only while
+// that slide is open, the carousel is at least half on screen and the page
+// is visible. Under reduced motion it stays on its poster.
+const HeroShot: FC<{ project: ProjectItem; active: boolean; inView: boolean; reducedMotion: boolean }> = ({
+  project,
+  active,
+  inView,
+  reducedMotion,
+}) => {
+  const clip = project.heroClip;
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [loaded, setLoaded] = useState(false);
+  // The video stays hidden until it has put a frame on screen, so it never
+  // shows blank over the poster while it loads.
+  const [framed, setFramed] = useState(false);
+
+  useEffect(() => {
+    if (clip && !reducedMotion && active && inView) setLoaded(true);
+  }, [clip, reducedMotion, active, inView]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (!active) {
+      video.pause();
+      video.currentTime = 0;
+      return;
+    }
+    if (!inView || reducedMotion) {
+      video.pause();
+      return;
+    }
+    let timer: number | undefined;
+    const play = () => {
+      // A hidden tab doesn't need it; try again after another rest
+      if (document.hidden) {
+        timer = window.setTimeout(play, HERO_CLIP_REST_MS);
+        return;
+      }
+      video.currentTime = 0;
+      video.play().catch(() => {});
+    };
+    const rest = () => {
+      timer = window.setTimeout(play, HERO_CLIP_REST_MS);
+    };
+    video.addEventListener("ended", rest);
+    timer = window.setTimeout(play, HERO_CLIP_DELAY_MS);
+    return () => {
+      window.clearTimeout(timer);
+      video.removeEventListener("ended", rest);
+      video.pause();
+    };
+  }, [active, inView, reducedMotion, loaded]);
+
+  const onPlaying = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    const video = e.currentTarget;
+    const done = () => setFramed(true);
+    if ("requestVideoFrameCallback" in video) video.requestVideoFrameCallback(done);
+    else setTimeout(done, 100);
+  };
+
+  // On hover, the same offset double frame as the active tab indicator (the
+  // logo's layered squares).
+  const frames = (
+    <OffsetFrames className="opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100" />
+  );
+
+  if (!clip) {
+    return (
+      <div className="relative mb-6">
+        <img
+          {...responsiveImage(project.imageUrl, HERO_SIZES)}
+          data-vt-src={project.imageUrl}
+          alt={project.name}
+          className={HERO_IMAGE_CLASS}
+          style={{ maxHeight: '500px' }}
+        />
+        {frames}
+      </div>
+    );
+  }
+
+  // `data-vt-src` sits on the wrapper, so the page transition carries
+  // whichever of poster or video is showing.
+  return (
+    <div className="relative mb-6" data-vt-src={project.imageUrl}>
+      <img
+        src={clip.poster}
+        alt={project.name}
+        className={HERO_IMAGE_CLASS}
+        style={{ maxHeight: '500px' }}
+      />
+      {loaded && (
+        <video
+          ref={videoRef}
+          src={clip.video}
+          aria-hidden
+          muted
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          onPlaying={onPlaying}
+          className={`pointer-events-none absolute inset-0 h-full w-full rounded-sm object-contain ${framed ? 'opacity-100' : 'opacity-0'}`}
+        />
+      )}
+      {frames}
+    </div>
+  );
+};
+
 // How many images the preloader fetches at once. Enough to keep the
 // connection busy without starving the rest of the page.
 const PRELOAD_CONCURRENCY = 4;
@@ -426,7 +555,8 @@ const usePreloadImages = (projects: ProjectItem[], backgroundImages: string[], s
   projects.forEach((_, i) => {
     const index = (startIndex + i) % projects.length;
     const project = projects[index];
-    enqueue(project.imageUrl, src => responsiveImage(src, HERO_SIZES));
+    if (project.heroClip) enqueue(project.heroClip.poster, src => ({ src }));
+    else enqueue(project.imageUrl, src => responsiveImage(src, HERO_SIZES));
     if (backgroundImages.length > 0) {
       enqueue(backgroundImages[index % backgroundImages.length], src => responsiveImage(src, BACKGROUND_SIZES));
     }
@@ -489,6 +619,8 @@ const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages 
   const ghostLayerRef = useRef<HTMLDivElement>(null);
   const ghostTrackRef = useRef<HTMLDivElement>(null);
   const [ghostRects, setGhostRects] = useState<GhostRect[]>([]);
+  const [inView, setInView] = useState<boolean>(false);
+  const [reducedMotion, setReducedMotion] = useState<boolean>(false);
 
   // Pin the ghost outlines to the real buttons. The track's on-screen box
   // already reflects scroll position and any rubber-band translate.
@@ -853,6 +985,31 @@ const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages 
     };
   }, [stripGhostLayout]);
 
+  // Hero clips play only while the carousel is at least half on screen, and
+  // not at all under reduced motion.
+  useEffect(() => {
+    const query = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    setReducedMotion(!!query?.matches);
+    const onChange = () => setReducedMotion(!!query?.matches);
+    query?.addEventListener?.('change', onChange);
+
+    const card = cardRef.current;
+    let observer: IntersectionObserver | undefined;
+    if (card && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        ([entry]) => setInView(entry.intersectionRatio >= 0.5),
+        { threshold: [0, 0.5] },
+      );
+      observer.observe(card);
+    } else {
+      setInView(true);
+    }
+    return () => {
+      query?.removeEventListener?.('change', onChange);
+      observer?.disconnect();
+    };
+  }, []);
+
   // Re-evaluate the edge fades whenever the strip's size or contents change
   useEffect(() => {
     updateEdgeFades();
@@ -962,18 +1119,12 @@ const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages 
               (1x) resolution, softening the screenshot on HiDPI displays.
               Nothing here actually transforms, and the backdrop blur sat
               behind an opaque image so it was invisible anyway. */}
-          <div className="relative mb-6">
-            <img
-              {...responsiveImage(project.imageUrl, HERO_SIZES)}
-              data-vt-src={project.imageUrl}
-              alt={project.name}
-              className="block w-full max-w-[min(28rem,80vw)] h-auto object-contain rounded-sm shadow-lg shadow-black/40"
-              style={{ maxHeight: '500px' }}
-            />
-            {/* On hover, the same offset double frame as the active tab
-                indicator (the logo's layered squares). */}
-            <OffsetFrames className="opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100" />
-          </div>
+          <HeroShot
+            project={project}
+            active={index === activeIndex && !animating}
+            inView={inView}
+            reducedMotion={reducedMotion}
+          />
 
           {/* Show URL if provided — anchored above the image on every screen
               size with an equal top/bottom margin (3em on mobile/very narrow
@@ -1138,7 +1289,7 @@ const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages 
           next={next}
           previous={previous}
           className="overflow-hidden bg-[#3f4e53]"
-          interval={6000}
+          interval={false}
         >
           {slides}
 
