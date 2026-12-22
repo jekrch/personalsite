@@ -169,10 +169,11 @@ title bar with traffic lights and the site's host; good for social posts). `widt
 canvas width (1600; must stay ≤ viewport × scale or the zoom goes soft).
 
 `caption.*` sets the captions ([lib/captions.mjs](scripts/lib/captions.mjs)), sized in CSS px
-at a 1280-wide viewport. The default follows the personal site. A near-square block
+for a 1280-wide frame whatever the demo's viewport, so captions match across demos (Eurovision
+sets its own `size`, since its 1.35 slide is drawn smaller on the page). The default follows the personal site. A near-square block
 (`radius` 3) of translucent teal glass: the video behind it blurred (`glass.blur` 14), a teal
 `background` gradient at ~64% over that, and a faint inset highlight (`border`). Text is white
-Helvetica (`font`, `size` 18, `weight` 600) after a teal diamond (`marker: "diamond"`, color
+Helvetica (`font`, `size` 24, `weight` 600) after a teal diamond (`marker: "diamond"`, color
 `accent`) like the site's section headings. Behind the block, a thin outline `frame` (`offset` 5,
 `color`, `width`) is offset to the lower right: the layered-frames motif of the logo and
 carousels. It's clipped so it never shows through the glass. `frame: null`, `marker: null` or
@@ -220,7 +221,14 @@ sees, not marketing ("Search films, people and reviews", not "Blazing-fast searc
 
 Recipes the manifest depends on that aren't obvious from the live site:
 
-- **JuxtaGlobe** (`gpu: true`, `timeScale: 0.6`): the primary globe is `canvas >> nth=1`.
+- **Tour viewports** are smaller than the page's screenshots (1040 to 1180 wide, Eurovision 800)
+  at the same aspect ratio, so the app's own text reads larger in the carousel. Heroes keep the
+  screenshot's viewport.
+- **JuxtaGlobe** (`gpu: true`, `timeScale: 0.6`): the user finds Compare Sizes and Lock Globes
+  (relative space and dimensions) the most interesting part, so the tour is built on them.
+  Picking a landmark **unlocks** the globes, so click *Lock Globes* again after choosing a pair.
+  Manhattan at its own span shows seams in the imagery along the Hudson. Don't use Dubai (the
+  user's call). The Hollywood Sign doesn't read from straight above, since its letters stand upright. The primary globe is `canvas >> nth=1`.
   Location buttons are `button[aria-label^='Primary view']` and open a combobox with place
   options (`[role=option]:has-text('…')`). *Compare Sizes* switches to dual-point and opens the
   secondary search with famous places. Picking a landmark **auto-zooms both globes to
@@ -247,7 +255,7 @@ Recipes the manifest depends on that aren't obvious from the live site:
   textarea; `/` starts a section. Piano/Guitar/Ukulele, Full/Tab and Export are buttons below
   the cards; **piano has no Tab view**, so switch to guitar or ukulele before `Tab`. Switching
   format scrolls you to those buttons, so scroll up (`"scroll": 0`) to show the change.
-- **PlantyJ** (`plantyj-tour`, viewport 1280×870 to match its 1.47 screenshots,
+- **PlantyJ** (`plantyj-tour`, viewport 1120×761 to match its 1.47 screenshots,
   `timeScale: 0.25`; `mp4` at 1280 wide, CRF 26, since the photo wall is costly to encode
   and ran 15 MB at the defaults). `plantyj:welcomed` comes from thumbs.json. A wall photo
   opens from its overlay's expand button (`button[aria-label='View <name> full screen']`;
@@ -256,7 +264,7 @@ Recipes the manifest depends on that aren't obvious from the live site:
   are collapsed accordions. Web view nodes sit just above their name label: hover with
   `"text=Cardinal"` and `offset: [0.5, -1.05]`. Hovering lights up that species'
   relationships. The Telegram agent isn't on the site.
-- **Modal Chord Buildr** (`modal-tour`, viewport 1280×940 to match its 1.36 screenshots,
+- **Modal Chord Buildr** (`modal-tour`, viewport 1180×867 to match its 1.36 screenshots,
   `timeScale: 1` for the audio clock, `gpu`, `scale: 1.5`). The thumbs recipes apply (seeded
   songs, Grid editor, `.vf-stavenote`). Setup clicks Both, Pin and chord 1, then calms the sequencer for the pattern beat: opens it,
   sets 92 BPM (an `eval` through the range input's native setter; the step asserts the `BPM(92)`
@@ -271,7 +279,7 @@ Recipes the manifest depends on that aren't obvious from the live site:
   `[title='Add to sequence']` or `[aria-label=…]` depending on state. The mode picker
   options are `button:has(span:text-is('Lydian'))`. Song Sheets: `Sheet`, `Transpose up a
   semitone`, `button:visible:has-text('Step')` (a hidden "Steps" button also matches).
-- **Eurovision Ranker** (`eurovision-tour`, viewport 1000×740 to match its screenshots, aspect
+- **Eurovision Ranker** (`eurovision-tour`, viewport 800×592 to match its screenshots, aspect
   `1600 / 1184`). The categories URL (`c=vocals-1|song-1|staging-1` plus `r1`–`r3`;
   keep it as demos.json has it) opens on the Total tab, where dragging is disabled; switch to a category tab
   (`button:text-is('vocals')`) first. Cards are hello-pangea/dnd handles,
@@ -280,7 +288,10 @@ Recipes the manifest depends on that aren't obvious from the live site:
   the new order, so check a drag in a following `{ "assert": …, "wait": 0 }` step (the demo
   stores the order in `window.__ids` with an `eval` before each drag). Heat map: the ellipsis
   menu (`button:has(svg[data-icon=ellipsis])`), then `[role=menuitem]:has-text('Heat Map')`.
-- **Comic Snaps** (`comicsnaps-tour`, viewport 1280×985, aspect `1600 / 1232`; `mp4` at 1280
+  Setup seeds `er-song-modal-tab` in sessionStorage so a song opens on its votes. Sorter choices
+  are `[aria-label^='Choose ']`; the pairs are random.
+- **Comic Snaps** (`comicsnaps-tour`, viewport 1040×801, aspect `1600 / 1232`,
+  `gpu`, which took it from 15 to 53 fps and removed a long stall while typing in the filter; `mp4` at 1280
   wide, CRF 26, since the art ran 6.3 MB at the defaults). Visual search asks before its model
   download unless `comic-snaps:visual-search` is `"on"` in localStorage. The model then
   takes ~7 s to load on first use and matches words until it's ready, so setup warms it with
@@ -288,8 +299,16 @@ Recipes the manifest depends on that aren't obvious from the live site:
   and clears it. The search field is `input.filter-search-input` inside the FILTER card; a
   visual query flips the sort header to `BY MATCH`. The full view's `Show details` and
   `Similarity graph` are aria-labelled buttons; the graph's metric dropdown is
-  `button:visible:has-text('SigLIP')`, then `button:visible:has-text('CSD')`. Results depend
+  `button:visible:has(svg.lucide-chevron-down):has-text('SigLIP')`, and its options sit in that
+  button's parent (the gallery's hidden sort menu has a CSD button too, and clicking that one
+  changes nothing on screen). Wait for "Loading embeddings" to go, and assert on "nearest panels by CSD". Results depend
   on the live gallery, so the opened panel changes as panels are added.
+- **Criterion Club** (`criterion-tour`, viewport 1120×772, aspect `1600 / 1102`): opens on the home
+  page and goes through a film page, the log, the almanac and the connection graph. The log's
+  filters open from `button[aria-label='Search the log']`; members and order are button groups
+  labelled `Filter by member` and `Order`. The film page and graph node are tied to Alphaville
+  (`tt0058898`), and `Show details for` picks an entry by position, so check both when the
+  picks move on.
 
 ## 4. Report
 
@@ -343,7 +362,7 @@ frame at 1600 wide 1600×1086). Match the viewport to the page's screenshots so 
 doesn't letterbox. Then run `npx tsc -b` (stricter than `tsc --noEmit -p .`; the
 build runs it).
 
-JuxtaGlobe, GB Meter, ChordBuildr, PlantyJ, Modal Chord Buildr, Eurovision Ranker and Comic Snaps have one. Refreshing a demo updates the page with no
+JuxtaGlobe, GB Meter, ChordBuildr, PlantyJ, Modal Chord Buildr, Eurovision Ranker, Comic Snaps and Criterion Club have one. Refreshing a demo updates the page with no
 code change.
 
 ## 6. Home carousel clips (`<project>-hero`)
@@ -353,8 +372,8 @@ project's screenshot (`heroClip` in `src/data/site.ts`, rendered by `HeroShot` i
 ProjectCarousel.tsx). The open slide plays its clip, rests 5 s on the poster, and plays again.
 These differ from the tours:
 
-- No captions, one signature interaction, about 2.5 s forward. `boomerang: true` plays it back
-  in reverse to the opening frame (≈5 s in all), so it loops without a cut and the rest frame
+- No captions, one signature interaction, about 6 s forward. `boomerang: true` plays it back
+  in reverse to the opening frame (≈12 s in all), so it loops without a cut and the rest frame
   is the poster. The compositor renders the backward half frame by frame, so length isn't
   limited by memory, and it skips the `loopFade` crossfade. Don't add steps that undo the action (closing, clicking back); the reverse
   half does that.

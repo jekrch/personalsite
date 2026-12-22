@@ -28,7 +28,7 @@ const ADJACENT = 0.12;
 
 export async function createCaptioner({ L, cap, captions, log }) {
   if (!captions.length) return null;
-  const k = L.k;
+  const k = L.cw / 1280; // sizes are for a 1280-wide frame, whatever viewport was recorded
   const px = (n) => n * k;
   const motion = {
     enter: (cap.enter ?? cap.fadeIn ?? 460) / 1000,

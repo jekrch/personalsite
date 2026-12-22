@@ -14,7 +14,7 @@ const imagePaths: CarouselSlide[] = [
   {
     video: "/demos/juxtaglobe-tour.mp4",
     poster: "/demos/juxtaglobe-tour.poster.jpg",
-    label: "JuxtaGlobe demo: turning a globe as its antipode follows, setting today's Earth beside the Middle Jurassic, searching for Shanghai, and comparing it with the Arc de Triomphe at the same scale",
+    label: "JuxtaGlobe demo: turning a globe as its antipode follows, then setting Venice beside Central Park at one scale, locking the two globes so they pan and zoom together, and comparing the Golden Gate Bridge with the Brooklyn Bridge",
     heroOf: "/images/juxtaglobe1.png",
   },
   "/images/juxtaglobe1.png",

@@ -52,7 +52,7 @@ const imagePaths: CarouselSlide[] = [
   {
     video: "/demos/plantyj-tour.mp4",
     poster: "/demos/plantyj-tour.poster.jpg",
-    label: "PlantyJ demo: scrolling the wall of garden photos, searching for asters, opening a New England Aster and its species details, lighting up the Cardinal's and Red Admiral's relationships in the web view, and the taxonomy tree",
+    label: "PlantyJ demo: the wall of garden photos sorted by visual similarity, a search for New England asters, one opened to its species details, the Cardinal's and Red Admiral's relationships lit up in the web view, and the taxonomy tree",
     aspect: 1600 / 1088,
     heroOf: "/images/plantyj1.png",
   },

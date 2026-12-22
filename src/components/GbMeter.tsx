@@ -59,7 +59,7 @@ const imagePaths: CarouselSlide[] = [
   {
     video: "/demos/gbmeter-tour.mp4",
     poster: "/demos/gbmeter-tour.poster.jpg",
-    label: "GB Meter demo: a monthly cost chart with a bar's details, outdoor temperature for Minneapolis laid over it, the guided question 'When do I use the most energy?' answered as an hourly chart, filters narrowed to winter weekdays, and the costliest and hottest days ranked",
+    label: "GB Meter demo: a monthly cost chart with a bar's details, outdoor temperature for Minneapolis laid over it, the guided question 'When do I use the most energy?' answered as an hourly chart, the costliest and hottest days ranked, and the costliest day opened hour by hour",
     heroOf: "/images/gbmeter2.png",
   },
   "/images/gbmeter1.png",

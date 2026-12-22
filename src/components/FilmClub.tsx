@@ -4,7 +4,7 @@ import {
   Container,
 } from "reactstrap"
 import "bootstrap/dist/css/bootstrap.min.css"
-import ImageCarousel from "./ImageCarousel"
+import ImageCarousel, { type CarouselSlide } from "./ImageCarousel"
 import PageHeader from "./PageHeader"
 import MermaidDiagram from "./MermaidDiagram"
 import ProjectSources, { Integration, StackLayer, projectSourceSections } from "./ProjectSources"
@@ -45,7 +45,15 @@ const architectureChart = `flowchart TD
   class user,gis,sheet,films ext
 `
 
-const imagePaths = [
+// The demo leads; `heroOf` keeps the home card's screenshot morphing into it
+const imagePaths: CarouselSlide[] = [
+  {
+    video: "/demos/criterion-tour.mp4",
+    poster: "/demos/criterion-tour.poster.jpg",
+    label: "Criterion Club demo: the club's home page, Alphaville's page with every member's score and review, the log of screenings, reviews and lists with an entry opened and one member's entries sorted by score, the almanac's films by decade, and the graph connecting films by shared cast and crew",
+    aspect: 1600 / 1102,
+    heroOf: "/images/filmclub1.png",
+  },
   "/images/filmclub1.png",
   "/images/filmclub2.png",
   "/images/filmclub3.png",

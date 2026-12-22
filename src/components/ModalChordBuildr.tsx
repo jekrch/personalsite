@@ -58,7 +58,7 @@ const imagePaths: CarouselSlide[] = [
   {
     video: "/demos/modal-tour.mp4",
     poster: "/demos/modal-tour.poster.jpg",
-    label: "Modal Chord Buildr demo: switching C Mixolydian to Lydian, tapping through a progression's chord voicings, playing, reversing and varying C6's sequencer pattern, adding a chord from the Chord Explorer, and transposing and stepping through a song sheet",
+    label: "Modal Chord Buildr demo: switching C Mixolydian to Lydian, tapping through a progression's chord voicings, playing and inverting C6's arpeggio, adding a chord from the Chord Explorer, and transposing and stepping through a song sheet",
     aspect: 1600 / 1176,
     heroOf: "/images/modal1.png",
   },

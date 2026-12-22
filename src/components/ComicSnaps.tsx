@@ -93,7 +93,7 @@ const imagePaths: CarouselSlide[] = [
   {
     video: "/demos/comicsnaps-tour.mp4",
     poster: "/demos/comicsnaps-tour.poster.jpg",
-    label: "Comic Snaps demo: the panel wall, a visual search for a city at night, opening the top match with its series and credits, and its similarity graph by SigLIP and then by drawing style",
+    label: "Comic Snaps demo: the panel wall sorted by color, a visual search for a city at night, opening the top match with its series and credits, and its similarity graph by SigLIP and then by drawing style",
     aspect: 1600 / 1232,
     heroOf: "/images/comicSnaps1.png",
   },
