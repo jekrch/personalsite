@@ -443,7 +443,7 @@ const SoundCloudPlayer = () => {
     // 0–5 utilities are !important and would win), and links need !text-*
     // to beat the site-wide link color.
     return (
-        <div
+        <div data-vt-src="/music"
             className={
                 mode === "embed"
                     ? ""

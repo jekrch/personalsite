@@ -267,6 +267,7 @@ const SectionNav: FC<SectionNavProps> = ({ sections }) => {
     // z-30 clears the project carousel's controls (z-20) but stays under the navbar menu and modals.
     <nav
       ref={nav}
+      data-vt-tabs=""
       aria-label="On this page"
       // The hairline rule is an inset shadow on the nav, so it runs the full width of the
       // background (gutters included) and stays unfaded under the strip while the bar slides
@@ -279,6 +280,7 @@ const SectionNav: FC<SectionNavProps> = ({ sections }) => {
           spare room to center in, so the start never gets cut off) */}
       <div
         ref={strip}
+        data-vt-tabs-content=""
         className="overflow-x-auto scrollbar-hide"
         style={{ scrollbarWidth: "none", maskImage: mask, WebkitMaskImage: mask }}
       >

@@ -10,6 +10,8 @@ interface ImageEntry {
   height: number
   // [width in px, url], narrowest first
   variants: [number, string][]
+  // tiny inlined preview (demo stills only)
+  placeholder?: string
 }
 
 const images = manifest as unknown as Record<string, ImageEntry>
@@ -35,6 +37,12 @@ export const responsiveImage = (src: string, sizes: string): ResponsiveImage => 
     srcSet: entry.variants.map(([w, url]) => `${url} ${w}w`).join(", "),
     sizes,
   }
+}
+
+// A blurred preview to paint behind an image until it loads, as a CSS value.
+export const placeholderImage = (src: string): string | undefined => {
+  const placeholder = images[src]?.placeholder
+  return placeholder && `url("${placeholder}")`
 }
 
 // Width over height, known without downloading the image.

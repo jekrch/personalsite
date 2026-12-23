@@ -878,13 +878,17 @@ body {
 }
 
 /* Route changes through view transitions (src/utils/routeTransition.ts).
-   The two pages are captured apart from the root (`vt-page-out` and
-   `vt-page-in`), so what's left in the root is the chrome around them, the
-   same on both sides, and its crossfade holds still. The outgoing page drifts
-   off and fades; the incoming one rises in on the same curve as .page-enter.
+   The outgoing page clears out fast, then the incoming one rises in block by
+   block on a long ease-out, so the two never sit legibly on top of each other.
+   Everything is captured apart from the root, so what's left there (background,
+   social bar) is the same on both sides and its crossfade holds still.
    `--vt-dir` is 1 going into a page and -1 coming back out, which turns the
-   drift around. A screenshot and caption on screen in both pages morph from
-   one spot to the other above it all. */
+   motion around. Only opacity and transforms animate, to stay on the compositor. */
+::view-transition {
+  --vt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --vt-ease-move: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   /* Duration only: replacing `animation` would drop WebKit's plus-lighter
@@ -892,47 +896,143 @@ body {
   animation-duration: 320ms;
 }
 
+/* Objects in only one of the pages (`:only-child`) leave with the old page */
+::view-transition-old(vt-page-out),
+::view-transition-old(vt-tabs):only-child,
+::view-transition-old(vt-hero):only-child,
+::view-transition-old(vt-title):only-child {
+  animation: vt-out 160ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(vt-page-in),
+::view-transition-new(vt-in-1),
+::view-transition-new(vt-in-2),
+::view-transition-new(vt-in-3),
+::view-transition-new(vt-in-4),
+::view-transition-new(vt-in-5) {
+  animation: vt-in 480ms var(--vt-ease) 110ms both;
+}
+
+::view-transition-new(vt-in-2) { animation-delay: 140ms; }
+::view-transition-new(vt-in-3) { animation-delay: 170ms; }
+::view-transition-new(vt-in-4) { animation-delay: 200ms; }
+::view-transition-new(vt-in-5) { animation-delay: 230ms; }
+
+/* The old page recedes going in, and comes forward and away going back out;
+   the new one does the opposite, so pages read as stacked in depth. Scaled
+   from near the top of the page, which can be many screens tall. */
 ::view-transition-old(vt-page-out) {
-  animation: vt-page-out 240ms cubic-bezier(0.4, 0, 1, 1) both;
+  transform-origin: 50% 40vh;
 }
 
-::view-transition-new(vt-page-in) {
-  animation: vt-page-in 520ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
-}
-
-@keyframes vt-page-out {
+@keyframes vt-out {
   to {
     opacity: 0;
-    transform: translate3d(0, calc(var(--vt-dir, 1) * -10px), 0);
+    transform: scale(calc(1 - var(--vt-dir, 1) * 0.04));
   }
 }
 
-@keyframes vt-page-in {
+@keyframes vt-in {
   0% {
     opacity: 0;
-    transform: translate3d(0, calc(var(--vt-dir, 1) * 18px), 0);
+    transform: translate3d(0, calc(var(--vt-dir, 1) * 44px), 0) scale(calc(1 + var(--vt-dir, 1) * 0.02));
   }
-  65% {
+  60% {
     opacity: 1;
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
   }
 }
 
+/* A faint slanted band with a thin line on each side, as in the site's
+   background, crossing the page as it changes. The captured element is a
+   transparent pixel; the group is stretched over the screen and does the
+   drawing, so nothing is left in the page when the transition ends. */
+::view-transition-group(vt-sweep) {
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(
+    108deg,
+    transparent 25%,
+    rgb(91 133 146 / 0.22) 25.05% 25.15%,
+    transparent 25.2% 28%,
+    rgb(91 133 146 / 0.1) 28.1%,
+    rgb(91 133 146 / 0.03) 71.9%,
+    transparent 72% 74.8%,
+    rgb(91 133 146 / 0.22) 74.85% 74.95%,
+    transparent 75%
+  );
+  animation: vt-sweep 680ms cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
+
+@keyframes vt-sweep {
+  from { transform: translate3d(calc(var(--vt-dir, 1) * -100vw), 0, 0); }
+  to { transform: translate3d(calc(var(--vt-dir, 1) * 100vw), 0, 0); }
+}
+
+/* The project header bar slides out from under the navbar and back */
+::view-transition-new(vt-bar):only-child {
+  animation: vt-bar 480ms var(--vt-ease) 60ms both;
+}
+
+::view-transition-old(vt-bar):only-child {
+  animation: vt-bar 220ms cubic-bezier(0.4, 0, 1, 1) reverse both;
+}
+
+@keyframes vt-bar {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -100%, 0);
+  }
+}
+
+/* Between projects the header bar and section tabs hold still, and their
+   contents swap one after the other rather than smearing over each other */
+::view-transition-old(vt-bar-content),
+::view-transition-old(vt-tabs-content) {
+  animation: vt-fade 140ms ease-in reverse both;
+}
+
+::view-transition-new(vt-bar-content),
+::view-transition-new(vt-tabs-content) {
+  animation: vt-fade 260ms ease-out 130ms both;
+}
+
+@keyframes vt-fade {
+  from { opacity: 0; }
+}
+
 ::view-transition-group(vt-hero),
-::view-transition-group(vt-title) {
-  animation-duration: 580ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+::view-transition-group(vt-title),
+::view-transition-group(vt-nav) {
+  animation-duration: 560ms;
+  animation-timing-function: var(--vt-ease-move);
+}
+
+/* The two halves can differ in shape (a home card and the panel it opens), so
+   both fill the moving box instead of keeping their own height */
+::view-transition-old(vt-hero):not(:only-child),
+::view-transition-new(vt-hero):not(:only-child) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  animation-duration: 320ms;
 }
 
 /* Groups stack in capture order, so the incoming page (named only in the new
-   state) would otherwise land on top and its white header bar hide the title */
+   state) would otherwise land on top of what moves across it */
+::view-transition-group(vt-sweep) { z-index: 1; }
+::view-transition-group(vt-bar),
+::view-transition-group(vt-bar-content),
+::view-transition-group(vt-tabs),
+::view-transition-group(vt-tabs-content) { z-index: 2; }
 ::view-transition-group(vt-hero),
-::view-transition-group(vt-title) {
-  z-index: 2;
-}
+::view-transition-group(vt-title) { z-index: 3; }
+::view-transition-group(vt-nav) { z-index: 4; }
 
 /* Scroll-in reveal for home page Banners: the card eases up from slightly
    faded, then its object settles a beat later. Starts partly visible so it

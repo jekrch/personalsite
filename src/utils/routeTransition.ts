@@ -8,13 +8,18 @@ import { flushSync } from "react-dom"
  * App's router hands every location change here (links, the navbar, back and
  * forward) and this decides how the new page arrives:
  *
- * - The outgoing page drifts and fades while the incoming one rises in. The
- *   two are captured on their own (`vt-page-out` / `vt-page-in`), so the
- *   chrome around them (header, background, social bar) holds still.
- * - A screenshot on screen in both pages (`data-vt-src`: the home carousel's
- *   hero and the same image in a project page's carousel) morphs from one
- *   spot to the other, and so does a matching caption (`data-vt-text`, the
- *   carousel's URL and the project header's link).
+ * - The outgoing page clears quickly, then the incoming one rises in block by
+ *   block (`vt-in-1`, `vt-in-2`, ...). Both are captured apart from the root,
+ *   so the chrome around them (header, background, social bar) holds still.
+ * - An object on screen in both pages (`data-vt-src`: the home carousel's hero
+ *   and the same image in a project page's carousel, or a home card and the
+ *   panel it opens) morphs from one spot to the other, and so does a matching
+ *   caption (`data-vt-text`, the carousel's URL and the project header's link).
+ * - Between projects, the header bar (`data-vt-bar`) and the section tabs
+ *   (`data-vt-tabs`) stay put and only their contents swap. From elsewhere the
+ *   bar slides out from under the navbar (`data-vt-nav`).
+ * - A slanted band, like the ones in the background, sweeps across behind the
+ *   moving objects as one page gives way to the other (`data-vt-sweep`).
  *
  * It also owns scrolling across routes: a new page opens at the top, and back
  * or forward returns to where that page was left.
@@ -30,7 +35,7 @@ export interface RouteUpdate {
   location: RouteLocation
 }
 
-type ViewTransition = { finished: Promise<void>; skipTransition: () => void }
+type ViewTransition = { ready: Promise<void>; finished: Promise<void>; skipTransition: () => void }
 type TransitionDocument = Document & {
   startViewTransition?: (update: () => Promise<void> | void) => ViewTransition
 }
@@ -67,6 +72,18 @@ const prefersReducedMotion = () =>
 // "/" is depth 0, "/plantyj" depth 1; deeper is forward, shallower is back
 const depth = (pathname: string) => pathname.split("/").filter(Boolean).length
 
+// The router numbers its history entries, which tells back from forward
+const historyIndex = (): number => window.history.state?.idx ?? 0
+let lastIndex = typeof window === "undefined" ? 0 : historyIndex()
+
+// Blocks of the incoming page that get their own staggered entrance; the rest
+// comes in with the page. Matches the vt-in-* rules in App.css.
+const MAX_BLOCKS = 5
+const BLOCKS = [
+  "[data-vt-page] > .container > *",
+  "[data-vt-page] > .App > .container > *",
+].join(", ")
+
 const inViewport = (el: Element) => {
   const r = el.getBoundingClientRect()
   return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight
@@ -79,21 +96,28 @@ const name = (el: HTMLElement | null | undefined, value: string) => {
   el?.style.setProperty("view-transition-name", value)
 }
 
+// Two elements sharing a name abort the transition, so nothing stale may stay
+const clearNames = () => {
+  document
+    .querySelectorAll<HTMLElement>('[style*="view-transition-name"]')
+    .forEach(el => el.style.removeProperty("view-transition-name"))
+}
+
+// Whether an element belongs to the page being opened: one inside a link only
+// does if that link leads there (the home page has several candidates)
+const leadsTo = (pathname: string) => (el: HTMLElement) => {
+  const link = el.closest("a")
+  return !link || link.pathname === pathname
+}
+
 const timeout = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 
 const decodeImage = (img: HTMLImageElement) =>
   Promise.race([img.decode().catch(() => {}), timeout(DECODE_WAIT_MS)])
 
-// A video hero (a demo slide) shows its poster until it plays, so wait on that
+// A hero is either a picture or a box around one (a clip under its still)
 const decoded = (el: HTMLElement) => {
-  if (el instanceof HTMLImageElement) return decodeImage(el)
-  if (el instanceof HTMLVideoElement && el.poster) {
-    const poster = new Image()
-    poster.src = el.poster
-    return decodeImage(poster)
-  }
-  // A box around a picture (the home carousel's clip over its poster)
-  const img = el.querySelector("img")
+  const img = el instanceof HTMLImageElement ? el : el.querySelector("img")
   return img ? decodeImage(img) : Promise.resolve()
 }
 
@@ -115,6 +139,10 @@ export function transitionRoute(from: RouteLocation, update: RouteUpdate, apply:
     return
   }
 
+  const index = historyIndex()
+  const back = (update.action === "POP" && index < lastIndex) || depth(to.pathname) < depth(from.pathname)
+  lastIndex = index
+
   scrollPositions.set(from.key, window.scrollY)
   lastLeft = from.pathname
   const scrollTop = update.action === "POP" ? scrollPositions.get(to.key) ?? 0 : 0
@@ -131,32 +159,62 @@ export function transitionRoute(from: RouteLocation, update: RouteUpdate, apply:
   }
 
   running?.skipTransition()
+  // End a smooth scroll still under way, or it carries on into the new page
+  window.scrollTo({ top: window.scrollY, behavior: "instant" })
 
   const root = document.documentElement
-  root.style.setProperty("--vt-dir", depth(to.pathname) < depth(from.pathname) ? "-1" : "1")
+  root.style.setProperty("--vt-dir", back ? "-1" : "1")
   // Read by PageTransition, so the incoming page skips its own enter animation
   root.dataset.vt = ""
 
   // Name the outgoing half now; it's captured before the callback runs
-  const oldHeroes = visible("[data-vt-src]")
-  const oldTexts = visible("[data-vt-text]")
+  clearNames()
+  const oldBar = visible("[data-vt-bar]")[0]
+  const oldTabs = visible("[data-vt-tabs]")[0]
+  name(visible("[data-vt-nav]")[0], "vt-nav")
+  name(oldBar, "vt-bar")
+  name(oldBar?.querySelector<HTMLElement>("[data-vt-bar-content]"), "vt-bar-content")
+  name(oldTabs, "vt-tabs")
+  name(oldTabs?.querySelector<HTMLElement>("[data-vt-tabs-content]"), "vt-tabs-content")
   name(document.querySelector<HTMLElement>("[data-vt-page]"), "vt-page-out")
   // One pair each: a second element with the same name aborts the transition
-  const oldHero = oldHeroes[0]
-  const oldText = oldTexts[0]
+  const oldHero = visible("[data-vt-src]").find(leadsTo(to.pathname))
+  const oldText = visible("[data-vt-text]").find(leadsTo(to.pathname))
   name(oldHero, "vt-hero")
   name(oldText, "vt-title")
 
   const t = doc.startViewTransition(async () => {
     commit()
+    // Superseded before it was captured: the newer transition does the naming
+    if (running !== t) return
     // The old page is unmounted by now; only the new one is named from here
+    clearNames()
+    name(visible("[data-vt-nav]")[0], "vt-nav")
+    name(visible("[data-vt-bar]")[0], "vt-bar")
+    // Contents come apart from their bar only when there's one to swap with
+    if (oldBar) name(visible("[data-vt-bar-content]")[0], "vt-bar-content")
+    const tabs = oldTabs && visible("[data-vt-tabs]")[0]
+    if (tabs) {
+      name(tabs, "vt-tabs")
+      name(visible("[data-vt-tabs-content]")[0], "vt-tabs-content")
+    }
     name(document.querySelector<HTMLElement>("[data-vt-page]"), "vt-page-in")
     const hero = oldHero ? pairUp([oldHero], "data-vt-src", "vt-hero") : null
     if (oldText) pairUp([oldText], "data-vt-text", "vt-title")
+    visible(BLOCKS)
+      .filter(el => el !== hero && el !== tabs)
+      .slice(0, MAX_BLOCKS)
+      .forEach((el, i) => name(el, `vt-in-${i + 1}`))
+    // Only elements on screen are captured, so bring the sweep's anchor along
+    const sweep = document.querySelector<HTMLElement>("[data-vt-sweep]")
+    if (sweep) sweep.style.top = `${window.scrollY}px`
+    name(sweep, "vt-sweep")
     // Capture the new hero painted, not as an empty box
     if (hero) await decoded(hero)
   })
   running = t
+  // Rejects when skipped (a quick second click, a hidden tab); not an error
+  t.ready.catch(() => {})
 
   t.finished.finally(() => {
     // A newer transition took over and will clean up after itself
@@ -164,8 +222,6 @@ export function transitionRoute(from: RouteLocation, update: RouteUpdate, apply:
     running = null
     delete root.dataset.vt
     root.style.removeProperty("--vt-dir")
-    document
-      .querySelectorAll<HTMLElement>("[data-vt-page], [data-vt-src], [data-vt-text]")
-      .forEach(el => el.style.removeProperty("view-transition-name"))
+    clearNames()
   })
 }

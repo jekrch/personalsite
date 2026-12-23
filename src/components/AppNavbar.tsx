@@ -221,7 +221,7 @@ const AppNavbar: FC = () => {
   };
 
   return (
-    <div className="bg-jk-teal on-dark">
+    <div className="bg-jk-teal on-dark" data-vt-nav="">
       <Navbar
         dark
         expand={false}

@@ -8,7 +8,7 @@ import { Link } from "react-router";
 import "bootstrap/dist/css/bootstrap.min.css";
 import OffsetFrames from "./OffsetFrames";
 import { preloadImage, responsiveImage, sizesForHeight, type ResponsiveImage } from "../utils/images";
-import { previousPathname } from "../utils/routeTransition";
+import { arrivedByTransition, previousPathname } from "../utils/routeTransition";
 
 // Slots the carousel's images fill, for picking the right size of each
 // (see utils/images.ts). The content column is at most 700px wide.
@@ -545,6 +545,13 @@ const HeroShot: FC<{
   );
 };
 
+// Fetch the still the project's page opens on once a visitor reaches for the
+// link, so it's there when the page is. update-demos names a project's clips
+// <id>-hero and <id>-tour.
+const warmTourPoster = ({ heroClip }: ProjectItem) => {
+  if (heroClip) preloadImage(responsiveImage(heroClip.video.replace("-hero.mp4", "-tour.poster.jpg"), "700px"));
+};
+
 // How many images the preloader fetches at once. Enough to keep the
 // connection busy without starving the rest of the page.
 const PRELOAD_CONCURRENCY = 4;
@@ -621,6 +628,9 @@ const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages 
   const [buttonsOverflow, setButtonsOverflow] = useState<boolean>(false);
   const [fadeLeft, setFadeLeft] = useState<boolean>(false);
   const [fadeRight, setFadeRight] = useState<boolean>(false);
+  // Arriving through a view transition, the strip is captured as it mounts, so
+  // its buttons are there from the start instead of revealing one by one
+  const [arrived] = useState(arrivedByTransition);
   const [hasAnimated, setHasAnimated] = useState<boolean>(false);
   const [showDot, setShowDot] = useState<boolean>(false);
   const [dotPosition, setDotPosition] = useState<number>(0);
@@ -871,17 +881,17 @@ const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages 
       setHasAnimated(true);
     });
 
-    // Show dot after 1 second delay
+    // Show dot after 1 second delay (sooner with no reveal to wait for)
     const dotTimeout = setTimeout(() => {
       setShowDot(true);
       // Update dot position after showing it
       setTimeout(() => {
         updateDotPosition();
       }, 50);
-    }, 1000);
+    }, arrived ? 300 : 1000);
 
     return () => clearTimeout(dotTimeout);
-  }, [updateDotPosition]);
+  }, [updateDotPosition, arrived]);
 
   // Update dot position on scroll
   useEffect(() => {
@@ -1119,6 +1129,8 @@ const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages 
       <div className="relative z-[5] flex flex-col items-center justify-start h-[460px] sm:h-[520px] min-h-[340px] px-8 pb-8 pointer-events-none">
         <Link
           to={project.pageLink || '#'}
+          onPointerEnter={() => warmTourPoster(project)}
+          onFocus={() => warmTourPoster(project)}
           className="group cursor-pointer no-underline hover:no-underline focus-visible:outline-none flex flex-col items-center pointer-events-auto h-full sm:h-auto"
           onClick={(e) => {
             // If it's an external URL without pageLink, open in new tab.
@@ -1278,7 +1290,7 @@ const ProjectCarousel: FC<ProjectCarouselProps> = ({ projects, backgroundImages 
                     ? 'bg-transparent text-white'
                     : 'bg-white/20 text-white/90 hover:bg-white/30 hover:text-white'
                   }
-                  ${hasAnimated ? 'smooth-reveal' : 'button-initial'}
+                  ${arrived ? '' : hasAnimated ? 'smooth-reveal' : 'button-initial'}
                   ${activeIndex !== index ? 'button-backdrop' : ''}
                 `}
                 style={{

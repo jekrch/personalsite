@@ -11,7 +11,7 @@ import classNames from "classnames";
 import { ImageViewer, type ViewerItem } from "@jekrch/react-viewport-lightbox";
 import "@jekrch/react-viewport-lightbox/styles.css";
 import { resampleSafariChrome } from "../utils/safariChrome";
-import { imageAspect, responsiveImage } from "../utils/images";
+import { imageAspect, placeholderImage, responsiveImage } from "../utils/images";
 
 // The slides span the content column, at most 700px wide
 const SLIDE_SIZES = "(min-width: 700px) 700px, 100vw";
@@ -33,6 +33,11 @@ export interface VideoSlide {
 export type CarouselSlide = string | VideoSlide;
 
 const isVideo = (slide: CarouselSlide): slide is VideoSlide => typeof slide !== "string";
+// The still shown until the video has a frame up: the small copy, for both the
+// poster attribute and the image over it, so it's one download
+const posterSrc = (slide: VideoSlide) => responsiveImage(slide.poster, SLIDE_SIZES).src;
+// React 18 only passes the lowercase attribute through
+const fetchPriority = (priority: "high" | "low") => ({ fetchpriority: priority });
 const slideKey = (slide: CarouselSlide) => (isVideo(slide) ? slide.video : slide);
 const videoAspect = (slide: VideoSlide): number => slide.aspect ?? imageAspect(slide.poster) ?? 1.6;
 const slideAspect = (slide: CarouselSlide) => (isVideo(slide) ? videoAspect(slide) : imageAspect(slide));
@@ -72,6 +77,12 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
   const [nearView, setNearView] = useState(false);
   // video slides that have put a frame on screen (their poster image can go)
   const [framed, setFramed] = useState<ReadonlySet<number>>(() => new Set());
+  // video slides whose still has arrived. The video waits for it, so a clip of
+  // several megabytes can't hold up the picture that covers for it.
+  const [posterReady, setPosterReady] = useState<ReadonlySet<number>>(() => new Set());
+  const markPosterReady = useCallback((i: number) => {
+    setPosterReady((prev) => (prev.has(i) ? prev : new Set(prev).add(i)));
+  }, []);
   const [reducedMotion, setReducedMotion] = useState(false);
   // a video slide the visitor started (under reduced motion) or paused
   const [videoChoice, setVideoChoice] = useState<"play" | "pause" | null>(null);
@@ -134,7 +145,7 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
       const el = imageRefs.current[i];
       if (!isVideo(slide) || !(el instanceof HTMLVideoElement)) return;
       const wanted = videoChoice ?? (reducedMotion || blocked.has(i) ? "pause" : "play");
-      if (i === activeIndex && inView && !lightboxOpen && wanted === "play") {
+      if (i === activeIndex && inView && posterReady.has(i) && !lightboxOpen && wanted === "play") {
         el.play().catch((err: unknown) => {
           if (err instanceof DOMException && err.name === "NotAllowedError") {
             setBlocked((prev) => (prev.has(i) ? prev : new Set(prev).add(i)));
@@ -145,7 +156,7 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
         if (i !== activeIndex) el.currentTime = 0;
       }
     });
-  }, [items, activeIndex, inView, lightboxOpen, reducedMotion, videoChoice, blocked]);
+  }, [items, activeIndex, inView, lightboxOpen, reducedMotion, videoChoice, blocked, posterReady]);
 
   // the viewer unpins the page and restores its colors as it unmounts, which
   // iOS Safari won't notice on its own: its bars would stay black
@@ -255,7 +266,12 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
         )}
         style={minAspectRatio ? { aspectRatio: String(minAspectRatio) } : undefined}
       >
-        <div className="group relative h-full w-full flex items-center justify-center">
+        {/* For a video, the page transition picks up the whole frame: the video has
+            no size of its own yet when the page is captured, only the still does */}
+        <div
+          data-vt-src={isVideo(slide) ? slide.heroOf : undefined}
+          className="group relative h-full w-full flex items-center justify-center"
+        >
           {isVideo(slide) ? (
             <>
               <video
@@ -263,12 +279,11 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
                   imageRefs.current[i] = el;
                 }}
                 src={slide.video}
-                poster={slide.poster}
-                data-vt-src={slide.heroOf}
+                poster={posterSrc(slide)}
                 aria-label={slide.label}
                 muted
                 playsInline
-                preload={nearView && i === activeIndex ? "auto" : "none"}
+                preload={nearView && i === activeIndex && posterReady.has(i) ? "auto" : "none"}
                 onPlaying={(e) => markFramed(i, e.currentTarget)}
                 onPlay={() => setVideoPlaying(true)}
                 onPause={() => setVideoPlaying(false)}
@@ -278,10 +293,16 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
                 className="max-w-full max-h-full object-contain cursor-zoom-in select-none"
               />
               <img
-                src={slide.poster}
+                {...fetchPriority("high")}
+                src={posterSrc(slide)}
                 alt=""
                 aria-hidden
                 draggable={false}
+                onLoad={() => markPosterReady(i)}
+                onError={() => markPosterReady(i)}
+                style={{
+                  background: posterReady.has(i) ? undefined : `${placeholderImage(slide.poster) ?? "none"} center / contain no-repeat`,
+                }}
                 className={classNames(
                   "pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-200",
                   framed.has(i) ? "opacity-0" : "opacity-100"
@@ -293,6 +314,7 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
               ref={(el) => {
                 imageRefs.current[i] = el;
               }}
+              {...fetchPriority(i === 0 ? "high" : "low")}
               {...responsiveImage(slide, SLIDE_SIZES)}
               data-vt-src={slide}
               alt=""

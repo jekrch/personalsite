@@ -36,13 +36,13 @@ const PageHeader = ({ mainLink, mainLinkText, githubLink, githubText, startYear,
   }, []);
 
   return (
-    <div className="border-t border-b border-jk-teal bg-white py-[1em] mb-6 relative w-screen left-1/2 -translate-x-1/2 -mt-[1.3em] overflow-hidden">
+    <div data-vt-bar="" className="border-t border-b border-jk-teal bg-white py-[1em] mb-6 relative w-screen left-1/2 -translate-x-1/2 -mt-[1.3em] overflow-hidden">
       {SHOW_WATER_FLUSH && (
         <Suspense fallback={null}>
           <WaterFlush delayMs={1000} particleCount={10} />
         </Suspense>
       )}
-      <Container style={{ fontFamily: "helvetica", fontSize: 14 }} className="items-center">
+      <Container data-vt-bar-content="" style={{ fontFamily: "helvetica", fontSize: 14 }} className="items-center">
         <div className="flex items-center justify-center">
           <div className="flex items-center gap-2 mr-3">
             <div className="flex items-center justify-center">

@@ -7,6 +7,10 @@
 // Incremental: a copy newer than its source is left alone, so this runs on
 // every build in well under a second once the copies exist.
 //
+// The demo videos' stills (public/demos/*-tour.poster.jpg) get one copy each,
+// in public/demos/opt, plus a tiny blurred preview inlined in the manifest, so
+// a project's carousel has something to show before anything has downloaded.
+//
 //   bun scripts/optimize-images.ts
 
 import sharp from "sharp"
@@ -44,7 +48,7 @@ const targetWidths = (width: number) => {
   return [...new Set([...WIDTHS.filter(w => w < width), Math.min(width, top)])]
 }
 
-type Entry = { width: number; height: number; variants: [number, string][] }
+type Entry = { width: number; height: number; variants: [number, string][]; placeholder?: string }
 
 const sources = (await walk(SRC)).sort()
 const manifest: Record<string, Entry> = {}
@@ -73,7 +77,30 @@ for (const file of sources) {
   manifest[`/images/${rel}`] = { width, height, variants }
 }
 
+const DEMOS = join(ROOT, "public/demos")
+const POSTER_WIDTH = 1280
+const posters = (await readdir(DEMOS)).filter(f => f.endsWith("-tour.poster.jpg")).sort()
+for (const poster of posters) {
+  const file = join(DEMOS, poster)
+  const meta = await sharp(file).metadata()
+  const width = Math.min(meta.width!, POSTER_WIDTH)
+  const outRel = `opt/${poster.replace(/\.[^.]+$/, "")}-${width}.webp`
+  const outPath = join(DEMOS, outRel)
+  if ((await mtime(outPath)) < (await mtime(file))) {
+    await mkdir(dirname(outPath), { recursive: true })
+    await sharp(file).resize({ width }).webp({ quality: QUALITY, effort: 5 }).toFile(outPath)
+    written++
+  }
+  const tiny = await sharp(file).resize({ width: 24 }).webp({ quality: 40 }).toBuffer()
+  manifest[`/demos/${poster}`] = {
+    width: meta.width!,
+    height: meta.height!,
+    variants: [[width, `/demos/${outRel}`]],
+    placeholder: `data:image/webp;base64,${tiny.toString("base64")}`,
+  }
+}
+
 // One image per line, so a changed image is a one-line diff
 const lines = Object.entries(manifest).map(([src, entry]) => `  ${JSON.stringify(src)}: ${JSON.stringify(entry)}`)
 await writeFile(MANIFEST, `{\n${lines.join(",\n")}\n}\n`)
-console.log(`images: ${sources.length} sources, ${written} copies written`)
+console.log(`images: ${sources.length + posters.length} sources, ${written} copies written`)

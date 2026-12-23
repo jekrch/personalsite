@@ -73,7 +73,7 @@ const LogicLectures = () => {
         </a>
       </div>
 
-      <ol className="m-0 list-none overflow-hidden rounded-[2px] border-[1px] border-solid border-[#5b8592]/25 bg-white p-0 shadow-[0_2px_12px_rgba(0,0,0,0.06)]">
+      <ol data-vt-src="/logiclectures" className="m-0 list-none overflow-hidden rounded-[2px] border-[1px] border-solid border-[#5b8592]/25 bg-white p-0 shadow-[0_2px_12px_rgba(0,0,0,0.06)]">
         {lectures.map((item: Lecture, i: number) => (
           <li
             key={item._id}

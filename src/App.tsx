@@ -50,11 +50,17 @@ history.listen = (listener) => {
 const rootElement = document.getElementById('root') as Container;
 const root = createRoot(rootElement);
 
+// useTransitions={false}: by default the router wraps updates in React's
+// startTransition, which flushSync can't flush. The view transition would then
+// capture the old page as the new one, and the real page would pop in after it.
 root.render(
-  <Router history={history}>
+  <Router history={history} useTransitions={false}>
     <RouteMeta />
     <div className="bg-dark pb-[2em] min-h-screen h-full relative app-wrapper bg-white">
       <GeometricBackground />
+      {/* Carries the band that sweeps across on a page change (vt-sweep in
+          App.css). Never visible itself, only its transition group is. */}
+      <div aria-hidden data-vt-sweep="" className="absolute left-0 top-0 h-px w-px pointer-events-none" />
       
       <Routes>
         <Route path="*" element={<AppNavbar />} />

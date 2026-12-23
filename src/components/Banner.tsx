@@ -1,6 +1,7 @@
 import { CSSProperties, FC, ReactNode, useEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 import OffsetFrames from "./OffsetFrames"
+import { arrivedByTransition } from "../utils/routeTransition"
 
 interface BannerProps {
     /** Where the banner links: a site path ("/music") or an external URL */
@@ -21,14 +22,15 @@ interface BannerProps {
 }
 
 // Flips to true the first time the element scrolls into view, then stops
-// observing so the reveal only plays once.
+// observing so the reveal only plays once. A page that arrives through a view
+// transition is captured as it mounts, so its cards start revealed.
 const useRevealOnScroll = <T extends Element>() => {
     const ref = useRef<T>(null)
-    const [visible, setVisible] = useState(false)
+    const [visible, setVisible] = useState(arrivedByTransition)
 
     useEffect(() => {
         const el = ref.current
-        if (!el) return
+        if (!el || visible) return
         if (typeof IntersectionObserver === "undefined") {
             setVisible(true)
             return
@@ -44,7 +46,7 @@ const useRevealOnScroll = <T extends Element>() => {
         )
         observer.observe(el)
         return () => observer.disconnect()
-    }, [])
+    }, [visible])
 
     return [ref, visible] as const
 }
@@ -129,6 +131,7 @@ const Banner: FC<BannerProps> = ({
                 on purpose: Bootstrap's spacing utilities (p-5 etc.) are
                 !important and would override Tailwind's. */}
             <div
+                data-vt-src={href}
                 className="relative flex h-full flex-col overflow-hidden rounded-sm border border-white bg-jk-teal [--pad:1.5rem] sm:[--pad:2.5rem] p-[var(--pad)] shadow-[5px_6px_11px_0px_rgba(0,_0,_0,_0.3)]"
                 style={{
                     backgroundImage: `${light}, linear-gradient(to bottom, transparent 55%, rgba(0,0,0,0.08))`,
