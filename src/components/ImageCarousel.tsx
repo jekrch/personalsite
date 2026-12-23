@@ -94,7 +94,12 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
     (): ViewerItem[] =>
       items.map((slide) =>
         isVideo(slide)
-          ? { id: slide.video, src: slide.poster, alt: slide.label, data: { video: slide.video } }
+          ? {
+              id: slide.video,
+              ...responsiveImage(slide.poster, "100vw"),
+              alt: slide.label,
+              video: { src: slide.video, loop: true },
+            }
           : { id: slide, ...responsiveImage(slide, "100vw") }
       ),
     [items]
@@ -363,6 +368,8 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
         next={next}
         previous={previous}
         className="image-carousel shadow-[5px_6px_11px_0px_rgba(0,_0,_0,_0.3)] overflow-hidden rounded-sm hover:duration-200 hover:shadow-[rgba(0,_0,_0,_0.4)]"
+        // its arrow keys listen on the whole document, the open viewer included
+        keyboard={!lightboxOpen}
         interval={lightboxOpen || holdForVideo ? false : 5000}
       >
         <CarouselIndicators
@@ -415,20 +422,7 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
             loop={items.length > 1}
             closeOnBackdropClick
             classNames={{ root: "image-carousel-viewer" }}
-            renderImageOverlay={(ctx) => {
-              const video = (ctx.item.data as { video?: string } | undefined)?.video;
-              return video && !reducedMotion && !ctx.isZoomed ? (
-                <video
-                  key={video}
-                  src={video}
-                  className="absolute inset-0 h-full w-full object-contain"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                />
-              ) : null;
-            }}
+            wheel="zoom"
           />,
           document.body
         )}

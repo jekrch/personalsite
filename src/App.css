@@ -1326,6 +1326,7 @@ html[data-theme-vt] .theme-toggle {
 .image-carousel-viewer {
   --rvl-z: 1050;
   --rvl-overlay-bg: rgba(12, 12, 14, 0.94);
+  --rvl-timeline-color: #8fb4bf;
 }
 
 .loader-wrapper {
