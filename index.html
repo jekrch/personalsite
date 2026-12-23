@@ -1,8 +1,23 @@
 <!doctype html>
-<html lang="en" style="background-color: #5b8592;">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="theme-color" content="#5b8592">
+    <!-- Before first paint, so a dark visit never flashes white. The two teals
+         are repeated here because App.css hasn't loaded yet. -->
+    <script>
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('jk:theme'); } catch (e) {}
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        if (dark) document.querySelector('meta[name=theme-color]').content = '#2d454e';
+      })();
+    </script>
+    <style>
+      html, body { background-color: #5b8592; }
+      html[data-theme=dark], html[data-theme=dark] body { background-color: #2d454e; }
+    </style>
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -12,8 +27,8 @@
     <!--seo:head-->
     <script defer src="https://analytics.jacobkrch.com/script.js" data-website-id="b4ee91e0-1292-45a4-a3b6-3fcdf5367eb9"></script>
   </head>
-  <body style="background-color: #5b8592;">
+  <body>
     <div id="root"><!--seo:profile--></div>
     <script type="module" src="/src/App.tsx"></script>
   </body>
-</html>
+</html>

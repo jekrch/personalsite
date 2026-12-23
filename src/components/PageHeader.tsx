@@ -36,7 +36,7 @@ const PageHeader = ({ mainLink, mainLinkText, githubLink, githubText, startYear,
   }, []);
 
   return (
-    <div data-vt-bar="" className="border-t border-b border-jk-teal bg-white py-[1em] mb-6 relative w-screen left-1/2 -translate-x-1/2 -mt-[1.3em] overflow-hidden">
+    <div data-vt-bar="" className="border-t border-b border-jk-teal bg-raised py-[1em] mb-6 relative w-screen left-1/2 -translate-x-1/2 -mt-[1.3em] overflow-hidden">
       {SHOW_WATER_FLUSH && (
         <Suspense fallback={null}>
           <WaterFlush delayMs={1000} particleCount={10} />
@@ -47,21 +47,21 @@ const PageHeader = ({ mainLink, mainLinkText, githubLink, githubText, startYear,
           <div className="flex items-center gap-2 mr-3">
             <div className="flex items-center justify-center">
               <div className={`
-                w-[8px] h-[8px] bg-jk-teal opacity-20 rotate-45
+                w-[8px] h-[8px] bg-jk-accent opacity-20 rotate-45
                 transform transition-all duration-500 ease-out
                 ${isVisible ? 'translate-x-0 opacity-20' : '-translate-x-full opacity-0'}
               `}/> 
             </div>
             <div className="flex items-center justify-center">
               <div className={`
-                w-[10px] h-[10px] bg-jk-teal opacity-40 rotate-45
+                w-[10px] h-[10px] bg-jk-accent opacity-40 rotate-45
                 transform transition-all duration-500 ease-out
                 ${isVisible ? 'translate-x-0 opacity-40' : '-translate-x-full opacity-0'}
               `}/> 
             </div>
             <div className="flex items-center justify-center">
               <div className={`
-                w-[12px] h-[12px] bg-jk-teal opacity-20 rotate-45
+                w-[12px] h-[12px] bg-jk-accent opacity-20 rotate-45
                 transform transition-all duration-500 ease-out
                 ${isVisible ? 'translate-x-0 opacity-60' : '-translate-x-full opacity-0'}
               `}/> 
@@ -95,11 +95,11 @@ const PageHeader = ({ mainLink, mainLinkText, githubLink, githubText, startYear,
           {startYear && (
             <span
               className={`
-                flex items-center text-xs text-jk-teal tabular-nums whitespace-nowrap
+                flex items-center text-xs text-jk-accent tabular-nums whitespace-nowrap
                 transform transition-all duration-500 ease-out delay-300
                 ${isVisible ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0'}
               `}>
-              <span aria-hidden="true" className="w-px h-3 bg-jk-teal opacity-30 mx-3" />
+              <span aria-hidden="true" className="w-px h-3 bg-jk-accent opacity-30 mx-3" />
               {endYear === undefined
                 ? `Since ${startYear}`
                 : startYear === endYear ? startYear : `${startYear}–${endYear}`}

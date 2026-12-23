@@ -56,7 +56,7 @@ const root = createRoot(rootElement);
 root.render(
   <Router history={history} useTransitions={false}>
     <RouteMeta />
-    <div className="bg-dark pb-[2em] min-h-screen h-full relative app-wrapper bg-white">
+    <div className="pb-[2em] min-h-screen h-full relative app-wrapper">
       <GeometricBackground />
       {/* Carries the band that sweeps across on a page change (vt-sweep in
           App.css). Never visible itself, only its transition group is. */}

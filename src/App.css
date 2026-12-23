@@ -17,7 +17,7 @@
 }
 
 html, body {
-  background-color: #5b8592;
+  background-color: var(--jk-teal);
 }
 
 /* Prevent overscroll bounce from showing white */
@@ -36,6 +36,105 @@ body {
   /* Keyboard focus ring colour. Teal on the white page; white inside teal
      or dark surfaces, which opt in with .on-dark. */
   --focus-ring: var(--jk-teal-700);
+
+  /* Teal as a line or as text on the page. Same as the surface teal by day;
+     at night the two part ways, one deeper and one lighter. */
+  --jk-accent: #5b8592;
+  --jk-teal-hover: #4e6268;
+  --link: #527882;
+  --link-hover: #354d53;
+  --paper: 255 255 255;
+  --raised: 255 255 255;
+  --ink-soft: #3f4e53;
+  --card-edge: #fff;
+  /* White outlines and frames on teal; --frame-rest is the menu button's when idle */
+  --frame: #fff;
+  --frame-rest: rgb(255 255 255 / 0.8);
+  --code-literal: #a0613a;
+  --gray-200: 229 231 235;
+  --gray-300: 209 213 219;
+  --gray-400: 156 163 175;
+  --gray-500: 107 114 128;
+  --gray-600: 75 85 99;
+  --gray-800: 31 41 55;
+  --gray-900: 17 24 39;
+
+  /* Diagrams (see THEMED in MermaidDiagram.tsx) */
+  --dg-grid: #fafbfb;
+  --dg-teal: #5b8592;
+  --dg-teal-line: #3f5e69;
+  --dg-gray: #e5e7eb;
+  --dg-gray-text: #374151;
+  --dg-ext: #f3f4f6;
+  --dg-ext-text: #4b5563;
+  --dg-group: #f1f6f7;
+  --dg-line: #9ca3af;
+  --dg-edge: #6b7280;
+  --dg-label: #1f2937;
+  --dg-chip: rgba(255, 255, 255, 0.85);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --jk-teal: #2d454e;
+  --jk-teal-300: #4f707b;
+  --jk-teal-700: #a9c9d2;
+  --jk-accent: #8fb4bf;
+  --jk-teal-hover: #395661;
+  --link: #9cc0ca;
+  --link-hover: #d3e6eb;
+  --paper: 17 24 27;
+  --raised: 24 33 37;
+  --ink-soft: #c5d1d5;
+  --card-edge: rgb(255 255 255 / 0.2);
+  --frame: rgb(255 255 255 / 0.65);
+  --frame-rest: rgb(255 255 255 / 0.5);
+  --code-literal: #dba27c;
+  --gray-200: 43 56 62;
+  --gray-300: 70 88 95;
+  --gray-400: 131 149 156;
+  --gray-500: 147 164 170;
+  --gray-600: 169 184 189;
+  --gray-800: 211 220 223;
+  --gray-900: 238 243 244;
+  --dg-grid: #151d20;
+  --dg-teal: #365560;
+  --dg-teal-line: #8fb4bf;
+  --dg-gray: #28353a;
+  --dg-gray-text: #d3dcdf;
+  --dg-ext: #1b2529;
+  --dg-ext-text: #a9b8bd;
+  --dg-group: #18242a;
+  --dg-line: #566a72;
+  --dg-edge: #7d929a;
+  --dg-label: #d3dcdf;
+  --dg-chip: rgba(21, 29, 32, 0.85);
+
+  /* Bootstrap's reboot colours the body from these. This selector outranks its
+     own :root block, whichever stylesheet loads last. */
+  --bs-body-color: #d3dcdf;
+  --bs-body-color-rgb: 211, 220, 223;
+}
+
+/* Full white is too strong a line against the deeper teal. !important because
+   Bootstrap's .border-white is. */
+[data-theme="dark"] :is(.border-white, .border-slate-200, .border-slate-300) {
+  border-color: var(--frame) !important;
+}
+
+/* The page is dark here, so the white line shows without the teal one */
+[data-theme="dark"] .tab-band__ghost {
+  box-shadow: none;
+}
+
+/* Mermaid's own near-black titles, for diagram groups the chart leaves unstyled */
+[data-theme="dark"] .cluster-label :is(text, tspan) {
+  fill: var(--dg-teal-line) !important;
+}
+
+/* Cream index card, a touch down so it doesn't glow */
+[data-theme="dark"] .index-card {
+  filter: brightness(0.86);
 }
 
 .on-dark,
@@ -101,9 +200,6 @@ a.text-link:hover {
   text-decoration-color: currentColor;
 }
 
-html {
-  background-color: #5b8592;
-}
 /* 
 .bg-jk-teal {
   margin-top: -50px;
@@ -111,13 +207,12 @@ html {
 } */
 
 body {
-  background-color: #5b8592;
   padding: 0;
   @apply font-sans;
 }
 
 .app-wrapper {
-  background-color: #5b8592;
+  background-color: rgb(var(--paper));
   padding-top: env(safe-area-inset-top);
 }
 
@@ -312,13 +407,13 @@ body {
 .menu-toggle__frame {
   position: absolute;
   inset: 0;
-  border: 1px solid #fff;
+  border: 1px solid var(--frame);
   border-radius: 0.125rem;
   pointer-events: none;
 }
 
 .menu-toggle__square {
-  border-color: rgb(255 255 255 / 0.8);
+  border-color: var(--frame-rest);
   transition: border-color 200ms;
 }
 
@@ -339,7 +434,7 @@ body {
 
 .menu-toggle.is-open .menu-toggle__square,
 .menu-toggle:has(:focus-visible) .menu-toggle__square {
-  border-color: #fff;
+  border-color: var(--frame);
 }
 
 .menu-toggle.is-open .menu-toggle__frame {
@@ -372,7 +467,7 @@ body {
 
 @media (hover: hover) {
   .menu-toggle:hover .menu-toggle__square {
-    border-color: #fff;
+    border-color: var(--frame);
   }
 
   .menu-toggle:not(.is-open):hover .menu-toggle__frame {
@@ -603,7 +698,7 @@ body {
 /* #5b8592 */
 @layer base {
   a:not([class*="nav"]) {
-    @apply text-[#527882] hover:text-[#354d53];
+    @apply text-[color:var(--link)] hover:text-[color:var(--link-hover)];
   }
 }
 
@@ -656,7 +751,7 @@ body {
   left: calc(-1 * var(--overhang));
   right: calc(-1 * var(--overhang));
   background:
-    linear-gradient(#fff, #fff) bottom / 100% 0.1em no-repeat,
+    linear-gradient(var(--frame), var(--frame)) bottom / 100% 0.1em no-repeat,
     var(--jk-teal);
   transform: skewX(-40deg);
   pointer-events: none;
@@ -765,12 +860,12 @@ body {
 
 .tab-band__ghost {
   position: absolute;
-  border: 1px solid #fff;
+  border: 1px solid var(--frame);
   border-radius: 0.125rem;
   /* A teal line just outside the white one: over the band the white shows,
      out on the white page the teal does, so each ghost's line seems to change
      colour as it crosses the band's edge. */
-  box-shadow: 0 0 0 1px var(--jk-teal);
+  box-shadow: 0 0 0 1px var(--jk-accent);
 }
 
 /* Phones: no gutter to overhang into, so run flat to the screen edges. */
@@ -1033,6 +1128,41 @@ body {
 ::view-transition-group(vt-hero),
 ::view-transition-group(vt-title) { z-index: 3; }
 ::view-transition-group(vt-nav) { z-index: 4; }
+/* The background's shapes where they cross the navbar */
+::view-transition-group(vt-nav-shapes),
+::view-transition-group(vt-nav-shapes-in) { z-index: 5; }
+::view-transition-new(vt-nav-shapes) { animation: none; }
+
+/* A theme change (src/utils/themeTransition.ts): the old page stays put while
+   the new one is revealed over it, in a circle from the toggle (`reveal`, whose
+   clip-path is animated by script) or a crossfade (`fade`). Scoped to the
+   attribute set for the change's length, so route changes keep their own. */
+html[data-theme-vt="reveal"]::view-transition-old(root),
+html[data-theme-vt="reveal"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-theme-vt="fade"]::view-transition-old(root),
+html[data-theme-vt="fade"]::view-transition-new(root) {
+  animation-duration: var(--theme-vt-ms, 336ms);
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Lifted out of the page's snapshot, so it stays live above the reveal and
+   turns over while the page changes beneath it */
+html[data-theme-vt] .theme-toggle {
+  view-transition-name: theme-toggle;
+}
+
+::view-transition-old(theme-toggle) {
+  display: none;
+}
+
+::view-transition-new(theme-toggle),
+::view-transition-group(theme-toggle) {
+  animation: none;
+}
 
 /* Scroll-in reveal for home page Banners: the card eases up from slightly
    faded, then its object settles a beat later. Starts partly visible so it
@@ -1197,7 +1327,7 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #5b8592; /* Brand Teal */
+  background-color: var(--jk-teal);
   z-index: 10;
 }
 

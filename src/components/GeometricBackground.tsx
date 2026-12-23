@@ -43,6 +43,62 @@ const EASE = [0.03, 0.02, 0.04];
 // instead of jumping.
 const MAX_FRAME_S = 0.1;
 
+type Layers = React.MutableRefObject<(SVGGElement | null)[]>;
+
+// `offset` is where this copy's three layers sit in `layers`
+const Drawing: React.FC<{ layers: Layers; offset: number }> = ({ layers, offset }) => (
+  <svg
+    className="absolute w-full h-full visible"
+    xmlns="http://www.w3.org/2000/svg"
+    preserveAspectRatio="none"
+    viewBox="0 0 1440 900"
+  >
+    {/* Large diagonal parallelogram */}
+    <g
+      ref={(el) => { layers.current[offset + 0] = el; }}
+      style={{ transformOrigin: '750px 450px', willChange: 'transform' }}
+    >
+      <polygon
+        points="200,-50 1500,400 300,950 0,500"
+        fill="#5b8592"
+        fillOpacity="0.08"
+      />
+      <line x1="180" y1="-50" x2="-20" y2="520" stroke="#5b8592" strokeWidth="2" strokeOpacity="0.12" />
+      <line x1="220" y1="-50" x2="20" y2="520" stroke="#5b8592" strokeWidth="1.5" strokeOpacity="0.08" />
+      <line x1="1320" y1="920" x2="1520" y2="380" stroke="#5b8592" strokeWidth="2" strokeOpacity="0.18" />
+      <line x1="1280" y1="950" x2="1480" y2="410" stroke="#5b8592" strokeWidth="1.5" strokeOpacity="0.08" />
+    </g>
+
+    {/* Secondary smaller parallelogram - floatiest */}
+    <g
+      ref={(el) => { layers.current[offset + 1] = el; }}
+      style={{ transformOrigin: '950px 110px', willChange: 'transform' }}
+    >
+      <polygon
+        points="800,-80 1200,100 1100,300 700,120"
+        fill="#5b8592"
+        fillOpacity="0.1"
+      />
+      <line x1="790" y1="-80" x2="690" y2="120" stroke="#5b8592" strokeWidth="1.5" strokeOpacity="0.10" />
+      <line x1="810" y1="-80" x2="710" y2="120" stroke="#5b8592" strokeWidth="1" strokeOpacity="0.06" />
+    </g>
+
+    {/* Third element - lower left */}
+    <g
+      ref={(el) => { layers.current[offset + 2] = el; }}
+      style={{ transformOrigin: '100px 775px', willChange: 'transform' }}
+    >
+      <polygon
+        points="-100,600 400,750 300,950 -200,800"
+        fill="#5b8592"
+        fillOpacity="0.025"
+      />
+      <line x1="410" y1="750" x2="310" y2="950" stroke="#5b8592" strokeWidth="1.5" strokeOpacity="0.10" />
+      <line x1="390" y1="750" x2="290" y2="950" stroke="#5b8592" strokeWidth="1" strokeOpacity="0.06" />
+    </g>
+  </svg>
+);
+
 const GeometricBackground: React.FC = () => {
   const layers = useRef<(SVGGElement | null)[]>([]);
 
@@ -77,8 +133,10 @@ const GeometricBackground: React.FC = () => {
         pose.x += (scrollY * PARALLAX[i].x + drift[i].x - pose.x) * k;
         pose.y += (scrollY * PARALLAX[i].y + drift[i].y - pose.y) * k;
         pose.rotate += (drift[i].rotate - pose.rotate) * k;
-        const g = layers.current[i];
-        if (g) g.style.transform = `translate(${pose.x}px, ${pose.y}px) rotate(${pose.rotate}deg)`;
+        const transform = `translate(${pose.x}px, ${pose.y}px) rotate(${pose.rotate}deg)`;
+        for (const g of [layers.current[i], layers.current[PARALLAX.length + i]]) {
+          if (g) g.style.transform = transform;
+        }
       });
 
       frame = requestAnimationFrame(tick);
@@ -116,58 +174,19 @@ const GeometricBackground: React.FC = () => {
   // and keeps that opaque band until reload. Safari skips a hidden fixed
   // container, so the wrapper is hidden and only the drawing is visible.
   return (
-    <div className="fixed inset-0 -z-0 overflow-hidden pointer-events-none invisible">
-      <svg
-        className="absolute w-full h-full visible"
-        xmlns="http://www.w3.org/2000/svg"
-        preserveAspectRatio="none"
-        viewBox="0 0 1440 900"
-      >
-        {/* Large diagonal parallelogram */}
-        <g
-          ref={(el) => { layers.current[0] = el; }}
-          style={{ transformOrigin: '750px 450px', willChange: 'transform' }}
-        >
-          <polygon
-            points="200,-50 1500,400 300,950 0,500"
-            fill="#5b8592"
-            fillOpacity="0.08"
-          />
-          <line x1="180" y1="-50" x2="-20" y2="520" stroke="#5b8592" strokeWidth="2" strokeOpacity="0.12" />
-          <line x1="220" y1="-50" x2="20" y2="520" stroke="#5b8592" strokeWidth="1.5" strokeOpacity="0.08" />
-          <line x1="1320" y1="920" x2="1520" y2="380" stroke="#5b8592" strokeWidth="2" strokeOpacity="0.18" />
-          <line x1="1280" y1="950" x2="1480" y2="410" stroke="#5b8592" strokeWidth="1.5" strokeOpacity="0.08" />
-        </g>
-
-        {/* Secondary smaller parallelogram - floatiest */}
-        <g
-          ref={(el) => { layers.current[1] = el; }}
-          style={{ transformOrigin: '950px 110px', willChange: 'transform' }}
-        >
-          <polygon
-            points="800,-80 1200,100 1100,300 700,120"
-            fill="#5b8592"
-            fillOpacity="0.1"
-          />
-          <line x1="790" y1="-80" x2="690" y2="120" stroke="#5b8592" strokeWidth="1.5" strokeOpacity="0.10" />
-          <line x1="810" y1="-80" x2="710" y2="120" stroke="#5b8592" strokeWidth="1" strokeOpacity="0.06" />
-        </g>
-
-        {/* Third element - lower left */}
-        <g
-          ref={(el) => { layers.current[2] = el; }}
-          style={{ transformOrigin: '100px 775px', willChange: 'transform' }}
-        >
-          <polygon
-            points="-100,600 400,750 300,950 -200,800"
-            fill="#5b8592"
-            fillOpacity="0.025"
-          />
-          <line x1="410" y1="750" x2="310" y2="950" stroke="#5b8592" strokeWidth="1.5" strokeOpacity="0.10" />
-          <line x1="390" y1="750" x2="290" y2="950" stroke="#5b8592" strokeWidth="1" strokeOpacity="0.06" />
-        </g>
-      </svg>
-    </div>
+    <>
+      <div className="fixed inset-0 -z-0 overflow-hidden pointer-events-none invisible">
+        <Drawing layers={layers} offset={0} />
+      </div>
+      {/* The part of the drawing that lies over the navbar, shown only during a
+          route change, when the navbar is lifted above the page and would leave
+          the shapes behind. Sized and named by utils/routeTransition.ts. */}
+      <div data-vt-nav-shapes="" aria-hidden style={{ display: 'none' }} className="fixed inset-x-0 top-0 -z-0 overflow-hidden pointer-events-none invisible">
+        <div className="absolute inset-x-0 top-0">
+          <Drawing layers={layers} offset={PARALLAX.length} />
+        </div>
+      </div>
+    </>
   );
 };
 

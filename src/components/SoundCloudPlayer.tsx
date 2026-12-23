@@ -447,7 +447,7 @@ const SoundCloudPlayer = () => {
             className={
                 mode === "embed"
                     ? ""
-                    : "on-dark relative isolate rounded-sm border border-white bg-jk-teal p-[1.25rem] shadow-[5px_6px_11px_0px_rgba(0,_0,_0,_0.3)] sm:p-8"
+                    : "on-dark relative isolate rounded-sm border-[1px] border-solid border-edge bg-jk-teal p-[1.25rem] shadow-[5px_6px_11px_0px_rgba(0,_0,_0,_0.3)] sm:p-8"
             }
         >
             {mode !== "embed" && (
@@ -541,7 +541,7 @@ const SoundCloudPlayer = () => {
                                     <button type="button" onClick={prev} disabled={mode !== "api"} aria-label="Previous track" className="rounded-full p-2 text-white/80 transition-[color,background-color,opacity] duration-300 hover:bg-white/10 hover:text-white disabled:opacity-40">
                                         <Icon d={ICONS.prev} />
                                     </button>
-                                    <button type="button" onClick={toggle} disabled={mode !== "api"} aria-label={playing ? "Pause" : "Play"} className="rounded-full bg-white p-2.5 text-jk-teal shadow-md shadow-black/25 transition-[transform,opacity] duration-300 hover:scale-105 disabled:opacity-40">
+                                    <button type="button" onClick={toggle} disabled={mode !== "api"} aria-label={playing ? "Pause" : "Play"} className="rounded-full bg-white p-2.5 text-[#3f5e69] shadow-md shadow-black/25 transition-[transform,opacity] duration-300 hover:scale-105 disabled:opacity-40">
                                         <Icon d={playing ? ICONS.pause : ICONS.play} />
                                     </button>
                                     <button type="button" onClick={next} disabled={mode !== "api" || index >= sounds.length - 1} aria-label="Next track" className="rounded-full p-2 text-white/80 transition-[color,background-color,opacity] duration-300 hover:bg-white/10 hover:text-white disabled:opacity-40">

@@ -132,7 +132,7 @@ const Banner: FC<BannerProps> = ({
                 !important and would override Tailwind's. */}
             <div
                 data-vt-src={href}
-                className="relative flex h-full flex-col overflow-hidden rounded-sm border border-white bg-jk-teal [--pad:1.5rem] sm:[--pad:2.5rem] p-[var(--pad)] shadow-[5px_6px_11px_0px_rgba(0,_0,_0,_0.3)]"
+                className="relative flex h-full flex-col overflow-hidden rounded-sm border-[1px] border-solid border-edge bg-jk-teal [--pad:1.5rem] sm:[--pad:2.5rem] p-[var(--pad)] shadow-[5px_6px_11px_0px_rgba(0,_0,_0,_0.3)]"
                 style={{
                     backgroundImage: `${light}, linear-gradient(to bottom, transparent 55%, rgba(0,0,0,0.08))`,
                 }}

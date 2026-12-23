@@ -55,7 +55,7 @@ flowchart TD
 
   classDef teal fill:#5b8592,stroke:#3f5e69,color:#ffffff
   classDef gray fill:#e5e7eb,stroke:#9ca3af,color:#374151
-  classDef ext fill:#ffffff,stroke:#9ca3af,color:#4b5563
+  classDef ext fill:#fefefe,stroke:#9ca3af,color:#4b5563
   classDef group fill:#f1f6f7,stroke:#5b8592,stroke-dasharray:4 3,color:#3f5e69
   class scraper,ranker,apiRepo,api,evctl teal
   class scripts,pages,ghcr,tf,caddy,pg,ops gray

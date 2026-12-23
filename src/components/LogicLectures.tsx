@@ -59,7 +59,7 @@ const LogicLectures = () => {
         <a
           download="211Syllabus.docx"
           href="/files/211Syllabus.docx"
-          className="group relative mt-[0.5rem] inline-flex items-center gap-[0.5rem] rounded-[2px] bg-jk-teal px-[1.125rem] py-[0.5rem] !text-white no-underline shadow-[3px_4px_8px_0px_rgba(0,0,0,0.18)] transition-colors duration-150 hover:bg-[#4e6268] hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5b8592] focus-visible:ring-offset-2"
+          className="group relative mt-[0.5rem] inline-flex items-center gap-[0.5rem] rounded-[2px] bg-jk-teal px-[1.125rem] py-[0.5rem] !text-white no-underline shadow-[3px_4px_8px_0px_rgba(0,0,0,0.18)] transition-colors duration-150 hover:bg-[var(--jk-teal-hover)] hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5b8592] focus-visible:ring-offset-2"
         >
           {/* Offset outline, like the logo's layered squares */}
           <span
@@ -73,7 +73,7 @@ const LogicLectures = () => {
         </a>
       </div>
 
-      <ol data-vt-src="/logiclectures" className="m-0 list-none overflow-hidden rounded-[2px] border-[1px] border-solid border-[#5b8592]/25 bg-white p-0 shadow-[0_2px_12px_rgba(0,0,0,0.06)]">
+      <ol data-vt-src="/logiclectures" className="m-0 list-none overflow-hidden rounded-[2px] border-[1px] border-solid border-[#5b8592]/25 bg-raised p-0 shadow-[0_2px_12px_rgba(0,0,0,0.06)]">
         {lectures.map((item: Lecture, i: number) => (
           <li
             key={item._id}
@@ -83,7 +83,7 @@ const LogicLectures = () => {
             <button
               type="button"
               onClick={() => onOpenClick(item)}
-              className="group flex w-full items-center gap-[0.875rem] bg-transparent px-[0.875rem] py-[0.625rem] text-left text-[#3f4e53] transition-colors duration-150 hover:bg-[#5b8592]/[0.07] focus-visible:bg-[#5b8592]/[0.07] focus-visible:outline-none focus-visible:shadow-[inset_3px_0_0_#5b8592] sm:px-[1.125rem]"
+              className="group flex w-full items-center gap-[0.875rem] bg-transparent px-[0.875rem] py-[0.625rem] text-left text-[color:var(--ink-soft)] transition-colors duration-150 hover:bg-[#5b8592]/[0.07] focus-visible:bg-[#5b8592]/[0.07] focus-visible:outline-none focus-visible:shadow-[inset_3px_0_0_#5b8592] sm:px-[1.125rem]"
             >
               <span className="relative size-[1.75rem] flex-none">
                 <span
@@ -98,7 +98,7 @@ const LogicLectures = () => {
               <span className="min-w-0 flex-1">
                 <span className="block leading-snug">{item.name}</span>
                 {item.pages && (
-                  <span className="mt-[0.125rem] flex items-center gap-[0.375rem] text-[0.68rem] font-light uppercase leading-[1rem] tracking-wider text-[#5b8592]">
+                  <span className="mt-[0.125rem] flex items-center gap-[0.375rem] text-[0.68rem] font-light uppercase leading-[1rem] tracking-wider text-jk-accent">
                     <BookIcon />
                     <span className="sr-only">Reading: </span>
                     <span className="truncate">pp. <span className="tabular-nums">{item.pages}</span></span>
@@ -106,7 +106,7 @@ const LogicLectures = () => {
                 )}
               </span>
 
-              <span className="flex flex-none items-center gap-[0.25rem] text-[0.7rem] font-semibold uppercase tracking-wider text-[#5b8592]">
+              <span className="flex flex-none items-center gap-[0.25rem] text-[0.7rem] font-semibold uppercase tracking-wider text-jk-accent">
                 <span className="hidden xs:inline">view</span>
                 <svg className="size-[1rem] transition-transform duration-200 ease-out group-hover:translate-x-[3px]" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden>
                   <path d="M9 6l6 6-6 6" />

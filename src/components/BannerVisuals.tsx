@@ -15,7 +15,7 @@ const HEADER = "1.6rem"
 
 export const IndexCardProof: FC = () => (
     <div
-        className={`${OBJECT} left-[var(--pad)] right-[-1.5rem] bottom-[-1.75rem] rounded-[2px] pl-4 pr-10 pb-6 font-serif -rotate-[2deg] group-hover:-rotate-[1deg] group-hover:-translate-y-2`}
+        className={`index-card ${OBJECT} left-[var(--pad)] right-[-1.5rem] bottom-[-1.75rem] rounded-[2px] pl-4 pr-10 pb-6 font-serif -rotate-[2deg] group-hover:-rotate-[1deg] group-hover:-translate-y-2`}
         style={{
             backgroundColor: "#f4f1e8",
             backgroundImage: `linear-gradient(rgba(196,78,78,0.55), rgba(196,78,78,0.55)), repeating-linear-gradient(to bottom, transparent 0 calc(${RULE} - 1px), rgba(91,133,146,0.3) calc(${RULE} - 1px) ${RULE})`,

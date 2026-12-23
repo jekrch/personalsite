@@ -4,7 +4,7 @@ import { useScrollLock } from "../utils/useScrollLock"
 
 // Faint teal dot grid behind diagrams, inline and in the viewer
 export const DOT_GRID: CSSProperties = {
-  backgroundColor: "#fafbfb",
+  backgroundColor: "var(--dg-grid)",
   backgroundImage: "radial-gradient(rgba(91, 133, 146, 0.2) 1px, transparent 1.2px)",
   backgroundSize: "16px 16px",
   backgroundPosition: "8px 8px",
@@ -32,7 +32,7 @@ const ICON_BTN =
   "flex size-[2.5rem] flex-none items-center justify-center rounded-[2px] border-0 !text-white/80 no-underline transition-colors duration-150 hover:bg-white/15 hover:!text-white hover:no-underline focus-visible:bg-white/15 focus-visible:outline-none"
 
 const CTRL_BTN =
-  "flex size-[2.25rem] flex-none items-center justify-center rounded-[2px] border-0 text-gray-600 transition-colors duration-150 hover:bg-[rgba(91,133,146,0.12)] hover:text-jk-teal focus-visible:bg-[rgba(91,133,146,0.12)] focus-visible:text-jk-teal focus-visible:outline-none disabled:opacity-35 disabled:hover:bg-[transparent] disabled:hover:text-gray-600"
+  "flex size-[2.25rem] flex-none items-center justify-center rounded-[2px] border-0 text-gray-600 transition-colors duration-150 hover:bg-[rgba(91,133,146,0.12)] hover:text-jk-accent focus-visible:bg-[rgba(91,133,146,0.12)] focus-visible:text-jk-accent focus-visible:outline-none disabled:opacity-35 disabled:hover:bg-[transparent] disabled:hover:text-gray-600"
 
 const MIN_SCALE = 0.25
 const MAX_SCALE = 6
@@ -448,7 +448,7 @@ const MermaidViewer: FC<MermaidViewerProps> = ({ isOpen, onClose, title, svg, re
 
           {/* Zoom controls */}
           <div
-            className="absolute bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 flex -translate-x-1/2 cursor-default items-center gap-[0.125rem] rounded-[2px] border-[1px] border-solid border-[rgba(91,133,146,0.25)] bg-white/95 p-[0.1875rem] shadow-[0_4px_14px_rgba(38,50,54,0.14)]"
+            className="absolute bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 flex -translate-x-1/2 cursor-default items-center gap-[0.125rem] rounded-[2px] border-[1px] border-solid border-[rgba(91,133,146,0.25)] bg-raised/95 p-[0.1875rem] shadow-[0_4px_14px_rgba(38,50,54,0.14)]"
             onPointerDown={e => e.stopPropagation()}
           >
             <button

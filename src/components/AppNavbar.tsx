@@ -14,6 +14,7 @@ import classNames from "classnames";
 import { Sling as Hamburger } from 'hamburger-react';
 import { Link, useLocation } from 'react-router';
 import { responsiveImage } from '../utils/images';
+import ThemeToggle from './ThemeToggle';
 
 interface NavbarState {
   isOpen: boolean;
@@ -234,16 +235,18 @@ const AppNavbar: FC = () => {
             onClick={handleBrandClick}
           >
             <img
-              {...responsiveImage("/images/jacob-krch.png", "110px")}
+              {...responsiveImage("/images/jacob-krch-clear.png", "110px")}
               className={`h-[110px] w-[110px] object-cover my-[5px] z-50 ${state.currentAnimation}`}
               height="110"
               alt="Jacob Krch Logo"
             />
           </NavbarBrand>
 
+          <ThemeToggle />
+
           {/* The square is a layer rather than a border on the wrapper so it
               shares a box with the frames and all three line up (see App.css) */}
-          <div className={classNames("menu-toggle ml-auto mr-2 my-auto w-10 h-10 flex items-center justify-center", { "is-open": state.isOpen })}>
+          <div className={classNames("menu-toggle ml-3 mr-2 my-auto w-10 h-10 flex items-center justify-center", { "is-open": state.isOpen })}>
             <div aria-hidden className="menu-toggle__square" />
             <div aria-hidden className="menu-toggle__frame menu-toggle__frame--up" />
             <div aria-hidden className="menu-toggle__frame menu-toggle__frame--down" />

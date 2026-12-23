@@ -40,6 +40,7 @@
   "/images/gbmeter2.png": {"width":1800,"height":1146,"variants":[[640,"/images/opt/gbmeter2-640.webp"],[1280,"/images/opt/gbmeter2-1280.webp"],[1800,"/images/opt/gbmeter2-1800.webp"]]},
   "/images/gbmeter3.png": {"width":1560,"height":968,"variants":[[640,"/images/opt/gbmeter3-640.webp"],[1280,"/images/opt/gbmeter3-1280.webp"],[1560,"/images/opt/gbmeter3-1560.webp"]]},
   "/images/gbmeter4.png": {"width":2200,"height":1392,"variants":[[640,"/images/opt/gbmeter4-640.webp"],[1280,"/images/opt/gbmeter4-1280.webp"],[1920,"/images/opt/gbmeter4-1920.webp"]]},
+  "/images/jacob-krch-clear.png": {"width":500,"height":500,"variants":[[500,"/images/opt/jacob-krch-clear-500.webp"]]},
   "/images/jacob-krch.png": {"width":500,"height":500,"variants":[[500,"/images/opt/jacob-krch-500.webp"]]},
   "/images/jacobkrch.png": {"width":500,"height":500,"variants":[[500,"/images/opt/jacobkrch-500.webp"]]},
   "/images/juxtaglobe1.png": {"width":2560,"height":1600,"variants":[[640,"/images/opt/juxtaglobe1-640.webp"],[1280,"/images/opt/juxtaglobe1-1280.webp"],[1920,"/images/opt/juxtaglobe1-1920.webp"]]},

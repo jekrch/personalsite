@@ -64,7 +64,7 @@ const ProjectSources: FC<ProjectSourcesProps> = ({ integrations, stack }) => {
         <tbody>
           {stack.map(s => (
             <tr key={s.layer} className={rowClass}>
-              <th scope="row" className={`${tdClass} w-[9.5rem] text-[11px] font-semibold uppercase tracking-wider text-jk-teal`}>{s.layer}</th>
+              <th scope="row" className={`${tdClass} w-[9.5rem] text-[11px] font-semibold uppercase tracking-wider text-jk-accent`}>{s.layer}</th>
               <td className={tdClass}>{s.tech}</td>
             </tr>
           ))}

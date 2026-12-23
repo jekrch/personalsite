@@ -103,6 +103,26 @@ const clearNames = () => {
     .forEach(el => el.style.removeProperty("view-transition-name"))
 }
 
+// The background's shapes are drawn over the navbar, but the navbar is captured
+// apart from them. This brings along a copy of the strip that crosses it, and
+// puts it away again afterwards. `held` is whether the navbar was on screen
+// before too, so the strip should be there from the start rather than fade in.
+const showNavShapes = (nav: HTMLElement | undefined, held: boolean) => {
+  const strip = document.querySelector<HTMLElement>("[data-vt-nav-shapes]")
+  const drawing = strip?.firstElementChild as HTMLElement | null | undefined
+  if (!strip || !drawing || !nav) return
+  strip.style.height = `${nav.getBoundingClientRect().bottom}px`
+  // As tall as the full drawing, so the two line up at the navbar's edge
+  drawing.style.height = `${strip.previousElementSibling?.clientHeight ?? window.innerHeight}px`
+  strip.style.display = ""
+  name(strip, held ? "vt-nav-shapes" : "vt-nav-shapes-in")
+}
+
+const hideNavShapes = () => {
+  const strip = document.querySelector<HTMLElement>("[data-vt-nav-shapes]")
+  if (strip) strip.style.display = "none"
+}
+
 // Whether an element belongs to the page being opened: one inside a link only
 // does if that link leads there (the home page has several candidates)
 const leadsTo = (pathname: string) => (el: HTMLElement) => {
@@ -129,6 +149,19 @@ const pairUp = (before: HTMLElement[], attr: string, vtName: string) => {
   if (!match) return null
   name(match, vtName)
   return match
+}
+
+// Cuts a route change short, for a theme change about to start its own
+// transition. Its names have to go now: anything still named would be captured
+// apart from the page and left out of the theme's reveal.
+export const endRouteTransition = () => {
+  if (!running) return
+  running.skipTransition()
+  running = null
+  delete document.documentElement.dataset.vt
+  document.documentElement.style.removeProperty("--vt-dir")
+  clearNames()
+  hideNavShapes()
 }
 
 export function transitionRoute(from: RouteLocation, update: RouteUpdate, apply: () => void) {
@@ -171,7 +204,8 @@ export function transitionRoute(from: RouteLocation, update: RouteUpdate, apply:
   clearNames()
   const oldBar = visible("[data-vt-bar]")[0]
   const oldTabs = visible("[data-vt-tabs]")[0]
-  name(visible("[data-vt-nav]")[0], "vt-nav")
+  const oldNav = visible("[data-vt-nav]")[0]
+  name(oldNav, "vt-nav")
   name(oldBar, "vt-bar")
   name(oldBar?.querySelector<HTMLElement>("[data-vt-bar-content]"), "vt-bar-content")
   name(oldTabs, "vt-tabs")
@@ -189,7 +223,9 @@ export function transitionRoute(from: RouteLocation, update: RouteUpdate, apply:
     if (running !== t) return
     // The old page is unmounted by now; only the new one is named from here
     clearNames()
-    name(visible("[data-vt-nav]")[0], "vt-nav")
+    const nav = visible("[data-vt-nav]")[0]
+    name(nav, "vt-nav")
+    showNavShapes(nav, !!oldNav)
     name(visible("[data-vt-bar]")[0], "vt-bar")
     // Contents come apart from their bar only when there's one to swap with
     if (oldBar) name(visible("[data-vt-bar-content]")[0], "vt-bar-content")
@@ -223,5 +259,6 @@ export function transitionRoute(from: RouteLocation, update: RouteUpdate, apply:
     delete root.dataset.vt
     root.style.removeProperty("--vt-dir")
     clearNames()
+    hideNavShapes()
   })
 }

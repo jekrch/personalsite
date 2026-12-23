@@ -58,10 +58,10 @@ interface Bar {
 
 // Same stepped diamonds as PageHeader, so the section reads as part of the page chrome.
 export const SectionHeading: FC<{ id: string, title: string, className?: string }> = ({ id, title, className = "" }) => (
-  <h2 id={id} className={`section-anchor mb-3 flex items-center gap-2 border-b border-[rgba(91,133,146,0.4)] pb-1.5 text-sm font-semibold uppercase tracking-[0.15em] text-jk-teal ${className}`}>
+  <h2 id={id} className={`section-anchor mb-3 flex items-center gap-2 border-b border-[rgba(91,133,146,0.4)] pb-1.5 text-sm font-semibold uppercase tracking-[0.15em] text-jk-accent ${className}`}>
     <span className="flex items-center gap-1" aria-hidden="true">
-      <span className="h-[6px] w-[6px] rotate-45 bg-jk-teal opacity-30" />
-      <span className="h-[8px] w-[8px] rotate-45 bg-jk-teal opacity-60" />
+      <span className="h-[6px] w-[6px] rotate-45 bg-jk-accent opacity-30" />
+      <span className="h-[8px] w-[8px] rotate-45 bg-jk-accent opacity-60" />
     </span>
     {title}
   </h2>
@@ -273,8 +273,8 @@ const SectionNav: FC<SectionNavProps> = ({ sections }) => {
       // background (gutters included) and stays unfaded under the strip while the bar slides
       // over it. Stuck, a soft drop shadow joins it.
       className={`sticky top-[env(safe-area-inset-top)] z-30 -mx-3 mb-6 px-3 transition-[background-color,box-shadow] duration-200 ${stuck
-        ? "bg-white/80 shadow-[inset_0_-1px_0_rgb(229,231,235),0_6px_14px_-8px_rgba(0,0,0,0.15)] backdrop-blur-md backdrop-saturate-150"
-        : "bg-white/95 shadow-[inset_0_-1px_0_rgb(229,231,235)] backdrop-blur-sm"}`}
+        ? "bg-paper/80 shadow-[inset_0_-1px_0_rgb(var(--gray-200)),0_6px_14px_-8px_rgba(0,0,0,0.15)] backdrop-blur-md backdrop-saturate-150"
+        : "bg-paper/95 shadow-[inset_0_-1px_0_rgb(var(--gray-200))] backdrop-blur-sm"}`}
     >
       {/* one row: centered when it fits, otherwise it scrolls sideways (w-max leaves no
           spare room to center in, so the start never gets cut off) */}
@@ -302,7 +302,7 @@ const SectionNav: FC<SectionNavProps> = ({ sections }) => {
                 // The active tab is teal; hovering another darkens it with a grey underline.
                 // The hover is left off touch screens, where it would stick after a tap.
                 className={`group flex whitespace-nowrap px-3 text-[13px] font-medium leading-none no-underline transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[rgba(91,133,146,0.5)] ${active
-                  ? "!text-jk-teal"
+                  ? "!text-jk-accent"
                   : "!text-gray-600 [@media(hover:hover)]:hover:!text-gray-900"}`}
               >
                 {/* the underline runs under the label only, matching the sliding bar */}
@@ -315,7 +315,7 @@ const SectionNav: FC<SectionNavProps> = ({ sections }) => {
           {bar && (
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-full bg-jk-teal ${bar.animate
+              className={`pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-full bg-jk-accent ${bar.animate
                 ? "transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
                 : ""}`}
               style={{ width: bar.width, transform: `translateX(${bar.left}px)` }}

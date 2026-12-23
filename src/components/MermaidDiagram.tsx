@@ -43,13 +43,38 @@ const loadMermaid = () =>
       throw err
     }))
 
-// Edge labels read better on a light chip than straight over the lines
+// Mermaid writes its colours into the SVG, as hex in some places and rgb() in
+// others. Swapping them for variables lets one render follow the theme, with no
+// second pass when it changes.
+const THEMED: Record<string, string> = {
+  "#5b8592": "--dg-teal",
+  "#3f5e69": "--dg-teal-line",
+  "#e5e7eb": "--dg-gray",
+  "#374151": "--dg-gray-text",
+  "#f3f4f6": "--dg-ext",
+  "#fefefe": "--dg-ext",
+  "#4b5563": "--dg-ext-text",
+  "#f1f6f7": "--dg-group",
+  "#9ca3af": "--dg-line",
+  "#6b7280": "--dg-edge",
+  "#1f2937": "--dg-label",
+}
+const themeSvg = (svg: string) =>
+  svg.replace(/#[0-9a-f]{6}\b|rgb\((\d+), ?(\d+), ?(\d+)\)/gi, (color, ...rgb) => {
+    const hex = color.startsWith("#")
+      ? color.toLowerCase()
+      : "#" + rgb.slice(0, 3).map(n => Number(n).toString(16).padStart(2, "0")).join("")
+    const token = THEMED[hex]
+    return token ? `var(${token})` : color
+  })
+
+// Edge labels read better on a chip than straight over the lines
 const styleSvg = (svg: string) =>
-  svg.replace(
+  themeSvg(svg).replace(
     "</svg>",
     `<style>
-      .edgeLabel text, .edgeLabels text, g.edgeLabel text { fill: #1f2937 !important; font-weight: 500 !important; }
-      .edgeLabel rect, .edgeLabel .labelBkg, .edgeLabels rect { fill: rgba(255,255,255,0.85) !important; stroke: none !important; }
+      .edgeLabel text, .edgeLabels text, g.edgeLabel text { fill: var(--dg-label) !important; font-weight: 500 !important; }
+      .edgeLabel rect, .edgeLabel .labelBkg, .edgeLabels rect { fill: var(--dg-chip) !important; stroke: none !important; }
     </style></svg>`,
   )
 
@@ -105,12 +130,12 @@ const useCopy = (text: string) => {
 }
 
 const FOOT_BTN =
-  "flex h-[2.25rem] flex-none items-center gap-[0.375rem] rounded-[2px] border-0 px-[0.5rem] text-[0.65rem] font-semibold uppercase tracking-wider !text-gray-500 no-underline transition-colors duration-150 hover:bg-[rgba(91,133,146,0.1)] hover:!text-jk-teal hover:no-underline focus-visible:bg-[rgba(91,133,146,0.1)] focus-visible:!text-jk-teal focus-visible:outline-none disabled:opacity-50"
+  "flex h-[2.25rem] flex-none items-center gap-[0.375rem] rounded-[2px] border-0 px-[0.5rem] text-[0.65rem] font-semibold uppercase tracking-wider !text-gray-500 no-underline transition-colors duration-150 hover:bg-[rgba(91,133,146,0.1)] hover:!text-jk-accent hover:no-underline focus-visible:bg-[rgba(91,133,146,0.1)] focus-visible:!text-jk-accent focus-visible:outline-none disabled:opacity-50"
 
 const FOOT_LABEL = "hidden xs:inline"
 
 const RETRY_BTN =
-  "flex h-[2.25rem] items-center rounded-[2px] border-[1px] border-solid border-[rgba(91,133,146,0.35)] bg-white px-[0.75rem] text-[0.65rem] font-semibold uppercase tracking-wider text-gray-600 transition-colors duration-150 hover:bg-[rgba(91,133,146,0.1)] hover:text-jk-teal focus-visible:bg-[rgba(91,133,146,0.1)] focus-visible:text-jk-teal focus-visible:outline-none"
+  "flex h-[2.25rem] items-center rounded-[2px] border-[1px] border-solid border-[rgba(91,133,146,0.35)] bg-raised px-[0.75rem] text-[0.65rem] font-semibold uppercase tracking-wider text-gray-600 transition-colors duration-150 hover:bg-[rgba(91,133,146,0.1)] hover:text-jk-accent focus-visible:bg-[rgba(91,133,146,0.1)] focus-visible:text-jk-accent focus-visible:outline-none"
 
 interface MermaidDiagramProps {
   chart: string
@@ -152,7 +177,7 @@ const MermaidDiagram: FC<MermaidDiagramProps> = ({ chart, title = "Architecture"
   const retry = useCallback(() => setAttempt(n => n + 1), [])
 
   return (
-    <figure className={`mx-0 mb-[2.25rem] mt-[1.75rem] overflow-hidden rounded-[2px] border-[1px] border-solid border-[rgba(91,133,146,0.22)] bg-white shadow-[0_1px_3px_rgba(38,50,54,0.06)] ${className}`}>
+    <figure className={`mx-0 mb-[2.25rem] mt-[1.75rem] overflow-hidden rounded-[2px] border-[1px] border-solid border-[rgba(91,133,146,0.22)] bg-raised shadow-[0_1px_3px_rgba(38,50,54,0.06)] ${className}`}>
       {failed && !svg ? (
         <div
           className="flex min-h-[12rem] flex-col items-center justify-center gap-[0.75rem] p-[1.25rem] text-center sm:p-[1.75rem]"
