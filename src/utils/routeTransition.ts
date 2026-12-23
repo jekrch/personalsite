@@ -103,19 +103,23 @@ const clearNames = () => {
     .forEach(el => el.style.removeProperty("view-transition-name"))
 }
 
-// The background's shapes are drawn over the navbar, but the navbar is captured
-// apart from them. This brings along a copy of the strip that crosses it, and
-// puts it away again afterwards. `held` is whether the navbar was on screen
-// before too, so the strip should be there from the start rather than fade in.
-const showNavShapes = (nav: HTMLElement | undefined, held: boolean) => {
+// The background's shapes are drawn over the navbar, but naming the navbar lifts
+// it above them, on the page itself as well as in the transition. A copy of the
+// strip that crosses it goes over the top from that same moment, and comes away
+// when the name does.
+const showNavShapes = (nav: HTMLElement | undefined) => {
   const strip = document.querySelector<HTMLElement>("[data-vt-nav-shapes]")
   const drawing = strip?.firstElementChild as HTMLElement | null | undefined
-  if (!strip || !drawing || !nav) return
+  if (!strip || !drawing) return
+  if (!nav) {
+    strip.style.display = "none"
+    return
+  }
   strip.style.height = `${nav.getBoundingClientRect().bottom}px`
   // As tall as the full drawing, so the two line up at the navbar's edge
   drawing.style.height = `${strip.previousElementSibling?.clientHeight ?? window.innerHeight}px`
   strip.style.display = ""
-  name(strip, held ? "vt-nav-shapes" : "vt-nav-shapes-in")
+  name(strip, "vt-nav-shapes")
 }
 
 const hideNavShapes = () => {
@@ -206,6 +210,7 @@ export function transitionRoute(from: RouteLocation, update: RouteUpdate, apply:
   const oldTabs = visible("[data-vt-tabs]")[0]
   const oldNav = visible("[data-vt-nav]")[0]
   name(oldNav, "vt-nav")
+  showNavShapes(oldNav)
   name(oldBar, "vt-bar")
   name(oldBar?.querySelector<HTMLElement>("[data-vt-bar-content]"), "vt-bar-content")
   name(oldTabs, "vt-tabs")
@@ -225,7 +230,7 @@ export function transitionRoute(from: RouteLocation, update: RouteUpdate, apply:
     clearNames()
     const nav = visible("[data-vt-nav]")[0]
     name(nav, "vt-nav")
-    showNavShapes(nav, !!oldNav)
+    showNavShapes(nav)
     name(visible("[data-vt-bar]")[0], "vt-bar")
     // Contents come apart from their bar only when there's one to swap with
     if (oldBar) name(visible("[data-vt-bar-content]")[0], "vt-bar-content")

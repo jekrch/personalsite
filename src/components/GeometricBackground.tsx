@@ -181,7 +181,7 @@ const GeometricBackground: React.FC = () => {
       {/* The part of the drawing that lies over the navbar, shown only during a
           route change, when the navbar is lifted above the page and would leave
           the shapes behind. Sized and named by utils/routeTransition.ts. */}
-      <div data-vt-nav-shapes="" aria-hidden style={{ display: 'none' }} className="fixed inset-x-0 top-0 -z-0 overflow-hidden pointer-events-none invisible">
+      <div data-vt-nav-shapes="" aria-hidden style={{ display: 'none' }} className="fixed inset-x-0 top-0 z-[1] overflow-hidden pointer-events-none invisible">
         <div className="absolute inset-x-0 top-0">
           <Drawing layers={layers} offset={PARALLAX.length} />
         </div>

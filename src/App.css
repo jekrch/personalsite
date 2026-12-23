@@ -1129,9 +1129,19 @@ body {
 ::view-transition-group(vt-title) { z-index: 3; }
 ::view-transition-group(vt-nav) { z-index: 4; }
 /* The background's shapes where they cross the navbar */
-::view-transition-group(vt-nav-shapes),
-::view-transition-group(vt-nav-shapes-in) { z-index: 5; }
-::view-transition-new(vt-nav-shapes) { animation: none; }
+::view-transition-group(vt-nav-shapes) { z-index: 5; }
+
+/* On screen in both pages, the header holds still: a crossfade with itself dips
+   darker on the way */
+::view-transition-old(vt-nav):not(:only-child),
+::view-transition-old(vt-nav-shapes):not(:only-child) {
+  display: none;
+}
+
+::view-transition-new(vt-nav):not(:only-child),
+::view-transition-new(vt-nav-shapes):not(:only-child) {
+  animation: none;
+}
 
 /* A theme change (src/utils/themeTransition.ts): the old page stays put while
    the new one is revealed over it, in a circle from the toggle (`reveal`, whose
