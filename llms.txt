@@ -12,12 +12,12 @@ I'm a software engineer and architect based in Minneapolis who's interested in t
 
 ### PlantyJ
 
-A garden journal driven from a Telegram group with an LLM agent built in. Photos and captions are committed to the repo by a Cloudflare Worker; questions and plain-English change requests go through a KV-backed job queue drained by a cron Worker that calls Gemini, and every proposed change waits for /confirm. A GitHub Actions pipeline runs BioCLIP for species prediction and embeddings and enriches records from GBIF, POWO and Wikipedia.
+A garden journal driven from a Telegram group with an LLM agent built in. Photos and captions are committed to the repo by a Cloudflare Worker; questions and plain-English change requests go to Gemini, moving to a Cloudflare Queue when a call runs long, and every proposed change waits for /confirm. A GitHub Actions pipeline runs BioCLIP 2 for species prediction and embeddings and enriches records from GBIF, POWO and Wikipedia.
 
 - Live: https://plantyj.com
 - Source: https://github.com/jekrch/plantyJ
 - Started: 2026
-- Tech: React 19, TypeScript, Cloudflare Workers, Cloudflare KV, Gemini, Telegram Bot API, GitHub Actions, Python, PyTorch, BioCLIP, D3
+- Tech: React 19, TypeScript, Cloudflare Workers, Cloudflare Queues, Cloudflare KV, Gemini, Telegram Bot API, GitHub Actions, Python, PyTorch, BioCLIP, D3
 - Write-up: https://www.jacobkrch.com/plantyj
 
 ### Modal ChordBuildr
@@ -57,7 +57,7 @@ The site for a film club running since 2020: upcoming picks, where to stream the
 - Live: https://www.criterionclub.org
 - Source: https://github.com/jekrch/film-club
 - Started: 2023
-- Tech: React 19, TypeScript, Cloudflare Workers, Google sign-in, JWT, GitHub Actions, Python, pandas, Highcharts, PWA
+- Tech: React 19, TypeScript, Cloudflare Workers, Google sign-in, JWT, GitHub Actions, Python, Highcharts, PWA
 - Write-up: https://www.jacobkrch.com/criterion-club
 
 ### JuxtaGlobe
