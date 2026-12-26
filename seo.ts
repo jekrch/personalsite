@@ -1,5 +1,5 @@
 import { createServer, type Plugin } from "vite"
-import { SITE_URL, person, projects, otherPages, elsewhere, pageMeta, type Project } from "./src/data/site"
+import { SITE_URL, person, projects, otherPages, elsewhere, pageMeta, type Project, orderedProjects, posterOf } from "./src/data/site"
 
 // Writes the machine-readable copies of the site from src/data/site.ts.
 //
@@ -131,8 +131,11 @@ function jsonLd(slug: string): string {
 function headTags(slug: string, noindex = false): string {
   const { title, description } = pageMeta(slug)
   const url = pageUrl(slug)
-  const image = `${SITE_URL}/icon-512.png`
-  const isProject = projects.some(p => p.slug === slug)
+  const project = projects.find(p => p.slug === slug)
+  const isProject = !!project
+  // Made by .claude/skills/update-demos/scripts/previews.mjs
+  const image = `${SITE_URL}/previews/${project?.slug ?? "home"}.jpg`
+  const imageAlt = project ? `${project.name}: ${project.description}` : `${person.name}, ${person.tagline}`
   return [
     `<meta name="description" content="${esc(description)}">`,
     `<meta name="author" content="${esc(person.name)}">`,
@@ -149,13 +152,15 @@ function headTags(slug: string, noindex = false): string {
     `<meta property="og:description" content="${esc(description)}">`,
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:image" content="${image}">`,
-    `<meta property="og:image:alt" content="${esc(person.name)} logo">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
+    `<meta property="og:image:alt" content="${esc(imageAlt)}">`,
     `<meta property="og:locale" content="en_US">`,
     ...(slug ? [] : [
       `<meta property="profile:first_name" content="${esc(person.name.split(" ")[0])}">`,
       `<meta property="profile:last_name" content="${esc(person.name.split(" ").slice(1).join(" "))}">`,
     ]),
-    `<meta name="twitter:card" content="summary">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${esc(title)}">`,
     `<meta name="twitter:description" content="${esc(description)}">`,
     `<meta name="twitter:image" content="${image}">`,
@@ -204,12 +209,17 @@ function staticPage(slug: string, body: string): string {
   const page = otherPages.find(p => p.slug === slug)
   const name = project?.name ?? page?.name ?? ""
   const summary = project?.summary ?? page?.summary ?? ""
+  // Hidden unless JS is off, but its pictures would still be fetched, ahead of
+  // the script. Lazy ones wait until they're shown.
+  const quiet = body
+    .replace(/<img (?![^>]*\bloading=)/g, `<img loading="lazy" `)
+    .replace(/(<video [^>]*?) poster="[^"]*"/g, "$1")
   return `
       <main id="static-profile">
         <p><a href="/">${esc(person.name)}</a> · <a href="/llms.txt">Site in Markdown</a></p>
-        <h1>${esc(name)}</h1>
+        ${body.includes("<h1") ? "" : `<h1>${esc(name)}</h1>`}
         <p>${esc(summary)}</p>
-        ${body}
+        ${quiet}
       </main>
     `
 }
@@ -257,6 +267,13 @@ ${slugs.map(slug => `  <url><loc>${pageUrl(slug)}</loc><lastmod>${today}</lastmo
   <url><loc>${SITE_URL}/llms.txt</loc><lastmod>${today}</lastmod></url>
 </urlset>
 `
+}
+
+// The picture a page opens on, fetched alongside the script that will show it
+// instead of after it has run
+function preloadPicture(slug: string): string {
+  const project = slug ? projects.find(p => p.slug === slug) : orderedProjects[0]
+  return project ? `<link rel="preload" as="image" href="${posterOf(project)}">\n    ` : ""
 }
 
 // Fills index.html's placeholders for one page. `root` is the static copy
@@ -334,11 +351,12 @@ export default function seo(): Plugin {
           throw new Error("seo: no index.html in the bundle")
         }
         const template = index.source
-        index.source = fillPage(template, "", staticProfile())
+        const preloading = (slug: string) => template.replace("<!--seo:head-->", `${preloadPicture(slug)}<!--seo:head-->`)
+        index.source = fillPage(preloading(""), "", staticProfile())
         for (const [slug, body] of await prerenderPages()) {
-          this.emitFile({ type: "asset", fileName: `${slug}.html`, source: fillPage(template, slug, staticPage(slug, body)) })
+          this.emitFile({ type: "asset", fileName: `${slug}.html`, source: fillPage(preloading(slug), slug, staticPage(slug, body)) })
         }
-        this.emitFile({ type: "asset", fileName: "404.html", source: fillPage(template, "", "", true) })
+        this.emitFile({ type: "asset", fileName: "404.html", source: fillPage(preloading(""), "", "", true) })
         this.emitFile({ type: "asset", fileName: "llms.txt", source: llmsTxt() })
         this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap() })
       },

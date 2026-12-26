@@ -105,11 +105,10 @@ const PlantyJ: FC = () => {
         mainLink="https://plantyj.com"
         mainLinkText="plantyj.com"
         githubLink="https://github.com/jekrch/plantyJ"
-        githubText="(github)"
         startYear={2026}
       />
 
-      <Container style={{ fontFamily: "helvetica", fontSize: 14 }} >
+      <Container>
         <SectionNav sections={[{ id: "overview", label: "Overview" }, { id: "architecture", label: "Architecture" }, ...(Security ? [{ id: "security", label: "Security" }] : []), ...projectSourceSections]} />
 
         <SectionHeading id="overview" title="Overview" />

@@ -97,10 +97,9 @@ const ChordBuildr: FC = () => {
         mainLink="https://modal.chordbuildr.com/"
         mainLinkText="modal.chordbuildr.com"
         githubLink="https://github.com/jekrch/chord-db"
-        githubText="(database on github)"
         startYear={2021}
       />
-      <Container style={{ fontFamily: "Helvetica", fontSize: 14 }}>
+      <Container>
         <SectionNav sections={[{ id: "overview", label: "Overview" }, { id: "architecture", label: "Architecture" }, { id: "database", label: "Database" }, ...projectSourceSections]} />
 
         <SectionHeading id="overview" title="Overview" />

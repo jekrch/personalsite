@@ -110,11 +110,10 @@ const EurovisionRanker: FC = () => {
         mainLink="https://www.eurovision-ranker.com"
         mainLinkText="eurovision-ranker.com"
         githubLink="https://github.com/jekrch/eurovision-ranker"
-        githubText="(github)"
         startYear={2022}
       />
 
-      <Container style={{ fontFamily: "helvetica", fontSize: 14 }}>
+      <Container>
         <SectionNav sections={[{ id: "overview", label: "Overview" }, { id: "architecture", label: "Architecture" }, { id: "operations", label: "Operations" }, ...projectSourceSections]} />
 
         <SectionHeading id="overview" title="Overview" />

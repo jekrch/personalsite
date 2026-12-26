@@ -94,10 +94,9 @@ const GbMeter: FC = () => {
         mainLink="https://gbmeter.com/"
         mainLinkText="gbmeter.com"
         githubLink="https://github.com/jekrch/energy-meter"
-        githubText="(github)"
         startYear={2025}
       />
-      <Container style={{ fontFamily: "Helvetica", fontSize: 14 }}>
+      <Container>
         <SectionNav sections={[{ id: "overview", label: "Overview" }, { id: "architecture", label: "Architecture" }, ...projectSourceSections]} />
 
         <SectionHeading id="overview" title="Overview" />

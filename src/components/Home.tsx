@@ -1,83 +1,45 @@
 import { FC } from "react"
-import { Container } from "reactstrap"
-import ProjectCarousel from "./ProjectCarousel"
-import Banner from "./Banner";
-import { ComicPile, IndexCardProof, MiniPlayer } from "./BannerVisuals";
-import { person, projects as siteProjects } from "../data/site";
+import { Link } from "react-router"
+import ProjectBands from "./ProjectBands"
+import { Waveform } from "./BannerVisuals"
+import { responsiveImage } from "../utils/images"
+import { orderedProjects } from "../utils/projects"
 
-// carousel shape: an on-site page link plus the bare domain as the caption
-const projects = siteProjects.map(p => ({
-  name: p.name,
-  imageUrl: p.imageUrl,
-  pageLink: `/${p.slug}`,
-  url: p.url.replace(/^https?:\/\/(www\.)?/, ""),
-  description: p.description,
-  gallery: p.gallery,
-  heroClip: p.heroClip,
-}));
+const Home: FC = () => (
+  <div className="home">
+    <ProjectBands projects={orderedProjects} />
 
-const backgroundImages = [
-  "/images/trees.jpg",
-  "/images/plants.jpg",
-  "/images/sky.jpg"
-];
+    <section className="bands bands--more" aria-label="Music and lectures">
+      <Link to="/music" className="band band--half band--music">
+        <span className="band__inner">
+          <span className="band__title">Music</span>
+          <span className="band__text">Bite-sized songs I've recorded between bands.</span>
+          <span className="player">
+            <img {...responsiveImage("/images/music1.png", "128px")} alt="" loading="lazy" />
+            <span className="player__wave">
+              <Waveform fill="#93b2bc" opacity={0.55} />
+              <Waveform fill="#dde8eb" className="player__played" />
+            </span>
+          </span>
+        </span>
+      </Link>
 
-// Pile order, back to front; the wide splash page goes last so it
-// bleeds off the card's right edge.
-const comicPages = [
-  "/images/comics/bleeding-hearts-9.jpg",
-  "/images/comics/concrete-4.jpg",
-  "/images/comics/minor-arcana-19.jpg",
-];
-
-const Home: FC = () => {
-  return (
-    <Container className="pb-[1em]">
-      <div className="content-text my-[3em]">
-        {person.intro}
-      </div>
-      
-      {/* Project showcase carousel */}
-      <div className="mb-5">
-        <ProjectCarousel 
-          projects={projects}
-          backgroundImages={backgroundImages}
-        />
-      </div>
-      {/* Content cards — each shows real material from what it links to,
-          as an object on the card. */}
-      <div className="grid gap-[3rem] mb-4 md:grid-cols-2">
-        <Banner
-          href="/logiclectures"
-          title="Logic Lectures"
-          description="Slides from the intro course I designed and taught at UW–Madison."
-        >
-          <IndexCardProof />
-        </Banner>
-
-        <Banner
-          href="/music"
-          title="Music"
-          revealDelay={100}
-          motif={1}
-          description="Bite-sized songs I've recorded between bands."
-        >
-          <MiniPlayer src="/images/music1.png" />
-        </Banner>
-
-        <Banner
-          href="https://comics.jacobkrch.com"
-          title="My top 10 comics of 2026"
-          description="comics.jacobkrch.com"
-          className="md:col-span-2"
-          revealDelay={200}
-          motif={2}
-        >
-          <ComicPile pages={comicPages} />
-        </Banner>
-      </div>
-    </Container>
-  )
-}
+      <Link to="/logiclectures" className="band band--half band--lectures">
+        <span className="band__inner">
+          <span className="band__title">Logic Lectures</span>
+          <span className="band__text">Slides from the intro course I designed and taught at UW&#8209;Madison.</span>
+          <span className="proof" aria-hidden>
+            <span className="proof__title">Modus ponens</span>
+            <span className="proof__lines">
+              <span>1.</span><span>(T ∨ W) ⊃ B</span><span>Pr.</span>
+              <span>2.</span><span>T ∨ W</span><span>Pr.</span>
+              <span>3.</span><span>B</span><span>M.P. 1,2</span>
+            </span>
+          </span>
+        </span>
+      </Link>
+    </section>
+  </div>
+)
 
 export default Home

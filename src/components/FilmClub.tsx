@@ -88,11 +88,10 @@ const FilmClub: FC = () => {
         mainLink="https://www.criterionclub.org"
         mainLinkText="criterionclub.org"
         githubLink="https://github.com/jekrch/film-club"
-        githubText="(github)"
         startYear={2023}
       />
 
-      <Container style={{ fontFamily: "helvetica", fontSize: 14 }}>
+      <Container>
         <SectionNav sections={[{ id: "overview", label: "Overview" }, { id: "architecture", label: "Architecture" }, ...(Security ? [{ id: "security", label: "Security" }] : []), ...projectSourceSections]} />
 
         <SectionHeading id="overview" title="Overview" />

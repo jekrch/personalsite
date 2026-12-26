@@ -1,10 +1,16 @@
 import { Container, createRoot } from 'react-dom/client';
-import AppNavbar from "./components/AppNavbar"
-import SocialIconBar from "./components/SocialIconBar"
+import NextProject from './components/NextProject';
+import NotFound from './components/NotFound';
+import SkipLink from './components/SkipLink';
+import SiteHeader from "./components/SiteHeader"
+import SiteFooter from "./components/SiteFooter"
 import { unstable_HistoryRouter as Router, Routes, Route } from 'react-router'
 import { UNSAFE_createBrowserHistory as createBrowserHistory } from 'react-router'
+import "@fontsource-variable/archivo"
 import "./App.css"
+import "./site.css"
 import GeometricBackground from './components/GeometricBackground';
+import PageColumn from './components/PageColumn';
 import PageTransition from './components/PageTransition';
 import RouteMeta from './components/RouteMeta';
 import { pages } from './routes';
@@ -56,29 +62,23 @@ const root = createRoot(rootElement);
 root.render(
   <Router history={history} useTransitions={false}>
     <RouteMeta />
-    <div className="pb-[2em] min-h-screen h-full relative app-wrapper">
+    <div className="min-h-screen relative flex flex-col app-wrapper">
+      <SkipLink />
       <GeometricBackground />
-      {/* Carries the band that sweeps across on a page change (vt-sweep in
-          App.css). Never visible itself, only its transition group is. */}
-      <div aria-hidden data-vt-sweep="" className="absolute left-0 top-0 h-px w-px pointer-events-none" />
-      
-      <Routes>
-        <Route path="*" element={<AppNavbar />} />
-      </Routes>
-      
-      {/* constrained-width routes */}
-      <div className="app content-max-width">
+      <SiteHeader />
+
+      <PageColumn>
         <PageTransition>
           <Routes>
             {Object.entries(pages).map(([slug, Page]) => (
-              <Route key={slug} path={`/${slug}`} element={<Page />} />
+              <Route key={slug} path={`/${slug}`} element={<><Page /><NextProject /></>} />
             ))}
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </PageTransition>
-      </div>
-      
-      {/* render social bar globally, including on comics-25 */}
-      <SocialIconBar />
+      </PageColumn>
+
+      <SiteFooter />
     </div>
   </Router>
 );

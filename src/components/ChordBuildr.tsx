@@ -50,10 +50,9 @@ const ChordBuildr: FC = () => {
         mainLink="https://chordbuildr.com/"
         mainLinkText="chordbuildr.com"
         githubLink="https://github.com/jekrch/chord-buildr"
-        githubText="(github)"
         startYear={2020}
       />
-      <Container style={{ fontFamily: "Helvetica", fontSize: 14 }}>
+      <Container>
         <SectionNav sections={[{ id: "overview", label: "Overview" }, ...projectSourceSections]} />
 
         <SectionHeading id="overview" title="Overview" />

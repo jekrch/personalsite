@@ -14,14 +14,10 @@
     "deploy": "gh-pages -d dist --dotfiles --remove \"{**/*,**/.*}\""
   },
   "dependencies": {
-    "@fortawesome/fontawesome-svg-core": "^6.6.0",
-    "@fortawesome/free-brands-svg-icons": "^6.6.0",
-    "@fortawesome/react-fontawesome": "^0.2.2",
+    "@fontsource-variable/archivo": "^6.0.0",
     "@jekrch/react-viewport-lightbox": "^1.1.0",
     "bootstrap": "5.3.3",
     "classnames": "^2.5.1",
-    "hamburger-react": "^2.5.2",
-    "matter-js": "^0.20.0",
     "mermaid": "^11.17.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -32,7 +28,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.13.0",
-    "@types/matter-js": "^0.20.2",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@types/react-transition-group": "^4.4.11",

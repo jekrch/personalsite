@@ -2,8 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="theme-color" content="#5b8592">
-    <!-- Before first paint, so a dark visit never flashes white. The two teals
+    <meta name="theme-color" content="#ffffff">
+    <!-- Before first paint, so a dark visit never flashes white. The two page colours
          are repeated here because App.css hasn't loaded yet. -->
     <script>
       (function () {
@@ -11,13 +11,14 @@
         try { saved = localStorage.getItem('jk:theme'); } catch (e) {}
         var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        if (dark) document.querySelector('meta[name=theme-color]').content = '#2d454e';
+        if (dark) document.querySelector('meta[name=theme-color]').content = '#11181b';
       })();
     </script>
     <style>
-      html, body { background-color: #5b8592; }
-      html[data-theme=dark], html[data-theme=dark] body { background-color: #2d454e; }
+      html, body { background-color: #ffffff; }
+      html[data-theme=dark], html[data-theme=dark] body { background-color: #11181b; }
     </style>
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2">
     <link rel="icon" href="/favicon.ico" sizes="48x48">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -31,4 +32,4 @@
     <div id="root"><!--seo:profile--></div>
     <script type="module" src="/src/App.tsx"></script>
   </body>
-</html>
+</html>

@@ -45,8 +45,7 @@ const MAX_FRAME_S = 0.1;
 
 type Layers = React.MutableRefObject<(SVGGElement | null)[]>;
 
-// `offset` is where this copy's three layers sit in `layers`
-const Drawing: React.FC<{ layers: Layers; offset: number }> = ({ layers, offset }) => (
+const Drawing: React.FC<{ layers: Layers }> = ({ layers }) => (
   <svg
     className="absolute w-full h-full visible"
     xmlns="http://www.w3.org/2000/svg"
@@ -55,7 +54,7 @@ const Drawing: React.FC<{ layers: Layers; offset: number }> = ({ layers, offset 
   >
     {/* Large diagonal parallelogram */}
     <g
-      ref={(el) => { layers.current[offset + 0] = el; }}
+      ref={(el) => { layers.current[0] = el; }}
       style={{ transformOrigin: '750px 450px', willChange: 'transform' }}
     >
       <polygon
@@ -71,7 +70,7 @@ const Drawing: React.FC<{ layers: Layers; offset: number }> = ({ layers, offset 
 
     {/* Secondary smaller parallelogram - floatiest */}
     <g
-      ref={(el) => { layers.current[offset + 1] = el; }}
+      ref={(el) => { layers.current[1] = el; }}
       style={{ transformOrigin: '950px 110px', willChange: 'transform' }}
     >
       <polygon
@@ -85,7 +84,7 @@ const Drawing: React.FC<{ layers: Layers; offset: number }> = ({ layers, offset 
 
     {/* Third element - lower left */}
     <g
-      ref={(el) => { layers.current[offset + 2] = el; }}
+      ref={(el) => { layers.current[2] = el; }}
       style={{ transformOrigin: '100px 775px', willChange: 'transform' }}
     >
       <polygon
@@ -134,9 +133,8 @@ const GeometricBackground: React.FC = () => {
         pose.y += (scrollY * PARALLAX[i].y + drift[i].y - pose.y) * k;
         pose.rotate += (drift[i].rotate - pose.rotate) * k;
         const transform = `translate(${pose.x}px, ${pose.y}px) rotate(${pose.rotate}deg)`;
-        for (const g of [layers.current[i], layers.current[PARALLAX.length + i]]) {
-          if (g) g.style.transform = transform;
-        }
+        const g = layers.current[i];
+        if (g) g.style.transform = transform;
       });
 
       frame = requestAnimationFrame(tick);
@@ -174,19 +172,9 @@ const GeometricBackground: React.FC = () => {
   // and keeps that opaque band until reload. Safari skips a hidden fixed
   // container, so the wrapper is hidden and only the drawing is visible.
   return (
-    <>
-      <div className="fixed inset-0 -z-0 overflow-hidden pointer-events-none invisible">
-        <Drawing layers={layers} offset={0} />
-      </div>
-      {/* The part of the drawing that lies over the navbar, shown only during a
-          route change, when the navbar is lifted above the page and would leave
-          the shapes behind. Sized and named by utils/routeTransition.ts. */}
-      <div data-vt-nav-shapes="" aria-hidden style={{ display: 'none' }} className="fixed inset-x-0 top-0 z-[1] overflow-hidden pointer-events-none invisible">
-        <div className="absolute inset-x-0 top-0">
-          <Drawing layers={layers} offset={PARALLAX.length} />
-        </div>
-      </div>
-    </>
+    <div className="fixed inset-0 -z-0 overflow-hidden pointer-events-none invisible">
+      <Drawing layers={layers} />
+    </div>
   );
 };
 

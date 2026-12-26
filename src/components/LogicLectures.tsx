@@ -37,7 +37,7 @@ const LogicLectures = () => {
   const toggle = () => setIsOpen(prev => !prev);
 
   return (
-    <Container className="content-text pb-[2em]">
+    <Container>
       <LectureModal
         isOpen={isOpen}
         toggle={toggle}
@@ -47,6 +47,7 @@ const LogicLectures = () => {
         url={lecture?.url ?? ''}
       />
 
+      <h1 className="page-title">Logic Lectures</h1>
       <div className="mb-[2rem]">
         <p>
           I created these lecture slides for a logic course that I designed and
@@ -59,7 +60,7 @@ const LogicLectures = () => {
         <a
           download="211Syllabus.docx"
           href="/files/211Syllabus.docx"
-          className="group relative mt-[0.5rem] inline-flex items-center gap-[0.5rem] rounded-[2px] bg-jk-teal px-[1.125rem] py-[0.5rem] !text-white no-underline shadow-[3px_4px_8px_0px_rgba(0,0,0,0.18)] transition-colors duration-150 hover:bg-[var(--jk-teal-hover)] hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5b8592] focus-visible:ring-offset-2"
+          className="group relative mt-[0.5rem] inline-flex items-center gap-[0.5rem] rounded-[2px] bg-jk-teal px-[1.125rem] py-[0.5rem] !text-white no-underline transition-colors duration-150 hover:bg-[var(--jk-teal-hover)] hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5b8592] focus-visible:ring-offset-2"
         >
           {/* Offset outline, like the logo's layered squares */}
           <span
@@ -69,11 +70,11 @@ const LogicLectures = () => {
           <svg className="relative size-[1rem]" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden>
             <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
           </svg>
-          <b className="relative">Syllabus</b>
+          <span className="relative">Syllabus</span>
         </a>
       </div>
 
-      <ol data-vt-src="/logiclectures" className="m-0 list-none overflow-hidden rounded-[2px] border-[1px] border-solid border-[#5b8592]/25 bg-raised p-0 shadow-[0_2px_12px_rgba(0,0,0,0.06)]">
+      <ol data-vt-src="/logiclectures" className="m-0 list-none overflow-hidden rounded-[2px] border-[1px] border-solid border-[#5b8592]/25 bg-raised p-0">
         {lectures.map((item: Lecture, i: number) => (
           <li
             key={item._id}
@@ -90,7 +91,7 @@ const LogicLectures = () => {
                   aria-hidden
                   className="absolute inset-0 translate-x-[3px] translate-y-[3px] rounded-[2px] border-[1px] border-solid border-[#5b8592]/40 transition-transform duration-200 ease-out group-hover:translate-x-[5px] group-hover:translate-y-[5px]"
                 />
-                <span className="relative grid size-full place-items-center rounded-[2px] bg-jk-teal text-[0.75rem] font-semibold tabular-nums text-white">
+                <span className="relative grid size-full place-items-center rounded-[2px] bg-jk-teal text-[0.75rem] font-medium tabular-nums text-white">
                   {item.number}
                 </span>
               </span>
@@ -98,7 +99,7 @@ const LogicLectures = () => {
               <span className="min-w-0 flex-1">
                 <span className="block leading-snug">{item.name}</span>
                 {item.pages && (
-                  <span className="mt-[0.125rem] flex items-center gap-[0.375rem] text-[0.68rem] font-light uppercase leading-[1rem] tracking-wider text-jk-accent">
+                  <span className="mt-[0.125rem] flex items-center gap-[0.375rem] text-[13px] leading-[1.4] text-gray-500">
                     <BookIcon />
                     <span className="sr-only">Reading: </span>
                     <span className="truncate">pp. <span className="tabular-nums">{item.pages}</span></span>
@@ -106,8 +107,8 @@ const LogicLectures = () => {
                 )}
               </span>
 
-              <span className="flex flex-none items-center gap-[0.25rem] text-[0.7rem] font-semibold uppercase tracking-wider text-jk-accent">
-                <span className="hidden xs:inline">view</span>
+              <span className="flex flex-none items-center gap-[0.25rem] text-[13px] text-jk-accent">
+                <span className="hidden xs:inline">View</span>
                 <svg className="size-[1rem] transition-transform duration-200 ease-out group-hover:translate-x-[3px]" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden>
                   <path d="M9 6l6 6-6 6" />
                 </svg>

@@ -378,10 +378,10 @@ const MermaidViewer: FC<MermaidViewerProps> = ({ isOpen, onClose, title, svg, re
               <DiagramIcon className="size-[0.9rem]" />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 id={titleId} className="m-0 truncate text-[0.95rem] font-semibold leading-[1.15]">
+              <h2 id={titleId} className="m-0 truncate text-[0.95rem] font-medium leading-[1.15]">
                 {title}
               </h2>
-              <p className="mb-0 mt-[0.1875rem] text-[0.68rem] font-light uppercase leading-[1rem] tracking-wider text-white/75">
+              <p className="mb-0 mt-[0.1875rem] text-[12px] leading-[1rem] text-white/75">
                 Mermaid diagram
               </p>
             </div>
@@ -439,7 +439,7 @@ const MermaidViewer: FC<MermaidViewerProps> = ({ isOpen, onClose, title, svg, re
           />
 
           <p
-            className="pointer-events-none absolute inset-x-0 top-[0.75rem] m-0 px-[1rem] text-center text-[0.68rem] font-light uppercase leading-[1rem] tracking-wider text-gray-500 transition-opacity duration-500"
+            className="pointer-events-none absolute inset-x-0 top-[0.75rem] m-0 px-[1rem] text-center text-[12px] leading-[1rem] text-gray-500 transition-opacity duration-500"
             style={{ opacity: interacted ? 0 : 1 }}
           >
             <span className="[@media(pointer:coarse)]:hidden">Scroll to zoom · Drag to pan · Double-click to zoom in</span>
@@ -461,7 +461,7 @@ const MermaidViewer: FC<MermaidViewerProps> = ({ isOpen, onClose, title, svg, re
             >
               <MinusIcon className="size-[1rem]" />
             </button>
-            <span className="w-[3.25rem] text-center text-[0.7rem] font-semibold tabular-nums tracking-wider text-gray-600" aria-hidden>
+            <span className="w-[3.25rem] text-center text-[0.7rem] font-medium tabular-nums tracking-wider text-gray-600" aria-hidden>
               {Math.round(view.scale * 100)}%
             </span>
             <button

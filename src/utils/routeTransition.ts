@@ -11,15 +11,13 @@ import { flushSync } from "react-dom"
  * - The outgoing page clears quickly, then the incoming one rises in block by
  *   block (`vt-in-1`, `vt-in-2`, ...). Both are captured apart from the root,
  *   so the chrome around them (header, background, social bar) holds still.
- * - An object on screen in both pages (`data-vt-src`: the home carousel's hero
- *   and the same image in a project page's carousel, or a home card and the
- *   panel it opens) morphs from one spot to the other, and so does a matching
- *   caption (`data-vt-text`, the carousel's URL and the project header's link).
- * - Between projects, the header bar (`data-vt-bar`) and the section tabs
- *   (`data-vt-tabs`) stay put and only their contents swap. From elsewhere the
- *   bar slides out from under the navbar (`data-vt-nav`).
- * - A slanted band, like the ones in the background, sweeps across behind the
- *   moving objects as one page gives way to the other (`data-vt-sweep`).
+ * - An object on screen in both pages (`data-vt-src`: a project's picture in
+ *   its band and at the top of its page) morphs from one spot to the other, and so does a matching
+ *   caption (`data-vt-text`, the project's name in its band and on its page).
+ * - Between projects, the row of projects (`data-vt-bar`), the banner
+ *   (`data-vt-banner`) and the section tabs (`data-vt-tabs`) stay put and only
+ *   their contents change. From elsewhere the row slides into place.
+ * - The logo (`data-vt-logo`) dances through the change, live and in one piece.
  *
  * It also owns scrolling across routes: a new page opens at the top, and back
  * or forward returns to where that page was left.
@@ -52,7 +50,7 @@ if (typeof window !== "undefined" && "scrollRestoration" in history) {
 }
 
 let lastLeft: string | null = null
-// The page most recently navigated away from, so the home carousel can open
+// The page most recently navigated away from, so the home page can open
 // on the project the reader just came back from.
 export const previousPathname = () => lastLeft
 
@@ -81,7 +79,9 @@ let lastIndex = typeof window === "undefined" ? 0 : historyIndex()
 const MAX_BLOCKS = 5
 const BLOCKS = [
   "[data-vt-page] > .container > *",
+  "[data-vt-page] > .App > .project-hero",
   "[data-vt-page] > .App > .container > *",
+  "[data-vt-page] > .home > *",
 ].join(", ")
 
 const inViewport = (el: Element) => {
@@ -101,30 +101,6 @@ const clearNames = () => {
   document
     .querySelectorAll<HTMLElement>('[style*="view-transition-name"]')
     .forEach(el => el.style.removeProperty("view-transition-name"))
-}
-
-// The background's shapes are drawn over the navbar, but naming the navbar lifts
-// it above them, on the page itself as well as in the transition. A copy of the
-// strip that crosses it goes over the top from that same moment, and comes away
-// when the name does.
-const showNavShapes = (nav: HTMLElement | undefined) => {
-  const strip = document.querySelector<HTMLElement>("[data-vt-nav-shapes]")
-  const drawing = strip?.firstElementChild as HTMLElement | null | undefined
-  if (!strip || !drawing) return
-  if (!nav) {
-    strip.style.display = "none"
-    return
-  }
-  strip.style.height = `${nav.getBoundingClientRect().bottom}px`
-  // As tall as the full drawing, so the two line up at the navbar's edge
-  drawing.style.height = `${strip.previousElementSibling?.clientHeight ?? window.innerHeight}px`
-  strip.style.display = ""
-  name(strip, "vt-nav-shapes")
-}
-
-const hideNavShapes = () => {
-  const strip = document.querySelector<HTMLElement>("[data-vt-nav-shapes]")
-  if (strip) strip.style.display = "none"
 }
 
 // Whether an element belongs to the page being opened: one inside a link only
@@ -165,7 +141,6 @@ export const endRouteTransition = () => {
   delete document.documentElement.dataset.vt
   document.documentElement.style.removeProperty("--vt-dir")
   clearNames()
-  hideNavShapes()
 }
 
 export function transitionRoute(from: RouteLocation, update: RouteUpdate, apply: () => void) {
@@ -201,26 +176,31 @@ export function transitionRoute(from: RouteLocation, update: RouteUpdate, apply:
 
   const root = document.documentElement
   root.style.setProperty("--vt-dir", back ? "-1" : "1")
-  // Read by PageTransition, so the incoming page skips its own enter animation
-  root.dataset.vt = ""
+  // Read by PageTransition, so the incoming page skips its own enter animation.
+  // "across" goes from one project to another, which is a calmer change.
+  root.dataset.vt = depth(from.pathname) && depth(to.pathname) ? "across" : ""
 
   // Name the outgoing half now; it's captured before the callback runs
   clearNames()
   const oldBar = visible("[data-vt-bar]")[0]
   const oldTabs = visible("[data-vt-tabs]")[0]
-  const oldNav = visible("[data-vt-nav]")[0]
-  name(oldNav, "vt-nav")
-  showNavShapes(oldNav)
+  name(visible("[data-vt-logo]")[0], "vt-logo")
   name(oldBar, "vt-bar")
   name(oldBar?.querySelector<HTMLElement>("[data-vt-bar-content]"), "vt-bar-content")
   name(oldTabs, "vt-tabs")
   name(oldTabs?.querySelector<HTMLElement>("[data-vt-tabs-content]"), "vt-tabs-content")
   name(document.querySelector<HTMLElement>("[data-vt-page]"), "vt-page-out")
+  // Between projects the banner holds its place and its contents dissolve
+  const oldBanner = to.pathname !== "/" ? visible("[data-vt-banner]")[0] : undefined
+  name(oldBanner, "vt-banner")
+  name(oldBanner?.querySelector<HTMLElement>("[data-vt-banner-text]"), "vt-banner-text")
   // One pair each: a second element with the same name aborts the transition
-  const oldHero = visible("[data-vt-src]").find(leadsTo(to.pathname))
-  const oldText = visible("[data-vt-text]").find(leadsTo(to.pathname))
+  const oldHero = oldBanner ? undefined : visible("[data-vt-src]").find(leadsTo(to.pathname))
+  const oldText = oldBanner ? undefined : visible("[data-vt-text]").find(leadsTo(to.pathname))
   name(oldHero, "vt-hero")
   name(oldText, "vt-title")
+  // The open band's details lie on its picture, so they go over it here too
+  name(visible("[data-vt-info]")[0], "vt-info")
 
   const t = doc.startViewTransition(async () => {
     commit()
@@ -228,9 +208,7 @@ export function transitionRoute(from: RouteLocation, update: RouteUpdate, apply:
     if (running !== t) return
     // The old page is unmounted by now; only the new one is named from here
     clearNames()
-    const nav = visible("[data-vt-nav]")[0]
-    name(nav, "vt-nav")
-    showNavShapes(nav)
+    name(visible("[data-vt-logo]")[0], "vt-logo")
     name(visible("[data-vt-bar]")[0], "vt-bar")
     // Contents come apart from their bar only when there's one to swap with
     if (oldBar) name(visible("[data-vt-bar-content]")[0], "vt-bar-content")
@@ -240,16 +218,16 @@ export function transitionRoute(from: RouteLocation, update: RouteUpdate, apply:
       name(visible("[data-vt-tabs-content]")[0], "vt-tabs-content")
     }
     name(document.querySelector<HTMLElement>("[data-vt-page]"), "vt-page-in")
+    const banner = visible("[data-vt-banner]")[0]
+    name(banner, "vt-banner")
+    name(banner?.querySelector<HTMLElement>("[data-vt-banner-text]"), "vt-banner-text")
     const hero = oldHero ? pairUp([oldHero], "data-vt-src", "vt-hero") : null
     if (oldText) pairUp([oldText], "data-vt-text", "vt-title")
+    name(visible("[data-vt-info]")[0], "vt-info")
     visible(BLOCKS)
-      .filter(el => el !== hero && el !== tabs)
+      .filter(el => el !== hero && el !== tabs && el !== banner)
       .slice(0, MAX_BLOCKS)
       .forEach((el, i) => name(el, `vt-in-${i + 1}`))
-    // Only elements on screen are captured, so bring the sweep's anchor along
-    const sweep = document.querySelector<HTMLElement>("[data-vt-sweep]")
-    if (sweep) sweep.style.top = `${window.scrollY}px`
-    name(sweep, "vt-sweep")
     // Capture the new hero painted, not as an empty box
     if (hero) await decoded(hero)
   })
@@ -264,6 +242,5 @@ export function transitionRoute(from: RouteLocation, update: RouteUpdate, apply:
     delete root.dataset.vt
     root.style.removeProperty("--vt-dir")
     clearNames()
-    hideNavShapes()
   })
 }

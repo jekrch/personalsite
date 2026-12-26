@@ -221,7 +221,7 @@ const TelegramChat: FC<TelegramChatProps> = ({ chat, className }) => {
 
   return (
     <div
-      className={`on-dark overflow-hidden rounded-xl bg-[#0e1621] shadow-[5px_6px_11px_0px_rgba(0,_0,_0,_0.35)] ${
+      className={`on-dark overflow-hidden rounded-xl bg-[#0e1621] shadow-[0_12px_32px_rgba(0,0,0,0.2)] ${
         className ?? "mx-auto w-full max-w-md"
       }`}
       style={{ fontFamily: "helvetica, arial, sans-serif" }}

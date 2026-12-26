@@ -163,19 +163,19 @@ const LectureModal: FC<LectureModalProps> = ({ isOpen, toggle, lectureName, lect
           {/* Header */}
           <div ref={barRef} className="lecture-viewer__bar flex flex-none items-center gap-[0.75rem] pl-[0.875rem] pr-[0.375rem] text-white">
             {lectureNumber !== undefined && (
-              <span className="grid size-[1.75rem] flex-none place-items-center rounded-[2px] border-[1px] border-solid border-white/70 text-[0.75rem] font-semibold tabular-nums">
+              <span className="grid size-[1.75rem] flex-none place-items-center rounded-[2px] border-[1px] border-solid border-white/70 text-[0.75rem] font-medium tabular-nums">
                 {lectureNumber}
               </span>
             )}
             <div className="lecture-viewer__title min-w-0 flex-1">
               <h2
                 id="lecture-viewer-title"
-                className="m-0 text-[0.95rem] font-semibold leading-[1.15] line-clamp-2"
+                className="m-0 text-[0.95rem] font-medium leading-[1.15] line-clamp-2"
               >
                 {lectureName}
               </h2>
               {readingPages && (
-                <p className="mb-0 mt-[0.1875rem] flex min-w-0 text-[0.68rem] font-light uppercase leading-[1rem] tracking-wider">
+                <p className="mb-0 mt-[0.1875rem] flex min-w-0 text-[12px] leading-[1rem]">
                   {readingUrl ? (
                     <a
                       href={readingUrl}
@@ -239,7 +239,7 @@ const LectureModal: FC<LectureModalProps> = ({ isOpen, toggle, lectureName, lect
                 <div className="frame frame-2"></div>
                 <div className="frame frame-3"></div>
               </div>
-              <div className="mt-[1.75rem] text-sm font-light uppercase tracking-wider text-white sm:mt-10">
+              <div className="mt-[1.75rem] text-sm text-white sm:mt-10">
                 Loading slides...
               </div>
             </div>
@@ -264,7 +264,7 @@ const LectureModal: FC<LectureModalProps> = ({ isOpen, toggle, lectureName, lect
             short of its small controls doesn't hit the backdrop and close */}
         <div className="absolute inset-x-0 top-full h-[3rem]" aria-hidden />
 
-        <p className="lecture-viewer__hint pointer-events-none absolute inset-x-0 top-full m-0 px-[1rem] pt-[0.375rem] text-center text-[0.7rem] font-light uppercase leading-[1rem] tracking-wider text-white/80">
+        <p className="lecture-viewer__hint pointer-events-none absolute inset-x-0 top-full m-0 px-[1rem] pt-[0.375rem] text-center text-[12px] leading-[1rem] text-white/80">
           <span className="lecture-viewer__hint--mouse">Click the slide for the next step · After a click, ← goes back</span>
           <span className="lecture-viewer__hint--touch">Tap slide for the next step · Swipe right to go back</span>
         </p>

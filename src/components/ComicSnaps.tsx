@@ -140,11 +140,10 @@ const ComicSnaps: FC = () => {
         mainLink="https://snaps.jacobkrch.com"
         mainLinkText="snaps.jacobkrch.com"
         githubLink="https://github.com/jekrch/comic-snaps"
-        githubText="(github)"
         startYear={2025}
       />
 
-      <Container style={{ fontFamily: "helvetica", fontSize: 14 }}>
+      <Container>
         <SectionNav sections={[{ id: "overview", label: "Overview" }, { id: "architecture", label: "Architecture" }, { id: "agent", label: "Agent" }, ...(Security ? [{ id: "security", label: "Security" }] : []), ...projectSourceSections]} />
 
         <SectionHeading id="overview" title="Overview" />

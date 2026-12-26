@@ -6,7 +6,7 @@ import { transitionTheme } from "./themeTransition"
 export type Theme = "light" | "dark"
 
 const KEY = "jk:theme"
-const CHROME: Record<Theme, string> = { light: "#5b8592", dark: "#2d454e" }
+const CHROME: Record<Theme, string> = { light: "#ffffff", dark: "#11181b" }
 
 const system = (): Theme =>
   window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"

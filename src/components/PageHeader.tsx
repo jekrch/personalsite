@@ -1,114 +1,64 @@
-import { useState, useEffect, lazy, Suspense } from 'react';
-import { Container } from 'reactstrap';
-import { arrivedByTransition } from '../utils/routeTransition';
-
-// Lazy so matter-js (~80 KB) stays out of the main bundle; while the flag below
-// is off it's never fetched at all.
-const WaterFlush = lazy(() => import('./WaterFlush'));
-
-// Scattering-particles animation in the header bar. Disabled for now; flip to
-// true to bring it back.
-const SHOW_WATER_FLUSH = false;
+import { CSSProperties, FC } from "react"
+import { useLocation } from "react-router"
+import { projects } from "../data/site"
+import { shotVars, toneOf } from "../utils/projects"
+import { useWarm } from "../utils/useWarm"
+import ProjectPicture from "./ProjectPicture"
+import ProjectSwitcher from "./ProjectSwitcher"
 
 interface PageHeaderProps {
   mainLink: string,
   mainLinkText: string,
   githubLink: string,
-  githubText: string,
-  // year the project started; omit to hide the timeline
+  // year the project started; omit to leave the years out
   startYear?: number,
-  // omit for ongoing projects ("present")
+  // omit for ongoing projects
   endYear?: number
 }
 
-const PageHeader = ({ mainLink, mainLinkText, githubLink, githubText, startYear, endYear }: PageHeaderProps) => {
-  // Arriving through a view transition, the header is already in place (its
-  // link is what the home carousel's caption morphs into), so no slide-in
-  const [isVisible, setIsVisible] = useState(arrivedByTransition);
+const years = (start: number, end?: number) => {
+  if (end === undefined) return `Since ${start}`
+  return start === end ? `${start}` : `${start} to ${end}`
+}
 
-  useEffect(() => {
-    // trigger animation shortly after component mounts
-    const timer = setTimeout(() => {
-      setIsVisible(true);
-    }, 100);
-
-    return () => clearTimeout(timer);
-  }, []);
+// The top of a project's page: the band it was opened from, at rest. Its name
+// and links in one, the site in use in the next.
+const PageHeader: FC<PageHeaderProps> = ({ mainLink, mainLinkText, githubLink, startYear, endYear }) => {
+  const { pathname } = useLocation()
+  const { warm, late } = useWarm()
+  const project = projects.find(p => p.slug === pathname.replace(/^\/+|\/+$/g, ""))
+  const facts = [startYear && years(startYear, endYear), project?.highlights.join(", ")].filter(Boolean)
 
   return (
-    <div data-vt-bar="" className="border-t border-b border-jk-teal bg-raised py-[1em] mb-6 relative w-screen left-1/2 -translate-x-1/2 -mt-[1.3em] overflow-hidden">
-      {SHOW_WATER_FLUSH && (
-        <Suspense fallback={null}>
-          <WaterFlush delayMs={1000} particleCount={10} />
-        </Suspense>
-      )}
-      <Container data-vt-bar-content="" style={{ fontFamily: "helvetica", fontSize: 14 }} className="items-center">
-        <div className="flex items-center justify-center">
-          <div className="flex items-center gap-2 mr-3">
-            <div className="flex items-center justify-center">
-              <div className={`
-                w-[8px] h-[8px] bg-jk-accent opacity-20 rotate-45
-                transform transition-all duration-500 ease-out
-                ${isVisible ? 'translate-x-0 opacity-20' : '-translate-x-full opacity-0'}
-              `}/> 
-            </div>
-            <div className="flex items-center justify-center">
-              <div className={`
-                w-[10px] h-[10px] bg-jk-accent opacity-40 rotate-45
-                transform transition-all duration-500 ease-out
-                ${isVisible ? 'translate-x-0 opacity-40' : '-translate-x-full opacity-0'}
-              `}/> 
-            </div>
-            <div className="flex items-center justify-center">
-              <div className={`
-                w-[12px] h-[12px] bg-jk-accent opacity-20 rotate-45
-                transform transition-all duration-500 ease-out
-                ${isVisible ? 'translate-x-0 opacity-60' : '-translate-x-full opacity-0'}
-              `}/> 
+    <>
+      {project && <ProjectSwitcher current={project} />}
+      <header
+        className="project-hero"
+        data-vt-banner=""
+        style={project && { "--tone": toneOf(project), ...shotVars(project) } as CSSProperties}
+      >
+        <div className="project-hero__text">
+          {project && warm && <span aria-hidden className={`backdrop ${late ? "is-late" : ""}`} />}
+          <div className="project-hero__words" data-vt-banner-text="">
+            <h1 className="project-hero__title" data-vt-text={project?.slug}>{project?.name ?? mainLinkText}</h1>
+            {project && <p className="project-hero__description">{project.description}</p>}
+            <p className="project-hero__facts">{facts.map(fact => `${fact}.`).join(" ")}</p>
+            <div className="band__links">
+              <a href={mainLink} target="_blank" rel="noopener noreferrer" className="band__visit">{mainLinkText}</a>
+              {githubLink && (
+                <a href={githubLink} target="_blank" rel="noopener noreferrer" className="band__more">GitHub</a>
+              )}
             </div>
           </div>
-          <a
-            href={mainLink}
-            data-vt-text={mainLinkText}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`
-              text-link text-base mr-3 hover:shadow-sm
-              transform transition-all duration-500 ease-out
-              ${isVisible ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0'}
-            `}>
-            {mainLinkText}
-          </a>
-          {githubLink && (
-            <a
-              href={githubLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`
-                text-link text-xs
-                transform transition-all duration-500 ease-out delay-200
-                ${isVisible ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0'}
-              `}>
-              {githubText || '(github)'}
-            </a>
-          )}
-          {startYear && (
-            <span
-              className={`
-                flex items-center text-xs text-jk-accent tabular-nums whitespace-nowrap
-                transform transition-all duration-500 ease-out delay-300
-                ${isVisible ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0'}
-              `}>
-              <span aria-hidden="true" className="w-px h-3 bg-jk-accent opacity-30 mx-3" />
-              {endYear === undefined
-                ? `Since ${startYear}`
-                : startYear === endYear ? startYear : `${startYear}–${endYear}`}
-            </span>
-          )}
         </div>
-      </Container>
-    </div>
-  );
-};
+        {project && (
+          <div className="project-hero__picture">
+            <ProjectPicture project={project} active open />
+          </div>
+        )}
+      </header>
+    </>
+  )
+}
 
-export default PageHeader;
+export default PageHeader

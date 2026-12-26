@@ -27,17 +27,16 @@ interface ProjectSourcesProps {
 }
 
 // shared with other tables on project pages (e.g. SqlQuery results)
-export const tableClass = "w-full border-collapse text-left text-[13px] leading-snug"
-export const thClass = "bg-jk-teal px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-white whitespace-nowrap"
-export const tdClass = "border-b border-gray-200 px-3 py-1.5 align-top"
-export const rowClass = "even:bg-[rgba(91,133,146,0.05)]"
+export const tableClass = "w-full border-collapse text-left text-[14px] leading-normal"
+export const thClass = "border-b border-gray-300 py-2 pr-6 text-[13px] font-normal text-gray-500 whitespace-nowrap"
+export const tdClass = "border-b border-gray-200 py-2.5 pr-6 align-top"
 
 const ProjectSources: FC<ProjectSourcesProps> = ({ integrations, stack }) => {
   return (
     <section className="mt-10 clear-both">
       <SectionHeading id="integration-sources" title="Integration sources" />
-      <div className="overflow-x-auto">
-        <table className={`${tableClass} min-w-[28rem]`}>
+      <div>
+        <table className={`${tableClass} sources-table`}>
           <thead>
             <tr>
               <th className={thClass}>Source</th>
@@ -47,7 +46,7 @@ const ProjectSources: FC<ProjectSourcesProps> = ({ integrations, stack }) => {
           </thead>
           <tbody>
             {integrations.map(i => (
-              <tr key={i.name} className={rowClass}>
+              <tr key={i.name}>
                 <td className={`${tdClass} whitespace-nowrap font-medium`}>
                   <a href={i.url} target="_blank" rel="noopener noreferrer">{i.name}</a>
                 </td>
@@ -59,12 +58,12 @@ const ProjectSources: FC<ProjectSourcesProps> = ({ integrations, stack }) => {
         </table>
       </div>
 
-      <SectionHeading id="tech-stack" title="Tech stack" className="mt-8" />
-      <table className={tableClass}>
+      <SectionHeading id="tech-stack" title="Tech stack" className="mt-12" />
+      <table className={`${tableClass} sources-table`}>
         <tbody>
           {stack.map(s => (
-            <tr key={s.layer} className={rowClass}>
-              <th scope="row" className={`${tdClass} w-[9.5rem] text-[11px] font-semibold uppercase tracking-wider text-jk-accent`}>{s.layer}</th>
+            <tr key={s.layer}>
+              <th scope="row" className={`${tdClass} w-[9rem] font-normal text-gray-500`}>{s.layer}</th>
               <td className={tdClass}>{s.tech}</td>
             </tr>
           ))}

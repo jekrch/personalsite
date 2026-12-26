@@ -370,11 +370,12 @@ build runs it).
 JuxtaGlobe, GB Meter, ChordBuildr, PlantyJ, Modal Chord Buildr, Eurovision Ranker, Comic Snaps and Criterion Club have one. Refreshing a demo updates the page with no
 code change.
 
-## 6. Home carousel clips (`<project>-hero`)
+## 6. Home page clips (`<project>-hero`)
 
-Each project also has a short `-hero` demo that the home page's carousel plays in place of the
-project's screenshot (`heroClip` in `src/data/site.ts`, rendered by `HeroShot` in
-ProjectCarousel.tsx). The open slide plays its clip, rests 5 s on the poster, and plays again.
+Each project also has a short `-hero` demo that plays in place of the
+project's screenshot (`heroClip` in `src/data/site.ts`, rendered by
+ProjectPicture.tsx) in its open band and at the top of its page. It plays, rests 2.5 s on the last
+frame, and plays again.
 These differ from the tours:
 
 - No captions, one signature interaction, about 6 s forward. `boomerang: true` plays it back
@@ -389,3 +390,6 @@ These differ from the tours:
   so a normal cursor shrinks to a few pixels and the interaction can't be followed.
 - Short cursor moves (`moveMs` 400–450) and, where the first target is far from the default
   start, a `cursor.start` near it, so the time goes to the interaction.
+
+After replacing a hero's poster, redraw the picture shown when the page is shared (it uses the
+poster): `node .claude/skills/update-demos/scripts/previews.mjs <slug> home`.

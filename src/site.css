@@ -1,0 +1,1576 @@
+/* The header, the footer and the home page's bands.
+
+   The bands are the slanted tab band of old, grown into the page: each project
+   is a strip leaning 10 degrees, and the open one widens to show the site in
+   use. A strip is skewed and its contents skewed back, so only the edges lean.
+   Below 1280px there's no room for that side by side, and the same markup is
+   a plain accordion instead.
+
+   Link rules are written as `.block a.thing` to outrank the site-wide link
+   colour in App.css. */
+
+/* Arial set to Archivo's proportions, so lines break the same way before and
+   after the font arrives */
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 99.5%;
+  ascent-override: 88%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --site-font: "Archivo Variable", "Archivo Fallback", Helvetica, Arial, sans-serif;
+  --settle: cubic-bezier(0.22, 1, 0.36, 1);
+  /* A band opening. Matched by OPEN_MS in ProjectPicture.tsx. */
+  --open-ms: 620ms;
+  --open-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Text on the bands. Tinted off-white: pure white glares on the teal. */
+  --band-ink: #dde8eb;
+  --band-soft: #cddbdf;
+  --header-ink: #3f4e53;
+  --lean: 10deg;
+  --logo-ink: #e6eef0;
+  --logo-band: #40626e;
+}
+
+:root[data-theme="dark"] {
+  --logo-band: #34505b;
+  --header-ink: #c5d1d5;
+}
+
+.site-main {
+  width: 100%;
+}
+
+.site-header,
+.site-footer,
+.home {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  font-family: var(--site-font);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--header-ink);
+}
+
+:is(.site-header, .site-footer) a.site-link {
+  padding-block: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+:is(.site-header, .site-footer) a.site-link:is(:hover, [aria-current="page"]) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+/* Header */
+.site-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 26px 12px;
+  align-items: center;
+  padding: 24px 20px;
+}
+
+/* Its lines start a little inside the drawing's own box; pulled out by that
+   much, they line up with the text below. */
+.site-header__logo {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  margin: -6px;
+}
+
+/* The logo hangs on a band of its own from the top of the window */
+.site-header__logo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -18px -12px -6px -34px;
+  background: var(--logo-band);
+  transform: skewX(calc(-1 * var(--lean)));
+  transition: background-color 300ms;
+}
+
+.site-header__logo:hover::before {
+  background: var(--jk-teal-hover);
+}
+
+.site-header__mark {
+  display: block;
+  width: 88px;
+  height: 88px;
+  background: var(--logo-ink);
+  -webkit-mask: url("/images/jacob-krch-clear.png") center / contain no-repeat;
+  mask: url("/images/jacob-krch-clear.png") center / contain no-repeat;
+}
+
+.site-header h1.site-header__tagline {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  max-width: 34em;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.site-header__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0 16px;
+}
+
+/* Footer */
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 40px;
+  margin-top: auto;
+  padding: 40px 20px calc(32px + env(safe-area-inset-bottom));
+  font-size: 14px;
+}
+
+.site-footer__group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 32px;
+}
+
+/* Bands: stacked */
+.bands,
+.bands__row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bands--more {
+  margin-top: 3px;
+}
+
+.bands__edge,
+.band p.band__title {
+  display: none;
+}
+
+.band {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  background: var(--tone);
+  color: var(--band-ink);
+  --focus-ring: var(--band-ink);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  transition: clip-path var(--open-ms) var(--open-ease);
+}
+
+.band.is-unfolded {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.band--music { --tone: #34505b; }
+.band--lectures { --tone: #40626e; }
+
+.band h2.band__heading {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font: inherit;
+}
+
+.band__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 64px;
+  padding: 0 32px 0 20px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.band__button:focus-visible {
+  outline-offset: -6px;
+}
+
+.band__name {
+  font-size: 17px;
+  font-weight: 450;
+  line-height: 1.1;
+}
+
+.band__year {
+  margin-left: auto;
+  color: var(--band-soft);
+  font-size: 13px;
+}
+
+/* Opens by growing its one grid row, so the content is laid out in full the
+   whole time and only uncovered. The panel does the clipping: partway, the row
+   itself is shorter than the panel. */
+.band__panel {
+  display: grid;
+  overflow: hidden;
+  overflow: clip;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--open-ms) var(--open-ease),
+    visibility 0s var(--open-ms);
+}
+
+.is-unfolded .band__panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.band__content {
+  align-self: start;
+  min-width: 0;
+  min-height: 0;
+}
+
+.band__picture {
+  display: block;
+  aspect-ratio: 3 / 2;
+  background: rgb(0 0 0 / 0.25);
+}
+
+.band__picture:focus-visible {
+  outline-offset: -4px;
+}
+
+.band__media {
+  position: relative;
+  height: 100%;
+  background: var(--tone);
+}
+
+.band__media :is(img, video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.band__media video {
+  position: absolute;
+  inset: 0;
+  transition: opacity 300ms;
+}
+
+.band__shot {
+  position: relative;
+  height: 100%;
+  transition: opacity 500ms ease-out;
+}
+
+.band__tint {
+  display: none;
+}
+
+/* A project's still printed in its band's colour: multiplied, so the lightest
+   it gets is the band itself and the label over it keeps its contrast, then
+   washed over, as most of these sites are dark. Painted once as a background, which costs nothing as it moves. */
+.band__tint,
+.band__peek,
+.switcher__shot {
+  background-color: var(--tone);
+  background-image: linear-gradient(var(--wash), var(--wash)), var(--shot);
+  background-blend-mode: normal, multiply;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* Stacked, a closed band has its picture at the far end of the row */
+.band__peek {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(62%, 420px);
+  height: 64px;
+  background-position: 0 0, calc(var(--focus) * 100%) calc(var(--focus-y) * 100%);
+  background-size: auto, 130% auto;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 75%);
+  mask-image: linear-gradient(to right, transparent, #000 75%);
+  transition: opacity var(--open-ms) var(--open-ease);
+}
+
+.is-unfolded .band__peek {
+  opacity: 0.35;
+}
+
+/* Behind a project's details, a close-up of its picture sunk well into the
+   colour, clearing away from the words */
+.backdrop,
+.bands--projects .band__media::after {
+  background-color: var(--tone);
+  background-image: linear-gradient(100deg, var(--tone) 12%, transparent 72%), linear-gradient(var(--wash-deep), var(--wash-deep)), var(--shot);
+  background-blend-mode: normal, normal, multiply;
+  background-position: 0 0, 0 0, calc(var(--focus-near) * 100%) calc(var(--focus-y) * 100%);
+  background-size: auto, auto, max(150%, 640px) auto;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.band__info > :not(.backdrop),
+.project-hero__words {
+  position: relative;
+}
+
+:is(.band__peek, .switcher__shot, .next-project__picture, .backdrop).is-late {
+  animation: peek 500ms ease-out;
+}
+
+@keyframes peek {
+  from { opacity: 0; }
+}
+
+.band__info {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 20px 24px;
+}
+
+.band p:is(.band__title, .band__description, .band__meta) {
+  margin: 0;
+}
+
+.band__chevron {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-left: -4px;
+  color: var(--band-soft);
+  transition: transform var(--open-ms) var(--open-ease);
+}
+
+.is-unfolded .band__chevron {
+  transform: rotate(180deg);
+}
+
+.band p.band__description {
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.band p.band__meta {
+  margin-top: 3px;
+  color: var(--band-soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.band__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+}
+
+.band__links a:is(.band__visit, .band__more) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--band-ink);
+  font-size: 14px;
+  font-weight: 450;
+  white-space: nowrap;
+}
+
+.band__links a.band__visit {
+  position: relative;
+  padding: 0 18px;
+  border: 1px solid rgb(221 232 235 / 0.45);
+  border-radius: 2px;
+  background: rgb(221 232 235 / 0.08);
+  text-decoration: none;
+  transition: background-color 200ms;
+}
+
+.band__links a.band__visit:hover {
+  background: rgb(221 232 235 / 0.16);
+}
+
+.band__links a.band__more {
+  text-decoration: underline;
+  text-decoration-color: rgb(221 232 235 / 0.45);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.band__links a.band__more:hover {
+  text-decoration-color: currentColor;
+}
+
+/* The logo's offset squares, on hover */
+.band__visit::before,
+.band__visit::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid rgb(221 232 235 / 0.6);
+  border-radius: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 450ms var(--settle), opacity 200ms;
+}
+
+.band__visit:is(:hover, :focus-visible)::before {
+  transform: translate(6px, -6px);
+  opacity: 1;
+}
+
+.band__visit:is(:hover, :focus-visible)::after {
+  transform: translate(-6px, 6px);
+  opacity: 1;
+}
+
+/* Music and lectures */
+.bands a.band--half {
+  display: block;
+  min-height: 260px;
+  color: var(--band-ink);
+  text-decoration: none;
+}
+
+.band--half .band__inner {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 32px 20px 0;
+}
+
+.band__title {
+  font-size: 20px;
+  font-weight: 450;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.band__text {
+  margin-top: 6px;
+  padding-right: 24px;
+}
+
+.player {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  margin-top: 28px;
+  padding-bottom: 40px;
+}
+
+.player img {
+  flex: none;
+  width: 104px;
+  height: 104px;
+  border-radius: 2px;
+  object-fit: cover;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.22);
+}
+
+.player__wave {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 68px;
+}
+
+.player__played {
+  clip-path: inset(0 62% 0 0);
+  transition: clip-path 700ms ease-out;
+}
+
+.band--music:is(:hover, :focus-visible) .player__played {
+  clip-path: inset(0 38% 0 0);
+}
+
+.proof {
+  display: block;
+  margin: 28px 24px -20px 0;
+  padding-bottom: 22px;
+  border-radius: 2px;
+  background: #ebe7dc;
+  color: #3f4e53;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.22);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 32px;
+  transform: rotate(-1.5deg);
+  transition: transform 500ms var(--settle);
+}
+
+.band--lectures:is(:hover, :focus-visible) .proof {
+  transform: translateY(-8px) rotate(-0.5deg);
+}
+
+[data-theme="dark"] .proof {
+  filter: brightness(0.9);
+}
+
+.proof__title {
+  display: block;
+  padding: 6px 20px 0;
+  border-bottom: 1px solid #d79a96;
+  color: #564a3e;
+}
+
+.proof__lines {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  column-gap: 4px;
+  padding: 0 20px;
+  background: repeating-linear-gradient(transparent 0 31px, #cbd8db 31px 32px);
+}
+
+/* A tablet has the width for the picture beside its details */
+@media (min-width: 720px) and (max-width: 1279.98px) {
+  .band__content {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .band__picture {
+    align-self: start;
+  }
+
+  .bands--more {
+    flex-direction: row;
+  }
+
+  .bands a.band--half {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+/* Bands: side by side */
+@media (min-width: 1280px) {
+  .site-header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 24px 64px;
+    padding: 32px 60px;
+  }
+
+  .site-header__logo {
+    margin: -8px;
+  }
+
+  .site-header__logo::before {
+    inset: -24px -32px -14px;
+  }
+
+  .site-header__mark {
+    width: 116px;
+    height: 116px;
+  }
+
+  .site-header h1.site-header__tagline {
+    grid-column: auto;
+    grid-row: auto;
+    max-width: 27em;
+    font-size: 17px;
+  }
+
+  .site-header__nav {
+    grid-column: 3;
+    gap: 0 28px;
+  }
+
+  .site-footer {
+    padding-inline: 60px;
+  }
+
+  /* --h is the project bands' height and --dx how far their edges lean over
+     it: --h times the tangent of --lean, whole pixels so text stays sharp. */
+  .home {
+    --h: 600px;
+    --dx: 106px;
+    --gap: 6px;
+    --info: 144px;
+    padding-inline: 112px;
+  }
+
+  .bands--projects {
+    left: 30px;
+    height: var(--h);
+    container-type: inline-size;
+    --strip: 58px;
+    --open-w: calc(100cqw - var(--closed) * (var(--strip) + var(--gap)));
+  }
+
+  /* Every band is always as wide as an open one, each laid over the one before
+     it. Opening only slides the later ones along, with nothing laid out again.
+     The lean is a skew on the whole row, undone inside each band: cutting the
+     bands to shape with clip-path instead drops frames as they move. */
+  .bands__row {
+    display: block;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    /* Hidden alone can still be scrolled, by focus moving to a far band */
+    overflow: clip;
+    transform: skewX(calc(-1 * var(--lean)));
+  }
+
+  /* The page's colour down its left side is the gap */
+  .bands--projects .band,
+  .bands--projects .band.is-unfolded {
+    position: absolute;
+    top: 0;
+    left: calc(-1 * var(--gap));
+    box-sizing: border-box;
+    width: calc(var(--gap) + var(--open-w));
+    height: 100%;
+    overflow: hidden;
+    overflow: clip;
+    border-left: var(--gap) solid rgb(var(--paper));
+    clip-path: none;
+    transform: translateX(calc(
+      var(--i) * (var(--strip) + var(--gap)) + var(--past) * (var(--open-w) - var(--strip))
+    ));
+    transition: transform var(--open-ms) var(--open-ease);
+  }
+
+  /* Upright again, and wide enough to reach into the corners the lean adds.
+     Those lie over the neighbours, so only the contents take the pointer. */
+  .bands--projects .band__inner {
+    position: absolute;
+    inset: 0 calc(var(--dx) / -2);
+    transform: skewX(var(--lean));
+    pointer-events: none;
+  }
+
+  .bands--projects :is(.band__button, .band__media, .band__info) {
+    pointer-events: auto;
+  }
+
+  /* The lower row carries the same lean on, so it starts further left */
+  .bands--more {
+    flex-direction: row;
+    gap: var(--gap);
+    left: -47px;
+    height: 260px;
+    margin-top: var(--gap);
+  }
+
+  .bands a.band--half {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    clip-path: none;
+    transform: skewX(calc(-1 * var(--lean)));
+  }
+
+  .band--half .band__inner {
+    position: absolute;
+    inset: 0;
+    padding: 28px 0 0 52px;
+    transform: skewX(var(--lean));
+  }
+
+  .bands__edge {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--jk-accent);
+    transform: skewX(calc(-1 * var(--lean)));
+  }
+
+  .bands__edge--a { left: -9px; }
+  .bands__edge--b { left: -16px; opacity: 0.45; }
+  .bands__edge--c { right: -9px; }
+  .bands__edge--d { right: -16px; opacity: 0.45; }
+
+  /* The label keeps its place in the strip and only fades: out as its band
+     opens, back in once the band has nearly closed. */
+  .band h2.band__heading {
+    position: static;
+  }
+
+  .band__button {
+    position: absolute;
+    inset: 0 auto 0 calc(var(--dx) / 2);
+    width: var(--strip);
+    transform: skewX(calc(-1 * var(--lean)));
+    min-height: 0;
+    padding: 0;
+    z-index: 1;
+    transition: opacity 260ms ease-out calc(var(--open-ms) - 320ms);
+  }
+
+  .bands--projects .is-active .band__button {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 140ms ease-out;
+  }
+
+  .is-active .band__button:focus-visible {
+    opacity: 1;
+  }
+
+  .is-active .band__button:focus-visible .band__name {
+    visibility: hidden;
+  }
+
+  .band__button :is(.band__year, .band__chevron) {
+    display: none;
+  }
+
+  /* Along the strip rather than upright */
+  .band__name {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    font-size: 15px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    transform: translate(-50%, -50%) skewX(var(--lean)) rotate(calc(var(--lean) - 90deg));
+  }
+
+  /* Closed, the picture is there in the band's colour, slid along so its
+     telling part lies in the strip. Opening slides it back at the pace the band
+     widens and lifts the tint, so nothing appears that wasn't there already. */
+  .bands--projects .band__shot {
+    transform: translateX(calc(var(--focus) * (var(--strip) - var(--open-w))));
+    transition: transform var(--open-ms) var(--open-ease), opacity 500ms ease-out;
+  }
+
+  .bands--projects .is-active .band__shot {
+    transform: none;
+  }
+
+  .bands--projects .band__tint {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background-position: top;
+    background-size: auto, cover;
+    transition: opacity var(--open-ms) cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Under the pointer it clears a little and shifts, as if about to open */
+  .bands--projects .band:not(.is-active):hover .band__shot {
+    transform: translateX(calc(var(--focus) * (var(--strip) - var(--open-w)) + 10px));
+  }
+
+  .bands--projects .band:not(.is-active):hover .band__tint {
+    opacity: 0.72;
+    transition-duration: 300ms;
+  }
+
+  .bands--projects .is-active .band__tint {
+    opacity: 0;
+  }
+
+  /* The picture runs on behind the details, sunk into the band's colour */
+  .bands--projects .band__media::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: calc(var(--info) + 90px);
+    -webkit-mask-image: linear-gradient(transparent, #000 90px);
+    mask-image: linear-gradient(transparent, #000 90px);
+    opacity: 0;
+    transition: opacity 500ms ease-out;
+  }
+
+  .bands--projects .band__media[data-shown]::after {
+    opacity: 1;
+  }
+
+  .band__panel,
+  .is-unfolded .band__panel {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: visible;
+    visibility: visible;
+    transition: none;
+  }
+
+  .band__content {
+    height: 100%;
+  }
+
+  .band__picture {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    background: none;
+  }
+
+  /* The band itself does the cutting. The page transition lifts the picture out
+     of it, though, and would show its square corners over the neighbours. */
+  :root[data-vt] .bands--projects .band__media {
+    clip-path: polygon(var(--dx) 0, 100% 0, calc(100% - var(--dx)) 100%, 0 100%);
+  }
+
+  .bands--projects .band:not(.is-active) :is(.band__media, .band__info) {
+    pointer-events: none;
+  }
+
+  .bands--projects .band:not(.is-active) .band__info {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 120ms ease-out, visibility 0s 120ms;
+  }
+
+  .band__info {
+    position: absolute;
+    inset: auto calc(var(--dx) + 22px) 0 54px;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 28px;
+    height: var(--info);
+    padding: 22px 0 0;
+    transition: opacity 360ms ease-out 200ms;
+  }
+
+  .band p.band__title {
+    display: block;
+    width: fit-content;
+    margin-bottom: 6px;
+    font-size: 24px;
+    font-weight: 450;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+
+  .band__info .band__links {
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  .band__links a:is(.band__visit, .band__more) {
+    min-height: 40px;
+  }
+
+  .band__text {
+    padding-right: 48px;
+  }
+
+  .player {
+    margin: auto 0 0 -14px;
+    padding-bottom: 30px;
+  }
+
+  .proof {
+    margin: auto 72px -20px 0;
+  }
+}
+
+/* The narrowest of these windows wraps the details onto more lines */
+@media (min-width: 1280px) and (max-width: 1399.98px) {
+  .home {
+    --info: 164px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .bands--projects {
+    --strip: 66px;
+  }
+}
+
+/* Taller or shorter bands to suit the window */
+@media (min-width: 1280px) and (min-height: 1000px) {
+  .home {
+    --h: 660px;
+    --dx: 116px;
+  }
+
+  .bands--more {
+    left: -52px;
+  }
+}
+
+@media (min-width: 1280px) and (max-height: 820px) {
+  .home {
+    --h: 520px;
+    --dx: 92px;
+  }
+
+  .bands--more {
+    left: -40px;
+  }
+}
+
+/* Project, music and lecture pages */
+.site-main--reading {
+  font-family: var(--site-font);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--header-ink);
+}
+
+.site-main--reading .container {
+  max-width: 724px;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.site-main--reading .container > p,
+.site-main--reading .container > div > p {
+  text-wrap: pretty;
+}
+
+.site-main--reading h1.page-title {
+  margin: 8px 0 14px;
+  font-size: 26px;
+  font-weight: 450;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.section-nav {
+  box-shadow: inset 0 -1px 0 rgb(var(--gray-200));
+}
+
+.section-nav::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * env(safe-area-inset-top)) calc(50% - 50vw) 0;
+  background: rgb(var(--paper) / 0.86);
+  box-shadow: inset 0 -1px 0 rgb(var(--gray-200));
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  opacity: 0;
+  transition: opacity 280ms ease-out;
+}
+
+.section-nav[data-stuck]::before {
+  opacity: 1;
+}
+
+.section-heading {
+  margin-bottom: 12px;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+/* As tall as its pictures, without bars above and below them. */
+.site-main--reading .carousel-item > div {
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
+.site-main--reading .image-carousel {
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.14);
+}
+
+/* Within the 600ms the carousel itself waits for a slide to finish */
+.site-main--reading .image-carousel .carousel-item {
+  transition: transform 580ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.carousel-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 8px -10px 0;
+  color: rgb(var(--gray-600));
+}
+
+.carousel-bar__button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  transition: color 200ms;
+}
+
+.carousel-bar__button:hover {
+  color: var(--jk-accent);
+}
+
+.carousel-bar__button svg {
+  width: 22px;
+  height: 22px;
+  transition: transform 300ms var(--settle);
+}
+
+.carousel-bar__button:active svg {
+  transform: scale(0.86);
+}
+
+.carousel-bar__marks {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+}
+
+/* A thin line, with a comfortable height to press */
+.carousel-bar__mark {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  padding: 0 3px;
+  border: 0;
+  background: none;
+}
+
+.carousel-bar__mark > span {
+  --played: 0;
+  position: relative;
+  display: block;
+  height: 2px;
+  overflow: hidden;
+  background: rgb(var(--gray-300));
+  transition: background-color 300ms;
+}
+
+.carousel-bar__mark > span::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--jk-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.carousel-bar__mark:hover > span {
+  background: rgb(var(--gray-400));
+}
+
+/* Any picture's mark fills at once; a demo's keeps pace with it */
+.carousel-bar__mark[aria-current] > span::before {
+  transform: scaleX(1);
+  transition: transform 580ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.carousel-bar__mark[aria-current] > span[data-demo]::before {
+  transform: scaleX(var(--played));
+  transition: none;
+}
+
+.sources-table :is(th, td) {
+  line-height: 1.5;
+}
+
+.sources-table :is(th, td):last-child {
+  padding-right: 0;
+}
+
+/* Too narrow for columns: each row reads as a small entry instead */
+@media (max-width: 639.98px) {
+  .site-main--reading .container {
+    padding-inline: 20px;
+  }
+
+  .sources-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .sources-table :is(tbody, tr, th, td) {
+    display: block;
+  }
+
+  .sources-table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid rgb(var(--gray-200));
+  }
+
+  .sources-table :is(tbody th, td) {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+}
+
+/* The row of projects above a project's page */
+.switcher {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  gap: 3px;
+  max-width: 1440px;
+  margin: 0 auto 3px;
+  padding-inline: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+/* Fades out whichever end has more past it (set in ProjectSwitcher) */
+.switcher[data-more] {
+  --start: 0px;
+  --end: 0px;
+  mask-image: linear-gradient(to right, transparent, #000 var(--start), #000 calc(100% - var(--end)), transparent);
+}
+
+.switcher[data-more~="start"] { --start: 36px; }
+.switcher[data-more~="end"] { --end: 36px; }
+
+.switcher a.switcher__cell {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  height: 54px;
+  padding: 0 18px;
+  background: var(--tone);
+  color: var(--band-soft);
+  --focus-ring: var(--band-ink);
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  transform: skewX(calc(-1 * var(--lean)));
+  transition: color 200ms;
+}
+
+.switcher__cell > span {
+  transform: skewX(var(--lean));
+}
+
+.switcher__shot {
+  position: absolute;
+  inset: 0 -6px;
+  background-position: 0 0, calc(var(--focus) * 100%) calc(var(--focus-y) * 100%);
+  background-size: auto, 220% auto;
+  opacity: 0.6;
+  transition: opacity 300ms;
+}
+
+.switcher__cell:is(:hover, [aria-current="page"]) .switcher__shot {
+  opacity: 1;
+}
+
+.switcher__cell:focus-visible {
+  outline-offset: -4px;
+}
+
+.switcher a.switcher__cell:hover {
+  color: var(--band-ink);
+}
+
+.switcher a.switcher__cell[aria-current="page"] {
+  color: var(--band-ink);
+}
+
+.switcher__name {
+  position: relative;
+}
+
+.switcher__mark {
+  position: absolute;
+  inset: auto 0 -8px;
+  height: 2px;
+  background: var(--band-ink);
+}
+
+/* Lines up with the banner's leaning ends */
+@media (min-width: 1024px) {
+  .switcher {
+    gap: 6px;
+    margin-bottom: 6px;
+    width: calc(100% - 93px);
+    max-width: 1347px;
+    margin-left: max(77px, 50% - 643px);
+  }
+
+  .switcher a.switcher__cell {
+    height: 56px;
+    padding-inline: 14px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .switcher {
+    width: calc(100% - 241px);
+    max-width: 1199px;
+    margin-left: max(160px, 50% - 560px);
+  }
+}
+
+/* Pictures and diagrams have more in them than lines of text do, so where
+   there's room they run wider than the column */
+.media-wide {
+  margin-inline: 0;
+}
+
+@media (min-width: 1100px) {
+  .site-main--reading .media-wide {
+    --wide: 880px;
+    width: var(--wide);
+    margin-inline: calc(50% - var(--wide) / 2);
+  }
+
+  /* Short enough to be seen whole, controls included */
+  .site-main--reading .media-wide:has(.image-carousel) {
+    --wide: clamp(700px, 92vh, 880px);
+  }
+}
+
+/* They settle into place as they're scrolled to, in step with the scrolling.
+   Browsers without view timelines show them as they are. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .site-main--reading :is(.media-wide, .next-project__words) {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(45%, 320px);
+    }
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0.2;
+    translate: 0 28px;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 60;
+  top: 12px;
+  left: 50%;
+  padding: 10px 18px;
+  background: var(--logo-band);
+  color: var(--logo-ink);
+  font-size: 14px;
+  text-decoration: none;
+  transform: translate(-50%, -200%);
+  transition: transform 250ms var(--settle);
+}
+
+a.skip-link:is(:hover, :focus) {
+  color: var(--logo-ink);
+}
+
+.skip-link:focus {
+  transform: translate(-50%, 0);
+}
+
+#main:focus {
+  outline: none;
+}
+
+.not-found {
+  padding: 8px 20px 32px;
+}
+
+@media (min-width: 1280px) {
+  .not-found {
+    padding-inline: 0;
+  }
+}
+
+/* The end of a project's page: the next one's band */
+.site-main--reading a.next-project {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 150px;
+  max-width: 1440px;
+  margin: 56px auto 0;
+  padding: 24px 56px 24px 20px;
+  overflow: hidden;
+  background: var(--tone);
+  color: var(--band-ink);
+  --focus-ring: var(--band-ink);
+  line-height: 1.5;
+  text-decoration: none;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 24px) 100%, 0 100%);
+}
+
+.next-project:focus-visible {
+  outline-offset: -8px;
+}
+
+.next-project__picture {
+  position: absolute;
+  inset: 0 0 0 30%;
+  background-color: var(--tone);
+  background-image: linear-gradient(to right, var(--tone), transparent 50%), linear-gradient(var(--wash), var(--wash)), var(--shot);
+  background-blend-mode: normal, normal, multiply;
+  background-position: 0 0, 0 0, 50% calc(var(--focus-y) * 100%);
+  background-size: auto, auto, cover;
+  background-repeat: no-repeat;
+  opacity: 0.85;
+  transition: opacity 400ms, transform 900ms var(--settle);
+}
+
+/* The page transition lifts the picture out of the band that cuts it */
+:root[data-vt] .next-project__picture {
+  clip-path: polygon(24px 0, 100% 0, calc(100% - 24px) 100%, 0 100%);
+}
+
+.next-project__words {
+  position: relative;
+  max-width: 28em;
+}
+
+.next-project__words > span {
+  display: block;
+}
+
+.next-project .next-project__label {
+  color: var(--band-soft);
+  font-size: 13px;
+}
+
+.next-project .next-project__name {
+  width: fit-content;
+  margin: 2px 0 4px;
+  font-size: 22px;
+  font-weight: 450;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.next-project__arrow {
+  position: absolute;
+  top: calc(50% - 11px);
+  right: 34px;
+  width: 22px;
+  height: 22px;
+  transition: transform 450ms var(--settle);
+}
+
+.next-project:is(:hover, :focus-visible) .next-project__picture {
+  opacity: 1;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .next-project:hover .next-project__picture {
+    transform: scale(1.03);
+  }
+
+  .next-project:hover .next-project__arrow {
+    transform: translateX(6px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-main--reading a.next-project {
+    --dx: 34px;
+    width: calc(100% - 40px);
+    min-height: 193px;
+    margin-top: 72px;
+    padding: 24px 96px 24px 76px;
+    clip-path: polygon(var(--dx) 0, 100% 0, calc(100% - var(--dx)) 100%, 0 100%);
+  }
+
+  .next-project__arrow {
+    right: 64px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .site-main--reading a.next-project {
+    width: calc(100% - 178px);
+    max-width: 1262px;
+    padding-left: 96px;
+  }
+}
+
+/* The top of a project's page */
+.project-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 1440px;
+  margin: 0 auto 20px;
+  color: var(--band-ink);
+  --focus-ring: var(--band-ink);
+}
+
+.project-hero__text {
+  position: relative;
+  padding: 24px 32px 24px 20px;
+  background: var(--tone, #34505b);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 24px) 100%, 0 100%);
+}
+
+.project-hero h1.project-hero__title {
+  width: fit-content;
+  margin: 0;
+  font-size: 26px;
+  font-weight: 450;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.project-hero p {
+  max-width: 28em;
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.project-hero p.project-hero__facts {
+  margin-top: 4px;
+  color: var(--band-soft);
+  font-size: 13px;
+}
+
+.project-hero .band__links {
+  margin-top: 18px;
+}
+
+.project-hero__picture {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+/* A tablet has room for the links beside the words, but not for the picture */
+@media (min-width: 720px) and (max-width: 1023.98px) {
+  .project-hero__text {
+    padding: 28px max(44px, 50% - 342px) 30px max(20px, 50% - 342px);
+  }
+
+  .project-hero__words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 40px;
+  }
+
+  .project-hero__words > :not(.band__links) {
+    grid-column: 1;
+  }
+
+  .project-hero .band__links {
+    grid-area: 1 / 2 / span 3;
+    align-self: center;
+    margin: 0;
+  }
+
+  .project-hero__picture {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (min-width: 1024px) {
+  .project-hero {
+    --h: 340px;
+    --dx: 60px;
+    display: grid;
+    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+    gap: 0;
+    min-height: var(--h);
+    margin-bottom: 28px;
+    padding-inline: 20px;
+  }
+
+  .project-hero__text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 24px 72px 24px 76px;
+    clip-path: polygon(var(--dx) 0, 100% 0, calc(100% - var(--dx)) 100%, 0 100%);
+  }
+
+  .project-hero__picture {
+    margin-left: calc(6px - var(--dx));
+    aspect-ratio: auto;
+    /* As tall as the words need, whatever the picture's own size */
+    contain: size;
+    overflow: visible;
+  }
+
+  .project-hero .band__media {
+    clip-path: polygon(var(--dx) 0, 100% 0, calc(100% - var(--dx)) 100%, 0 100%);
+  }
+}
+
+@media (min-width: 1280px) {
+  .project-hero {
+    --h: 420px;
+    --dx: 74px;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    margin-bottom: 36px;
+    padding-inline: 89px;
+  }
+
+  .project-hero__text {
+    padding: 24px 84px 24px 96px;
+  }
+
+  .project-hero h1.project-hero__title {
+    font-size: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bands :is(.band, .band__shot, .band__tint, .band__peek, .band__info, .band__panel, .band__button, .band__chevron, .band__visit, .player__played, .proof),
+  .band__links .band__visit::before,
+  .band__links .band__visit::after {
+    transition: none !important;
+  }
+}
+
+/* The smallest phones: the menu stays on one line */
+@media (max-width: 374.98px) {
+  .site-header {
+    column-gap: 4px;
+  }
+
+  .site-header__mark {
+    width: 66px;
+    height: 66px;
+  }
+
+  .site-header__logo::before {
+    right: -8px;
+  }
+
+  .site-header__nav {
+    gap: 0 8px;
+    font-size: 14px;
+  }
+}

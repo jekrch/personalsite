@@ -5,7 +5,7 @@ import { trackRender } from "../utils/diagramRenders"
 // Shared with Mermaid Live so a diagram opens there looking like it does here
 const THEME_CONFIG = {
   theme: "base",
-  fontFamily: "helvetica, arial, sans-serif",
+  fontFamily: "'Archivo Variable', helvetica, arial, sans-serif",
   flowchart: { htmlLabels: false },
   themeVariables: {
     background: "transparent",
@@ -20,13 +20,29 @@ const THEME_CONFIG = {
   },
 } as const
 
+// Once the page is in and has finished arriving. Starting mermaid up holds the
+// browser for long enough to freeze anything still fading in. A link to a
+// section doesn't wait: it can't settle until the diagrams above it are drawn.
+const SETTLE_MS = 900
+const pageSettled = async () => {
+  if (window.location.search) return
+  if (document.readyState !== "complete") {
+    await new Promise(resolve => window.addEventListener("load", resolve, { once: true }))
+  }
+  await new Promise(resolve => window.setTimeout(resolve, SETTLE_MS))
+  if ("requestIdleCallback" in window) {
+    await new Promise(resolve => window.requestIdleCallback(resolve, { timeout: 1500 }))
+  }
+}
+
 type Mermaid = typeof import("mermaid").default
 
 // Mermaid is most of a megabyte, so it loads with the first diagram rather
-// than with the site. A failed load is forgotten so a retry can try again.
+// than with the site, and once the page's own pictures are in. A failed load is forgotten so a retry can try again.
 let mermaidLoad: Promise<Mermaid> | undefined
 const loadMermaid = () =>
-  (mermaidLoad ??= import("mermaid")
+  (mermaidLoad ??= pageSettled()
+    .then(() => import("mermaid"))
     .then(({ default: mermaid }) => {
       mermaid.initialize({
         startOnLoad: false,
@@ -130,12 +146,12 @@ const useCopy = (text: string) => {
 }
 
 const FOOT_BTN =
-  "flex h-[2.25rem] flex-none items-center gap-[0.375rem] rounded-[2px] border-0 px-[0.5rem] text-[0.65rem] font-semibold uppercase tracking-wider !text-gray-500 no-underline transition-colors duration-150 hover:bg-[rgba(91,133,146,0.1)] hover:!text-jk-accent hover:no-underline focus-visible:bg-[rgba(91,133,146,0.1)] focus-visible:!text-jk-accent focus-visible:outline-none disabled:opacity-50"
+  "flex h-[2.25rem] flex-none items-center gap-[0.375rem] rounded-[2px] border-0 px-[0.5rem] text-[12px] font-medium !text-gray-500 no-underline transition-colors duration-150 hover:bg-[rgba(91,133,146,0.1)] hover:!text-jk-accent hover:no-underline focus-visible:bg-[rgba(91,133,146,0.1)] focus-visible:!text-jk-accent focus-visible:outline-none disabled:opacity-50"
 
 const FOOT_LABEL = "hidden xs:inline"
 
 const RETRY_BTN =
-  "flex h-[2.25rem] items-center rounded-[2px] border-[1px] border-solid border-[rgba(91,133,146,0.35)] bg-raised px-[0.75rem] text-[0.65rem] font-semibold uppercase tracking-wider text-gray-600 transition-colors duration-150 hover:bg-[rgba(91,133,146,0.1)] hover:text-jk-accent focus-visible:bg-[rgba(91,133,146,0.1)] focus-visible:text-jk-accent focus-visible:outline-none"
+  "flex h-[2.25rem] items-center rounded-[2px] border-[1px] border-solid border-[rgba(91,133,146,0.35)] bg-raised px-[0.75rem] text-[12px] font-medium text-gray-600 transition-colors duration-150 hover:bg-[rgba(91,133,146,0.1)] hover:text-jk-accent focus-visible:bg-[rgba(91,133,146,0.1)] focus-visible:text-jk-accent focus-visible:outline-none"
 
 interface MermaidDiagramProps {
   chart: string
@@ -177,7 +193,7 @@ const MermaidDiagram: FC<MermaidDiagramProps> = ({ chart, title = "Architecture"
   const retry = useCallback(() => setAttempt(n => n + 1), [])
 
   return (
-    <figure className={`mx-0 mb-[2.25rem] mt-[1.75rem] overflow-hidden rounded-[2px] border-[1px] border-solid border-[rgba(91,133,146,0.22)] bg-raised shadow-[0_1px_3px_rgba(38,50,54,0.06)] ${className}`}>
+    <figure className={`media-wide mb-[2.25rem] mt-[1.75rem] overflow-hidden rounded-[2px] border-[1px] border-solid border-[rgba(91,133,146,0.22)] bg-raised shadow-[0_1px_3px_rgba(38,50,54,0.06)] ${className}`}>
       {failed && !svg ? (
         <div
           className="flex min-h-[12rem] flex-col items-center justify-center gap-[0.75rem] p-[1.25rem] text-center sm:p-[1.75rem]"
@@ -206,7 +222,7 @@ const MermaidDiagram: FC<MermaidDiagramProps> = ({ chart, title = "Architecture"
             className="flex justify-center [&_svg]:h-auto [&_svg]:max-w-full"
             dangerouslySetInnerHTML={{ __html: svg }}
           />
-          <span className="pointer-events-none absolute right-[0.625rem] top-[0.625rem] flex items-center gap-[0.375rem] rounded-[2px] bg-[rgba(91,133,146,0.92)] px-[0.5rem] py-[0.3125rem] text-[0.65rem] font-semibold uppercase tracking-wider text-white opacity-[0] shadow-[0_2px_6px_rgba(38,50,54,0.18)] transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+          <span className="pointer-events-none absolute right-[0.625rem] top-[0.625rem] flex items-center gap-[0.375rem] rounded-[2px] bg-[rgb(64_98_110_/_0.94)] px-[0.5rem] py-[0.3125rem] text-[12px] font-medium text-white opacity-[0] shadow-[0_2px_6px_rgba(38,50,54,0.18)] transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
             <ExpandIcon className="size-[0.75rem]" />
             Zoom
           </span>

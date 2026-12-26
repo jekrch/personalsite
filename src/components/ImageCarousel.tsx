@@ -3,8 +3,6 @@ import { createPortal } from "react-dom";
 import {
   Carousel,
   CarouselItem,
-  CarouselControl,
-  CarouselIndicators,
 } from "reactstrap";
 import "bootstrap/dist/css/bootstrap.min.css";
 import classNames from "classnames";
@@ -13,8 +11,9 @@ import "@jekrch/react-viewport-lightbox/styles.css";
 import { resampleSafariChrome } from "../utils/safariChrome";
 import { imageAspect, placeholderImage, responsiveImage } from "../utils/images";
 
-// The slides span the content column, at most 700px wide
-const SLIDE_SIZES = "(min-width: 700px) 700px, 100vw";
+// The slides span the content column, and a little past it on wide screens
+// (.media-wide in site.css)
+const SLIDE_SIZES = "(min-width: 1100px) 880px, (min-width: 700px) 700px, 100vw";
 
 // A demo recording (made by the update-demos skill, in public/demos) shown as
 // one of the slides, with its poster as the still and in the lightbox.
@@ -42,10 +41,13 @@ const slideKey = (slide: CarouselSlide) => (isVideo(slide) ? slide.video : slide
 const videoAspect = (slide: VideoSlide): number => slide.aspect ?? imageAspect(slide.poster) ?? 1.6;
 const slideAspect = (slide: CarouselSlide) => (isVideo(slide) ? videoAspect(slide) : imageAspect(slide));
 
-// The narrowest aspect ratio among the slides, which sizes every slide so the
-// carousel doesn't change height as it turns. Known up front for images with
+// The aspect ratio that sizes every slide, so the carousel doesn't change height
+// as it turns: the demo's own, which then fills its frame exactly, or else the
+// narrowest among the pictures. Known up front for images with
 // a manifest entry (and videos); null when any has to be measured after loading.
 const knownMinAspect = (items: CarouselSlide[]): number | null => {
+  const [first] = items;
+  if (first && isVideo(first)) return videoAspect(first);
   const ratios = items.map(slideAspect);
   return ratios.every((r): r is number => r !== undefined && r > 0) && ratios.length
     ? Math.min(...ratios)
@@ -57,13 +59,15 @@ interface ImageCarouselProps {
   className?: string;
 }
 
-interface CarouselIndicatorItem {
-  src: string;
-}
-
 // movement (px) beyond which a pointer interaction is treated as a swipe,
 // not a tap — keeps swipe-to-navigate from accidentally opening the lightbox
 const TAP_THRESHOLD = 10;
+
+const BarIcon: FC<{ path: string }> = ({ path }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d={path} />
+  </svg>
+)
 
 const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
   const [activeIndex, setActiveIndex] = useState<number>(0);
@@ -229,6 +233,23 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
     setActiveIndex(newIndex);
   }, [animating]);
 
+  // The demo's mark fills as it plays. Set from the video's own clock each
+  // frame rather than through state, which would render the slides again.
+  const progressRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!videoPlaying) return;
+    let frame = 0;
+    const draw = () => {
+      const video = imageRefs.current[activeIndex];
+      if (video instanceof HTMLVideoElement && video.duration) {
+        progressRef.current?.style.setProperty("--played", String(video.currentTime / video.duration));
+      }
+      frame = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => cancelAnimationFrame(frame);
+  }, [videoPlaying, activeIndex]);
+
   // a video slide hands on to the next slide when it finishes
   const nextRef = useRef(next);
   nextRef.current = next;
@@ -266,7 +287,7 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
     >
       <div
         className={classNames(
-          "flex items-center justify-center w-full bg-jk-teal",
+          "flex items-center justify-center w-full bg-[#1b2629]",
           className
         )}
         style={minAspectRatio ? { aspectRatio: String(minAspectRatio) } : undefined}
@@ -298,7 +319,7 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
                 className="max-w-full max-h-full object-contain cursor-zoom-in select-none"
               />
               <img
-                {...fetchPriority("high")}
+                {...fetchPriority("low")}
                 src={posterSrc(slide)}
                 alt=""
                 aria-hidden
@@ -319,7 +340,7 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
               ref={(el) => {
                 imageRefs.current[i] = el;
               }}
-              {...fetchPriority(i === 0 ? "high" : "low")}
+              {...fetchPriority("low")}
               {...responsiveImage(slide, SLIDE_SIZES)}
               data-vt-src={slide}
               alt=""
@@ -354,62 +375,60 @@ const ImageCarousel: FC<ImageCarouselProps> = ({ items, className }) => {
     </CarouselItem>
   ));
 
-  const indicatorItems = items.map((slide): CarouselIndicatorItem => ({ src: slideKey(slide) }));
-
   // A playing (or paused) video holds the carousel; one that hasn't started
   // (reduced motion, autoplay blocked) turns like a screenshot.
   const holdForVideo =
     activeIsVideo && (videoChoice !== null || (!reducedMotion && !blocked.has(activeIndex)));
 
   return (
-    <div ref={rootRef} className="relative w-full h-auto">
+    <div ref={rootRef} className="media-wide relative w-full h-auto">
       <Carousel
         activeIndex={activeIndex}
         next={next}
         previous={previous}
-        className="image-carousel shadow-[5px_6px_11px_0px_rgba(0,_0,_0,_0.3)] overflow-hidden rounded-sm hover:duration-200 hover:shadow-[rgba(0,_0,_0,_0.4)]"
+        className="image-carousel overflow-hidden rounded-[2px]"
         // its arrow keys listen on the whole document, the open viewer included
         keyboard={!lightboxOpen}
         interval={lightboxOpen || holdForVideo ? false : 5000}
       >
-        <CarouselIndicators
-          items={indicatorItems}
-          activeIndex={activeIndex}
-          onClickHandler={goToIndex}
-        />
         {slides}
-        <CarouselControl
-          direction="prev"
-          directionText="Previous"
-          onClickHandler={previous}
-        />
-        <CarouselControl
-          direction="next"
-          directionText="Next"
-          onClickHandler={next}
-        />
       </Carousel>
-      {activeIsVideo && (
-        // outside the slides, whose stacking context would put it under the
-        // full-height prev/next strips
-        <button
-          type="button"
-          onClick={toggleVideo}
-          aria-label={videoPlaying ? "Pause demo" : "Play demo"}
-          className="absolute bottom-3 left-3 z-[3] flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white opacity-70 backdrop-blur-sm transition-opacity duration-200 hover:opacity-100 focus-visible:opacity-100"
-        >
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className="h-3.5 w-3.5">
-            {videoPlaying ? (
-              <>
-                <rect x="6" y="4.5" width="4" height="15" rx="1" />
-                <rect x="14" y="4.5" width="4" height="15" rx="1" />
-              </>
-            ) : (
-              <path d="M7 4.5v15l12.5-7.5z" />
-            )}
-          </svg>
+      {/* Under the picture, not over it: the demos' captions sit at its foot */}
+      <div className="carousel-bar">
+        <button type="button" className="carousel-bar__button" onClick={previous} aria-label="Previous">
+          <BarIcon path="M14.5 6 8.5 12l6 6" />
         </button>
-      )}
+        <div className="carousel-bar__marks">
+          {items.map((slide, i) => (
+            <button
+              key={slideKey(slide)}
+              type="button"
+              className="carousel-bar__mark"
+              aria-label={`Picture ${i + 1} of ${items.length}`}
+              aria-current={i === activeIndex ? "true" : undefined}
+              onClick={() => goToIndex(i)}
+            >
+              <span
+                ref={i === activeIndex ? progressRef : undefined}
+                data-demo={isVideo(slide) ? "" : undefined}
+              />
+            </button>
+          ))}
+        </div>
+        {activeIsVideo && (
+          <button
+            type="button"
+            className="carousel-bar__button"
+            onClick={toggleVideo}
+            aria-label={videoPlaying ? "Pause demo" : "Play demo"}
+          >
+            <BarIcon path={videoPlaying ? "M9 6.5v11M15 6.5v11" : "M8.5 6v12l9-6z"} />
+          </button>
+        )}
+        <button type="button" className="carousel-bar__button" onClick={next} aria-label="Next">
+          <BarIcon path="m9.5 6 6 6-6 6" />
+        </button>
+      </div>
 
       {lightboxOpen &&
         createPortal(

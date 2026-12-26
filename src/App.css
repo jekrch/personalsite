@@ -17,7 +17,7 @@
 }
 
 html, body {
-  background-color: var(--jk-teal);
+  background-color: rgb(var(--paper));
 }
 
 /* Prevent overscroll bounce from showing white */
@@ -27,7 +27,7 @@ body {
 
 
 :root {
-  --jk-teal: #5b8592;
+  --jk-teal: #40626e;
   /* Lighter and deeper steps of the brand teal (see DESIGN-REFRESH-PLAN.md,
      3a). 300 is for hairlines and underlines, 700 for teal that has to read
      on white (6.96:1). */
@@ -39,17 +39,16 @@ body {
 
   /* Teal as a line or as text on the page. Same as the surface teal by day;
      at night the two part ways, one deeper and one lighter. */
-  --jk-accent: #5b8592;
-  --jk-teal-hover: #4e6268;
+  --jk-accent: #4a727e;
+  --jk-teal-hover: #34505b;
   --link: #527882;
   --link-hover: #354d53;
   --paper: 255 255 255;
   --raised: 255 255 255;
   --ink-soft: #3f4e53;
   --card-edge: #fff;
-  /* White outlines and frames on teal; --frame-rest is the menu button's when idle */
+  /* White outlines and frames on teal */
   --frame: #fff;
-  --frame-rest: rgb(255 255 255 / 0.8);
   --code-literal: #a0613a;
   --gray-200: 229 231 235;
   --gray-300: 209 213 219;
@@ -61,7 +60,7 @@ body {
 
   /* Diagrams (see THEMED in MermaidDiagram.tsx) */
   --dg-grid: #fafbfb;
-  --dg-teal: #5b8592;
+  --dg-teal: #4a727e;
   --dg-teal-line: #3f5e69;
   --dg-gray: #e5e7eb;
   --dg-gray-text: #374151;
@@ -88,7 +87,6 @@ body {
   --ink-soft: #c5d1d5;
   --card-edge: rgb(255 255 255 / 0.2);
   --frame: rgb(255 255 255 / 0.65);
-  --frame-rest: rgb(255 255 255 / 0.5);
   --code-literal: #dba27c;
   --gray-200: 43 56 62;
   --gray-300: 70 88 95;
@@ -122,11 +120,6 @@ body {
   border-color: var(--frame) !important;
 }
 
-/* The page is dark here, so the white line shows without the teal one */
-[data-theme="dark"] .tab-band__ghost {
-  box-shadow: none;
-}
-
 /* Mermaid's own near-black titles, for diagram groups the chart leaves unstyled */
 [data-theme="dark"] .cluster-label :is(text, tspan) {
   fill: var(--dg-teal-line) !important;
@@ -158,20 +151,6 @@ a.nav-link:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   box-shadow: none;
-}
-
-/* A carousel control is a full-height strip down the slide's edge, so the
-   ring goes around its arrow rather than the strip. */
-.carousel .carousel-control-prev:focus-visible,
-.carousel .carousel-control-next:focus-visible {
-  outline: none;
-}
-
-.carousel .carousel-control-prev:focus-visible .carousel-control-prev-icon,
-.carousel .carousel-control-next:focus-visible .carousel-control-next-icon {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 6px;
-  border-radius: 2px;
 }
 
 /* Text links: a thin teal-300 underline set a little below the text, going
@@ -208,10 +187,16 @@ a.text-link:hover {
 
 body {
   padding: 0;
-  @apply font-sans;
+}
+
+/* Outranks Bootstrap's own body font, whichever stylesheet loads last */
+html body {
+  font-family: var(--site-font);
 }
 
 .app-wrapper {
+  /* The section tabs' bar runs the width of the window, scrollbar and all */
+  overflow-x: clip;
   background-color: rgb(var(--paper));
   padding-top: env(safe-area-inset-top);
 }
@@ -377,159 +362,6 @@ body {
   }
 }
 
-.content-max-width {
-  max-width: 700px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-/* Navbar menu toggle, drawn as the logo's layered squares. Closed, the two
-   offset frames hide behind the main square (hover peeks them out a little).
-   Opening fans them out along the diagonal one after the other, overshooting
-   slightly before settling; closing tucks them back in, reverse order.
-   Frames move by inset rather than transform so the 1px lines stay crisp. */
-.menu-toggle {
-  --frame-offset: 4px;
-  --frame-peek: 1.5px;
-  position: relative;
-  transition: transform 150ms ease-out;
-}
-
-.menu-toggle:active {
-  transform: scale(0.94);
-}
-
-.menu-toggle > .hamburger-react {
-  flex-shrink: 0;
-}
-
-.menu-toggle__square,
-.menu-toggle__frame {
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--frame);
-  border-radius: 0.125rem;
-  pointer-events: none;
-}
-
-.menu-toggle__square {
-  border-color: var(--frame-rest);
-  transition: border-color 200ms;
-}
-
-.menu-toggle__frame {
-  opacity: 0;
-  transition:
-    top 220ms cubic-bezier(0.5, 0, 0.75, 0),
-    right 220ms cubic-bezier(0.5, 0, 0.75, 0),
-    bottom 220ms cubic-bezier(0.5, 0, 0.75, 0),
-    left 220ms cubic-bezier(0.5, 0, 0.75, 0),
-    opacity 120ms ease-in 100ms;
-}
-
-/* Close: the frame that left last comes back first */
-.menu-toggle__frame--up {
-  transition-delay: 60ms, 60ms, 60ms, 60ms, 160ms;
-}
-
-.menu-toggle.is-open .menu-toggle__square,
-.menu-toggle:has(:focus-visible) .menu-toggle__square {
-  border-color: var(--frame);
-}
-
-.menu-toggle.is-open .menu-toggle__frame {
-  opacity: 1;
-  transition:
-    top 480ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    right 480ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    bottom 480ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    left 480ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    opacity 120ms ease-out;
-}
-
-.menu-toggle.is-open .menu-toggle__frame--down {
-  transition-delay: 70ms;
-}
-
-.menu-toggle.is-open .menu-toggle__frame--up {
-  top: calc(-1 * var(--frame-offset));
-  right: calc(-1 * var(--frame-offset));
-  bottom: var(--frame-offset);
-  left: var(--frame-offset);
-}
-
-.menu-toggle.is-open .menu-toggle__frame--down {
-  top: var(--frame-offset);
-  right: var(--frame-offset);
-  bottom: calc(-1 * var(--frame-offset));
-  left: calc(-1 * var(--frame-offset));
-}
-
-@media (hover: hover) {
-  .menu-toggle:hover .menu-toggle__square {
-    border-color: var(--frame);
-  }
-
-  .menu-toggle:not(.is-open):hover .menu-toggle__frame {
-    opacity: 0.45;
-    transition-duration: 250ms;
-    transition-timing-function: ease-out;
-    transition-delay: 0ms;
-  }
-
-  .menu-toggle:not(.is-open):hover .menu-toggle__frame--up {
-    top: calc(-1 * var(--frame-peek));
-    right: calc(-1 * var(--frame-peek));
-    bottom: var(--frame-peek);
-    left: var(--frame-peek);
-  }
-
-  .menu-toggle:not(.is-open):hover .menu-toggle__frame--down {
-    top: var(--frame-peek);
-    right: var(--frame-peek);
-    bottom: calc(-1 * var(--frame-peek));
-    left: calc(-1 * var(--frame-peek));
-  }
-}
-
-/* Keyboard focus peeks the frames out like hover does, in place of the
-   outline ring. The toggle is hamburger-react's focusable div. */
-.menu-toggle .hamburger-react:focus-visible {
-  outline: none;
-}
-
-.menu-toggle:not(.is-open):has(:focus-visible) .menu-toggle__frame {
-  opacity: 0.45;
-  transition-duration: 250ms;
-  transition-timing-function: ease-out;
-  transition-delay: 0ms;
-}
-
-.menu-toggle:not(.is-open):has(:focus-visible) .menu-toggle__frame--up {
-  top: calc(-1 * var(--frame-peek));
-  right: calc(-1 * var(--frame-peek));
-  bottom: var(--frame-peek);
-  left: var(--frame-peek);
-}
-
-.menu-toggle:not(.is-open):has(:focus-visible) .menu-toggle__frame--down {
-  top: var(--frame-peek);
-  right: var(--frame-peek);
-  bottom: calc(-1 * var(--frame-peek));
-  left: calc(-1 * var(--frame-peek));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .menu-toggle,
-  .menu-toggle:active {
-    transform: none;
-  }
-
-  .menu-toggle .menu-toggle__frame {
-    transition: opacity 150ms !important;
-  }
-}
-
 @keyframes tada {
   0% {
     transform: scale(1);
@@ -665,30 +497,6 @@ body {
   }
 }
 
-.tada-animation {
-  animation: tada 1s;
-}
-
-.side-to-side-animation {
-  animation: side-to-side 1s;
-}
-
-.shiver-animation {
-  animation: shiver 1s;
-}
-
-.bouncy-animation {
-  animation: bouncy-zoom 1s;
-}
-
-.rotate-animation {
-  animation: rotate-with-quiver 1s;
-}
-
-.bouncy-dance-animation {
-  animation: bouncy-dance 1s infinite;
-}
-
 .content-text {
   font-family: Helvetica, Arial, sans-serif;
   font-size: 14px;
@@ -715,202 +523,6 @@ body {
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
-}
-
-/* Project carousel tab strip: a teal parallelogram with a white underline
-   that overhangs the carousel, its slanted ends each echoed by a pair of thin
-   parallel lines (strong then faint), like the bands in GeometricBackground.
-   The lines are children of the skewed shape so they share its slant. The
-   overhang comes out of the gutter (100% is the strip's width here), leaving
-   room for the slant and lines so nothing reaches the screen edge. The button
-   scroller widens by the same overhang so the buttons run out under the
-   slanted ends. */
-.tab-band,
-.strip-ghosts {
-  /* Half of the free gutter; the other half is left for the ghost outlines. */
-  --overhang: min(6rem, max(0px, ((100vw - 100%) / 2 - 2.5rem) / 2));
-}
-
-.tab-band {
-  position: relative;
-}
-
-.tab-band__scroller {
-  margin-inline: calc(-1 * var(--overhang));
-}
-
-.tab-band__scroller.is-dragging,
-.tab-band__scroller.is-dragging * {
-  cursor: grabbing;
-}
-
-.tab-band__shape {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(-1 * var(--overhang));
-  right: calc(-1 * var(--overhang));
-  background:
-    linear-gradient(var(--frame), var(--frame)) bottom / 100% 0.1em no-repeat,
-    var(--jk-teal);
-  transform: skewX(-40deg);
-  pointer-events: none;
-  /* The strip's share of the card shadow, following its slanted outline.
-     Clipped at the strip's bottom edge so it doesn't fall on the carousel,
-     which casts its own. */
-  filter: drop-shadow(5px 6px 11px rgba(0, 0, 0, 0.3));
-  clip-path: inset(-3rem -4rem 0 -4rem);
-  transition: filter 0.2s;
-}
-
-.group\/card:hover .tab-band__shape {
-  filter: drop-shadow(5px 6px 11px rgba(0, 0, 0, 0.4));
-}
-
-.tab-band__shape::before,
-.tab-band__shape::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 5px;
-}
-
-.tab-band__shape::before {
-  right: calc(100% + 6px);
-  border-left: 1px solid rgba(91, 133, 146, 0.35);
-  border-right: 1px solid rgba(91, 133, 146, 0.75);
-}
-
-.tab-band__shape::after {
-  left: calc(100% + 6px);
-  border-left: 1px solid rgba(91, 133, 146, 0.75);
-  border-right: 1px solid rgba(91, 133, 146, 0.35);
-}
-
-/* Ghost outlines of the tab buttons, pinned to the real ones by JS. The layer
-   reaches past the scroller into the gutter (stopping short of the screen
-   edge) and is masked so the ghosts show only around each scroller edge:
-   rising through the button fade (--ghost-fade) to peak at the edge, holding
-   most of that across the slanted end and its lines (--ghost-hold), then
-   trailing off outward over --reach-l / --reach-r (measured in JS). --ghost-l
-   / --ghost-r switch a side on while buttons are hidden past it.
-   .strip-ghosts does the same for the carousel's bottom image strip, out
-   past the card's sides (both always on: the strip marquees endlessly). */
-@property --ghost-l {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: 0;
-}
-
-@property --ghost-r {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: 0;
-}
-
-.tab-band__ghosts,
-.strip-ghosts {
-  --ghost-extent: min(var(--overhang) + 10rem, max(var(--overhang), (100vw - 100%) / 2 - 1rem));
-  --ghost-peak: 0.6;
-  --ghost-hold: 1.75rem;
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(-1 * var(--ghost-extent));
-  right: calc(-1 * var(--ghost-extent));
-  overflow: hidden;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    rgba(0, 0, 0, calc(var(--ghost-peak) * var(--ghost-l) * 0.8)) calc(var(--reach-l, 0px) - var(--ghost-hold)),
-    rgba(0, 0, 0, calc(var(--ghost-peak) * var(--ghost-l))) var(--reach-l, 0px),
-    transparent calc(var(--reach-l, 0px) + var(--ghost-fade)),
-    transparent calc(100% - var(--reach-r, 0px) - var(--ghost-fade)),
-    rgba(0, 0, 0, calc(var(--ghost-peak) * var(--ghost-r))) calc(100% - var(--reach-r, 0px)),
-    rgba(0, 0, 0, calc(var(--ghost-peak) * var(--ghost-r) * 0.8)) calc(100% - var(--reach-r, 0px) + var(--ghost-hold)),
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    rgba(0, 0, 0, calc(var(--ghost-peak) * var(--ghost-l) * 0.8)) calc(var(--reach-l, 0px) - var(--ghost-hold)),
-    rgba(0, 0, 0, calc(var(--ghost-peak) * var(--ghost-l))) var(--reach-l, 0px),
-    transparent calc(var(--reach-l, 0px) + var(--ghost-fade)),
-    transparent calc(100% - var(--reach-r, 0px) - var(--ghost-fade)),
-    rgba(0, 0, 0, calc(var(--ghost-peak) * var(--ghost-r))) calc(100% - var(--reach-r, 0px)),
-    rgba(0, 0, 0, calc(var(--ghost-peak) * var(--ghost-r) * 0.8)) calc(100% - var(--reach-r, 0px) + var(--ghost-hold)),
-    transparent 100%
-  );
-}
-
-.tab-band__ghosts {
-  transition: --ghost-l 0.3s ease, --ghost-r 0.3s ease;
-}
-
-/* Faded out while the slides change, then back in tracing the new strip.
-   Trails off sooner than the tab ghosts. */
-.strip-ghosts {
-  --ghost-extent: min(5rem, max(var(--overhang), (100vw - 100%) / 2 - 1rem));
-  --ghost-l: 1;
-  --ghost-r: 1;
-  transition: opacity 0.25s ease;
-}
-
-.tab-band__ghost {
-  position: absolute;
-  border: 1px solid var(--frame);
-  border-radius: 0.125rem;
-  /* A teal line just outside the white one: over the band the white shows,
-     out on the white page the teal does, so each ghost's line seems to change
-     colour as it crosses the band's edge. */
-  box-shadow: 0 0 0 1px var(--jk-accent);
-}
-
-/* Phones: no gutter to overhang into, so run flat to the screen edges. */
-@media (max-width: 575.98px) {
-  .tab-band {
-    --overhang: calc((100vw - 100%) / 2);
-  }
-
-  .tab-band__shape {
-    transform: none;
-  }
-
-  .tab-band__shape::before,
-  .tab-band__shape::after,
-  .tab-band__ghosts,
-  .strip-ghosts {
-    display: none;
-  }
-}
-
-/* Horizontal scroller whose edges fade out while content is hidden past
-   them. Set --fade-l / --fade-r to the fade width (0px = hard edge).
-   Registering them lets the fade ease in/out instead of snapping. */
-@property --fade-l {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --fade-r {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-
-.edge-fade {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
-  transition: --fade-l 0.3s ease, --fade-r 0.3s ease;
-}
-
-.button-initial {
-  opacity: 0;
-  transform: translateY(8px);
-  -webkit-transform: translateY(8px);
 }
 
 @keyframes smoothReveal {
@@ -994,6 +606,7 @@ body {
 /* Objects in only one of the pages (`:only-child`) leave with the old page */
 ::view-transition-old(vt-page-out),
 ::view-transition-old(vt-tabs):only-child,
+::view-transition-old(vt-banner):only-child,
 ::view-transition-old(vt-hero):only-child,
 ::view-transition-old(vt-title):only-child {
   animation: vt-out 160ms cubic-bezier(0.4, 0, 1, 1) both;
@@ -1023,14 +636,14 @@ body {
 @keyframes vt-out {
   to {
     opacity: 0;
-    transform: scale(calc(1 - var(--vt-dir, 1) * 0.04));
+    transform: scale(calc(1 - var(--vt-dir, 1) * var(--vt-scale, 0.02)));
   }
 }
 
 @keyframes vt-in {
   0% {
     opacity: 0;
-    transform: translate3d(0, calc(var(--vt-dir, 1) * 44px), 0) scale(calc(1 + var(--vt-dir, 1) * 0.02));
+    transform: translate3d(0, calc(var(--vt-dir, 1) * var(--vt-lift, 28px)), 0) scale(calc(1 + var(--vt-dir, 1) * var(--vt-scale, 0.02) / 2));
   }
   60% {
     opacity: 1;
@@ -1041,47 +654,19 @@ body {
   }
 }
 
-/* A faint slanted band with a thin line on each side, as in the site's
-   background, crossing the page as it changes. The captured element is a
-   transparent pixel; the group is stretched over the screen and does the
-   drawing, so nothing is left in the page when the transition ends. */
-::view-transition-group(vt-sweep) {
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: linear-gradient(
-    108deg,
-    transparent 25%,
-    rgb(91 133 146 / 0.22) 25.05% 25.15%,
-    transparent 25.2% 28%,
-    rgb(91 133 146 / 0.1) 28.1%,
-    rgb(91 133 146 / 0.03) 71.9%,
-    transparent 72% 74.8%,
-    rgb(91 133 146 / 0.22) 74.85% 74.95%,
-    transparent 75%
-  );
-  animation: vt-sweep 680ms cubic-bezier(0.45, 0.05, 0.25, 1) both;
-}
-
-@keyframes vt-sweep {
-  from { transform: translate3d(calc(var(--vt-dir, 1) * -100vw), 0, 0); }
-  to { transform: translate3d(calc(var(--vt-dir, 1) * 100vw), 0, 0); }
-}
-
-/* The project header bar slides out from under the navbar and back */
+/* The project header bar slides into place and back, short of the navbar */
 ::view-transition-new(vt-bar):only-child {
   animation: vt-bar 480ms var(--vt-ease) 60ms both;
 }
 
 ::view-transition-old(vt-bar):only-child {
-  animation: vt-bar 220ms cubic-bezier(0.4, 0, 1, 1) reverse both;
+  animation: vt-bar 150ms cubic-bezier(0.4, 0, 1, 1) reverse both;
 }
 
 @keyframes vt-bar {
   from {
     opacity: 0;
-    transform: translate3d(0, -100%, 0);
+    transform: translate3d(0, -24%, 0);
   }
 }
 
@@ -1102,8 +687,7 @@ body {
 }
 
 ::view-transition-group(vt-hero),
-::view-transition-group(vt-title),
-::view-transition-group(vt-nav) {
+::view-transition-group(vt-title) {
   animation-duration: 560ms;
   animation-timing-function: var(--vt-ease-move);
 }
@@ -1120,28 +704,74 @@ body {
 
 /* Groups stack in capture order, so the incoming page (named only in the new
    state) would otherwise land on top of what moves across it */
-::view-transition-group(vt-sweep) { z-index: 1; }
+/* The banner, project to project: one long dissolve in place */
+::view-transition-group(vt-banner) { z-index: 1; }
+::view-transition-group(vt-banner-text) { z-index: 3; }
+::view-transition-old(vt-banner):not(:only-child),
+::view-transition-new(vt-banner):not(:only-child) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Its words never overlap: the old ones are gone before the new ones show.
+   Coming from home they also wait for the title, which crosses their place. */
+::view-transition-old(vt-banner-text) {
+  animation: vt-fade 110ms ease-in reverse both;
+}
+
+::view-transition-new(vt-banner-text) {
+  animation: vt-fade 320ms ease-out 150ms both;
+}
+
+::view-transition-new(vt-banner-text):only-child {
+  animation-delay: 300ms;
+}
+
+::view-transition-new(vt-banner):only-child {
+  animation: vt-fade 320ms ease-out 60ms both;
+}
+
+::view-transition-old(vt-info) {
+  animation: vt-fade 110ms ease-in reverse both;
+}
+
+::view-transition-new(vt-info) {
+  animation: vt-fade 300ms ease-out 240ms both;
+}
+
+/* The mark under the current project's name slides along to the next one */
+html[data-vt="across"] .switcher__mark { view-transition-name: vt-mark; }
+::view-transition-group(vt-mark) {
+  z-index: 3;
+  animation-duration: 460ms;
+  animation-timing-function: var(--vt-ease-move);
+}
+
+/* From the band at a page's end the picture changes shape on the way, so the
+   first of the two gives way sooner */
+html[data-vt="across"]::view-transition-old(vt-hero):not(:only-child) {
+  overflow: clip;
+  animation-duration: 140ms;
+}
+
+/* That's already plenty of movement, so the text only fades and lifts a little */
+html[data-vt="across"] { --vt-lift: 12px; --vt-scale: 0; }
+
 ::view-transition-group(vt-bar),
 ::view-transition-group(vt-bar-content),
 ::view-transition-group(vt-tabs),
 ::view-transition-group(vt-tabs-content) { z-index: 2; }
 ::view-transition-group(vt-hero),
-::view-transition-group(vt-title) { z-index: 3; }
-::view-transition-group(vt-nav) { z-index: 4; }
-/* The background's shapes where they cross the navbar */
-::view-transition-group(vt-nav-shapes) { z-index: 5; }
+::view-transition-group(vt-info),
+::view-transition-group(vt-title) { z-index: 4; }
 
-/* On screen in both pages, the header holds still: a crossfade with itself dips
-   darker on the way */
-::view-transition-old(vt-nav):not(:only-child),
-::view-transition-old(vt-nav-shapes):not(:only-child) {
-  display: none;
-}
-
-::view-transition-new(vt-nav):not(:only-child),
-::view-transition-new(vt-nav-shapes):not(:only-child) {
-  animation: none;
-}
+/* The logo is shown as it is now, mid-dance, rather than blended with how it
+   stood on the page before */
+::view-transition-group(vt-logo) { z-index: 5; animation: none; }
+::view-transition-old(vt-logo) { display: none; }
+::view-transition-new(vt-logo) { animation: none; }
 
 /* A theme change (src/utils/themeTransition.ts): the old page stays put while
    the new one is revealed over it, in a circle from the toggle (`reveal`, whose
@@ -1172,103 +802,6 @@ html[data-theme-vt] .theme-toggle {
 ::view-transition-new(theme-toggle),
 ::view-transition-group(theme-toggle) {
   animation: none;
-}
-
-/* Scroll-in reveal for home page Banners: the card eases up from slightly
-   faded, then its object settles a beat later. Starts partly visible so it
-   reads as a settle rather than an appearance. `transform: none` once shown
-   (rather than translateY(0)) so nothing is left promoted to a compositing
-   layer. */
-.reveal {
-  opacity: 0.4;
-  transform: translateY(10px);
-  transition:
-    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-
-.reveal .reveal-object {
-  opacity: 0.6;
-  transform: translateY(12px);
-  transition:
-    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 1s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--reveal-delay, 0ms) + 120ms);
-}
-
-.reveal.is-visible,
-.reveal.is-visible .reveal-object {
-  opacity: 1;
-  transform: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal,
-  .reveal .reveal-object {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-}
-
-.carousel-btn {
-  transition:
-    background-color 0.35s ease,
-    color 0.35s ease,
-    box-shadow 0.35s ease,
-    border-color 0.35s ease;
-  -webkit-transition:
-    background-color 0.35s ease,
-    color 0.35s ease,
-    box-shadow 0.35s ease,
-    border-color 0.35s ease;
-}
-
-@keyframes dotFadeIn {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) scale(0);
-    -webkit-transform: translateX(-50%) scale(0);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(-50%) scale(1);
-    -webkit-transform: translateX(-50%) scale(1);
-  }
-}
-
-@-webkit-keyframes dotFadeIn {
-  from {
-    opacity: 0;
-    -webkit-transform: translateX(-50%) scale(0);
-  }
-
-  to {
-    opacity: 1;
-    -webkit-transform: translateX(-50%) scale(1);
-  }
-}
-
-.dot-fade-in {
-  animation: dotFadeIn 0.3s ease-out both;
-  -webkit-animation: dotFadeIn 0.3s ease-out both;
-}
-
-/* iOS optimization styles */
-.ios-optimize {
-  -webkit-backface-visibility: hidden;
-  -webkit-transform: translateZ(0);
-  backface-visibility: hidden;
-  transform: translateZ(0);
-  will-change: transform, opacity;
-}
-
-/* Prevent backdrop-filter flicker on iOS */
-.button-backdrop {
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
 }
 
 .carousel-item {
@@ -1304,17 +837,6 @@ html[data-theme-vt] .theme-toggle {
      over the arrows/indicators (Safari lets backface-visibility layers
      jump above z-indexed siblings during transform transitions). */
   isolation: isolate;
-}
-
-/* Bootstrap gives these z-index 1/2, and its stylesheet is imported from
-   lazy route chunks, so Tailwind's z-10 on them loses or wins depending on
-   load order. Pin them here with higher specificity instead, and give them
-   their own layer so they stay above the composited slides. */
-.carousel > .carousel-control-prev,
-.carousel > .carousel-control-next,
-.carousel > .carousel-indicators {
-  z-index: 3;
-  transform: translateZ(0);
 }
 
 /* Carousel image viewer (@jekrch/react-viewport-lightbox). Theme color is
@@ -1402,24 +924,6 @@ html[data-theme-vt] .theme-toggle {
   40%  { transform: translate(20px, 20px) rotate(0deg); } /* Wait */
   60%  { transform: translate(20px, 20px) rotate(90deg); } /* Turn */
   100% { transform: translate(20px, 20px) rotate(90deg); } /* Stay */
-}
-
-/* Slow horizontal marquee for the project-view strip when it overflows.
-   The track holds two identical copies, so -50% loops seamlessly. */
-@keyframes jk-carousel-marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-
-.carousel-marquee {
-  animation: jk-carousel-marquee var(--marquee-duration, 40s) linear infinite;
-  will-change: transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .carousel-marquee {
-    animation: none;
-  }
 }
 
 

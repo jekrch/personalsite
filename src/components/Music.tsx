@@ -12,7 +12,8 @@ const Music: FC = () => {
   return (
 
     <div className="App">
-      <Container style={{ fontFamily: "helvetica", fontSize: 14 }}>
+      <Container>
+        <h1 className="page-title">Music</h1>
 
         <p>
           I've made music most of my life with family and friends. Since I was a teenager, I've probably been in a dozen bands, across various genres and sensibilities: rock, pop, experimental, hip-hop, dixieland jazz, bluegrass. But alas, I've been on a bandless streak for the last several years.
