@@ -19,8 +19,8 @@ const architectureChart = `flowchart TD
   worker[Cloudflare Worker: editor API]
   repo[(GitHub Repo: JSON data)]
   deploy[GitHub Action: build on push]
-  sync[GitHub Action: sheet sync · twice daily]
-  sheet[Google Sheet: historical data]
+  sync[GitHub Action: closet sync · weekly]
+  closet[closet-picks.com]
   films[OMDb · TMDb]
   pages[GitHub Pages]
 
@@ -32,8 +32,7 @@ const architectureChart = `flowchart TD
   repo -->|push| deploy
   deploy -->|"new films · credits"| films
   deploy -->|"merge edits · build"| pages
-  sheet -->|CSV| sync
-  sync -->|film details| films
+  sync -->|Criterion Closet picks| closet
   sync -->|commit| repo
   pages -->|static site| user
 
@@ -42,7 +41,7 @@ const architectureChart = `flowchart TD
   classDef ext fill:#f3f4f6,stroke:#9ca3af,color:#4b5563
   class repo,worker,deploy teal
   class sync,pages gray
-  class user,gis,sheet,films ext
+  class user,gis,closet,films ext
 `
 
 // The demo leads; `heroOf` keeps the home card's screenshot morphing into it
@@ -62,11 +61,11 @@ const imagePaths: CarouselSlide[] = [
 ]
 
 const integrations: Integration[] = [
-  { name: "OMDb API", url: "https://www.omdbapi.com", provides: "Core film details by IMDb ID; title search for the add-film picker", calledFrom: "Sync Action, editor Worker" },
-  { name: "TMDb API", url: "https://developer.themoviedb.org", provides: "IMDb ID lookup, cast and crew credits, person profiles, keywords, images, trailer keys", calledFrom: "Sync Action" },
+  { name: "OMDb API", url: "https://www.omdbapi.com", provides: "Core film details by IMDb ID; title search for the add-film picker", calledFrom: "Deploy Action, editor Worker" },
+  { name: "TMDb API", url: "https://developer.themoviedb.org", provides: "IMDb ID lookup, cast and crew credits, person profiles, keywords, images, trailer keys", calledFrom: "Deploy Action" },
   { name: "Google Identity Services", url: "https://developers.google.com/identity/gsi/web", provides: "Member sign-in; ID tokens verified against Google's JWKS", calledFrom: "Browser, editor Worker" },
   { name: "GitHub API", url: "https://docs.github.com/en/rest", provides: "Commits member edits to the repo", calledFrom: "Editor Worker" },
-  { name: "Google Sheets", url: "https://www.google.com/sheets/about/", provides: "Historical scores and reviews (CSV export of the original sheet)", calledFrom: "Sync Action" },
+  { name: "closet-picks.com", url: "https://closet-picks.com", provides: "Which Criterion Closet visits picked each film", calledFrom: "Closet sync and deploy Actions" },
   { name: "YouTube", url: "https://www.youtube.com", provides: "Trailer embeds (youtube-nocookie)", calledFrom: "Browser" },
   { name: "Umami", url: "https://umami.is", provides: "Privacy-friendly page analytics", calledFrom: "Browser" },
 ]
@@ -75,7 +74,7 @@ const stack: StackLayer[] = [
   { layer: "Frontend", tech: "React 19, TypeScript 7, Vite 8 (Rolldown), React Router" },
   { layer: "UI & visualization", tech: "Tailwind CSS 4, Framer Motion, Swiper, Highcharts (stats), React Flow + dagre (film connection graph), react-markdown, Heroicons" },
   { layer: "Editing", tech: "Cloudflare Worker (Wrangler), jose (JWT verification), Google sign-in" },
-  { layer: "Data pipeline", tech: "GitHub Actions on a twice-daily cron and on push, Python (pandas, requests)" },
+  { layer: "Data pipeline", tech: "GitHub Actions on push and on a weekly cron, Python (requests)" },
   { layer: "Storage", tech: "JSON committed to the GitHub repo; Worker and CI write separate files, merged at build" },
   { layer: "Hosting", tech: "GitHub Pages (custom domain), installable PWA via vite-plugin-pwa" },
   { layer: "Tooling & tests", tech: "Bun, Jest, Testing Library, Oxlint, Prettier" },
@@ -113,7 +112,7 @@ const FilmClub: FC = () => {
         </p>
 
         <p className="mb-4">
-        I've since replaced the sheet with editing on the site itself. Members sign in with Google, and a Cloudflare Worker verifies the token, matches the account to a club member, validates the change, and commits it to the repo through the GitHub API. Each commit triggers a build, so edits go live in about a minute. The site stays static and only talks to the Worker while someone is editing. The old sheet is still synced for historical data, but new content goes through the site.
+        I've since replaced the sheet with editing on the site itself. Members sign in with Google, and a Cloudflare Worker verifies the token, matches the account to a club member, validates the change, and commits it to the repo through the GitHub API. Each commit triggers a build, so edits go live in about a minute. The site stays static and only talks to the Worker while someone is editing. The old sheet's records were imported into the repo in December 2026, and the site no longer reads it.
         </p>
 
         <MermaidDiagram chart={architectureChart} />

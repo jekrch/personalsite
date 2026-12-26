@@ -61,18 +61,33 @@ async function renderAssets({ L, style, site }) {
   return out;
 }
 
+// A zoom's center, pulled in so its window stays inside the page.
+function clampZoom({ scale, cx, cy }, { width, height }) {
+  const hw = width / scale / 2, hh = height / scale / 2;
+  return {
+    scale,
+    cx: Math.min(width - hw, Math.max(hw, cx)),
+    cy: Math.min(height - hh, Math.max(hh, cy)),
+  };
+}
+
 // Zoom state at time t: each zoom event eases from the state at its start to its target.
-function zoomAt(zooms, t, viewport) {
-  let cur = { scale: 1, cx: viewport.width / 2, cy: viewport.height / 2 };
-  for (const z of zooms) {
+// The center moves in step with the window's size (1 / scale), not with time, which keeps one
+// point of the page still on screen: the camera heads straight for the target. Easing the two
+// separately, or from an unclamped center, zooms one way first and then slides sideways.
+export function zoomAt(zooms, t, viewport) {
+  let cur = clampZoom({ scale: 1, cx: 0, cy: 0 }, viewport);
+  for (const [i, z] of zooms.entries()) {
     if (t < z.t) break;
-    const p = ease((t - z.t) / (z.ms / 1000));
-    const to = { scale: z.scale, cx: z.cx, cy: z.cy };
-    cur = p >= 1 ? to : {
-      scale: cur.scale + (to.scale - cur.scale) * p,
-      cx: cur.cx + (to.cx - cur.cx) * p,
-      cy: cur.cy + (to.cy - cur.cy) * p,
-    };
+    // A zoom cut short by the next one hands over the state it had reached.
+    const until = Math.min(t, zooms[i + 1]?.t ?? Infinity);
+    const p = ease((until - z.t) / (z.ms / 1000));
+    const to = clampZoom(z, viewport);
+    if (p >= 1) { cur = to; continue; }
+    const scale = cur.scale + (to.scale - cur.scale) * p;
+    const size = 1 / to.scale - 1 / cur.scale;
+    const q = Math.abs(size) < 1e-6 ? p : (1 / scale - 1 / cur.scale) / size;
+    cur = { scale, cx: cur.cx + (to.cx - cur.cx) * q, cy: cur.cy + (to.cy - cur.cy) * q };
   }
   return cur;
 }

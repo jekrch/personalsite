@@ -28,12 +28,12 @@ const imagePaths: CarouselSlide[] = [
 
 const integrations: Integration[] = [
   { name: "chords-db", url: "https://github.com/tombatossals/chords-db", provides: "Guitar and ukulele chord fingerings, with multiple positions per chord", calledFrom: "Bundled (npm)" },
-  { name: "tonejs-instruments", url: "https://github.com/nbrosowsky/tonejs-instruments", provides: "Electric guitar, nylon guitar, and harp samples", calledFrom: "Bundled (npm), loaded on demand" },
+  { name: "tonejs-instruments", url: "https://github.com/nbrosowsky/tonejs-instruments", provides: "Piano, electric guitar, nylon guitar, and harp samples", calledFrom: "Bundled (npm), loaded on demand" },
   { name: "Umami", url: "https://umami.is", provides: "Privacy-friendly page analytics", calledFrom: "Browser" },
 ]
 
 const stack: StackLayer[] = [
-  { layer: "Frontend", tech: "React 19, TypeScript, Vite 8 (Rolldown), React Router 8" },
+  { layer: "Frontend", tech: "React 19, TypeScript, Vite 8 (Rolldown), Zustand" },
   { layer: "UI", tech: "Tailwind CSS 3, shadcn/ui (Radix primitives, cmdk), dnd-kit (drag-to-reorder chords and sections), Lucide icons, Web Animations API transitions" },
   { layer: "Export", tech: "html-to-image (renders the chord chart to a downloadable PNG)" },
   { layer: "Music & audio", tech: "Tone.js (synth voices and samplers), Tonal (notes and Roman numeral progressions), react-chords (guitar/ukulele diagrams)" },

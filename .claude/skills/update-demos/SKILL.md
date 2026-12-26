@@ -261,7 +261,12 @@ Recipes the manifest depends on that aren't obvious from the live site:
   opens from its overlay's expand button (`button[aria-label='View <name> full screen']`;
   a first tap on the card only selects it), then `Details` opens `.info-modal-scroll`. The
   filter's search box is `input[placeholder^='name, taxa']`; the zone/species/tag sections
-  are collapsed accordions. Web view nodes sit just above their name label: hover with
+  are collapsed accordions. **Don't type a search on camera**: every key restarts the wall's
+  420 ms reflow, so the cards hang mid-air until typing stops. Click one facet instead. Setup
+  leaves Filter > Other expanded and opens the Monarch's details once, so on camera the panel
+  opens in one go and the drawer doesn't stall decoding images. The details text is small, so
+  zoom in and scroll to its section headings (`.info-modal-scroll p:text-is('Zone')`). The
+  user doesn't want the sort feature shown, and wants plenty of the details. Web view nodes sit just above their name label: hover with
   `"text=Cardinal"` and `offset: [0.5, -1.05]`. Hovering lights up that species'
   relationships. The Telegram agent isn't on the site.
 - **Modal Chord Buildr** (`modal-tour`, viewport 1180×867 to match its 1.36 screenshots,

@@ -1,6 +1,6 @@
- Install dependencies with `npm install` 
+ Install dependencies with `bun install`
 
-Start app `npm run start`
+Start the app with `bun run start`, then open `http://localhost:3000`
 
 ## License
 

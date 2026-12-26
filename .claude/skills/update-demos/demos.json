@@ -653,9 +653,67 @@
       "demos": [
         {
           "id": "plantyj-tour",
-          "note": "Wall of garden photos → sort by BioCLIP similarity → search 'new england aster', open it and scroll its details (species, tags, zone) → Web view, hovering the Cardinal and Red Admiral to light up who eats, pollinates and hosts whom → Tree view, zoomed to its leaves",
+          "note": "Wall of garden photos → one-click Insect filter (typing in the search box restarts the wall's reflow on every key, so it stalls on video) → open the Monarch and read down its details, zoomed: zone, species, lineage, conservation, life-cycle timeline, BioCLIP match, eco fit → its own web → the whole garden's Web view, hovering the Cardinal → Tree view, zoomed to its leaves",
           "path": "/",
           "waitFor": "button:has-text('Wall')",
+          "setup": [
+            {
+              "click": "button:has-text('FILTER')",
+              "wait": 500
+            },
+            {
+              "click": ".filter-control span:text-is('OTHER')",
+              "wait": 500
+            },
+            {
+              "click": ".filter-control span:text-is('INSECT')",
+              "wait": 1500
+            },
+            {
+              "hover": "img[alt='Monarch Butterfly']",
+              "wait": 300
+            },
+            {
+              "click": "button[aria-label='View Monarch Butterfly full screen']",
+              "waitFor": "button:has-text('Details')",
+              "wait": 1000
+            },
+            {
+              "click": "button:has-text('Details')",
+              "waitFor": ".info-modal-scroll",
+              "wait": 800
+            },
+            {
+              "scroll": {
+                "by": 2000
+              },
+              "within": ".info-modal-scroll",
+              "duration": 1200,
+              "wait": 300
+            },
+            {
+              "click": "button:text-matches('^Web\\\\s*\\\\(')",
+              "wait": 1200
+            },
+            {
+              "press": "Escape",
+              "wait": 500
+            },
+            {
+              "press": "Escape",
+              "wait": 600
+            },
+            {
+              "scroll": 0,
+              "duration": 600,
+              "wait": 300
+            },
+            {
+              "click": "button[aria-label^='Clear 1 filter']",
+              "waitForHidden": "button[aria-label^='Clear 1 filter']",
+              "wait": 1500
+            }
+          ],
           "steps": [
             {
               "caption": "A journal of what grows in and visits the garden",
@@ -674,60 +732,73 @@
               "wait": 300
             },
             {
-              "caption": "Sort by what looks alike, using BioCLIP",
-              "click": ".sort-control button >> nth=0",
-              "wait": 500
-            },
-            {
-              "click": ".sort-control button:has-text('Similarity')",
-              "wait": 2000
-            },
-            {
-              "scroll": {
-                "by": 900
-              },
-              "duration": 2400,
+              "caption": "Filter to just the insects",
+              "click": "button:has-text('FILTER')",
+              "waitFor": ".filter-control span:text-is('INSECT')",
               "wait": 700
             },
             {
-              "scroll": 0,
-              "duration": 1000,
-              "wait": 200
+              "click": ".filter-control span:text-is('INSECT')",
+              "wait": 1500
             },
             {
-              "caption": "Search by name, taxonomy or tag",
-              "click": "button:has-text('FILTER')",
-              "waitFor": "input[placeholder^='name, taxa']",
-              "wait": 300
-            },
-            {
-              "type": "new england aster",
-              "into": "input[placeholder^='name, taxa']",
-              "delay": 70,
-              "wait": 1600
-            },
-            {
-              "caption": "Each photo opens to its species and place in the garden",
-              "hover": "img[alt='New England Aster']",
+              "hover": "img[alt='Monarch Butterfly']",
               "wait": 500
             },
             {
-              "click": "button[aria-label='View New England Aster full screen']",
+              "caption": "Open a photo for the full story",
+              "click": "button[aria-label='View Monarch Butterfly full screen']",
               "waitFor": "button:has-text('Details')",
-              "wait": 1300
+              "wait": 1200
             },
             {
               "click": "button:has-text('Details')",
               "waitFor": ".info-modal-scroll",
-              "wait": 1000
+              "wait": 900
             },
             {
-              "scroll": {
-                "by": 650
-              },
-              "within": ".info-modal-scroll",
-              "duration": 1800,
-              "wait": 1200
+              "zoom": 1.65,
+              "at": [
+                552,
+                330
+              ],
+              "wait": 1900
+            },
+            {
+              "caption": "Where in the garden it was seen",
+              "scroll": ".info-modal-scroll p:text-is('Zone')",
+              "duration": 1500,
+              "wait": 1500
+            },
+            {
+              "caption": "What it is, and where it sits in the tree of life",
+              "scroll": ".info-modal-scroll p:text-is('About this species')",
+              "duration": 1500,
+              "wait": 2300
+            },
+            {
+              "caption": "How it's faring, and when each life stage appears",
+              "scroll": ".info-modal-scroll p:text-is('Conservation status')",
+              "duration": 1500,
+              "wait": 2600
+            },
+            {
+              "caption": "BioCLIP checks the ID from the photo",
+              "scroll": ".info-modal-scroll p:text-is('BioCLIP prediction')",
+              "duration": 1500,
+              "wait": 1700
+            },
+            {
+              "caption": "AI weighs how well it fits the garden",
+              "scroll": ".info-modal-scroll p:text-is('Ecological Fit Analysis (AI-generated)')",
+              "duration": 1500,
+              "wait": 2300
+            },
+            {
+              "caption": "See who eats, pollinates and hosts whom",
+              "click": "button:text-matches('^Web\\\\s*\\\\(')",
+              "zoom": 1,
+              "wait": 2600
             },
             {
               "press": "Escape",
@@ -738,21 +809,12 @@
               "wait": 500
             },
             {
-              "caption": "See who eats, pollinates and hosts whom",
               "click": "button:has-text('Web')",
               "waitFor": "text=Cardinal",
-              "wait": 1200
+              "wait": 1000
             },
             {
               "hover": "text=Cardinal",
-              "offset": [
-                0.5,
-                -1.05
-              ],
-              "wait": 2000
-            },
-            {
-              "hover": "text=Red Admiral",
               "offset": [
                 0.5,
                 -1.05
@@ -767,7 +829,7 @@
             {
               "zoom": 1.9,
               "at": [
-                830,
+                620,
                 300
               ],
               "wait": 2600

@@ -20,11 +20,11 @@ const architectureChart = `flowchart TD
   tg[Telegram Bot]
   cf[Cloudflare Worker]
   repo[(GitHub Repo)]
-  metaAction[GitHub Action: metadata]
-  embAction[GitHub Action: embeddings]
+  metaAction[GitHub Action: metadata + embeddings]
   meta[Metadata: pHash · CIELAB · dims]
   wiki[MediaWiki API]
   vine[Comic Vine API]
+  metron[Metron API]
   emb[Embeddings: SigLIP · DINOv2 · VGG-16 · CSD]
   pages[GitHub Pages]
 
@@ -33,18 +33,18 @@ const architectureChart = `flowchart TD
   cf -->|commit| repo
   repo --> pages
   repo --> metaAction
-  repo --> embAction
   metaAction --> meta
   metaAction --> wiki
   metaAction --> vine
-  embAction --> emb
+  metaAction --> metron
+  metaAction --> emb
 
   classDef teal fill:#5b8592,stroke:#3f5e69,color:#ffffff
   classDef gray fill:#e5e7eb,stroke:#9ca3af,color:#374151
   classDef ext fill:#f3f4f6,stroke:#9ca3af,color:#4b5563
-  class repo,metaAction,embAction teal
+  class repo,metaAction teal
   class tg,cf,pages,meta,emb gray
-  class wiki,vine,user ext
+  class wiki,vine,metron,user ext
 `
 
 const agentChart = `flowchart TD
@@ -61,7 +61,7 @@ const agentChart = `flowchart TD
   judge[Gemini judge: install · retry · skip]
   publishJob[Publish job: install · verify · before/after to chat]
   branch[(restore/seq branch)]
-  metaAction[GitHub Actions: metadata + embeddings]
+  metaAction[GitHub Action: metadata + embeddings]
 
   user -->|commands · photos| tg
   tg --> cf
@@ -114,8 +114,8 @@ const integrations: Integration[] = [
   { name: "MediaWiki API", url: "https://www.mediawiki.org/wiki/API:Main_page", provides: "Artist and series descriptions from Wikipedia", calledFrom: "Metadata Action" },
   { name: "Comic Vine API", url: "https://comicvine.gamespot.com/api/", provides: "Fallback descriptions, publisher, start year, issue count, artist birth/death years, covers; series lookups for the agent", calledFrom: "Metadata Action, Cloudflare Worker" },
   { name: "Metron API", url: "https://metron.cloud", provides: "Artist and series backfill, per-issue creator credits, series covers; series lookups for the agent", calledFrom: "Metadata Action, Cloudflare Worker" },
-  { name: "Hugging Face Hub", url: "https://huggingface.co", provides: "SigLIP (google/siglip-base-patch16-224), DINOv2 (facebook/dinov2-with-registers-small), and CSD (tomg-group-umd/CSD-ViT-L) weights; the ONNX SigLIP text model for visual search", calledFrom: "Embeddings Action, Browser" },
-  { name: "PyTorch Hub", url: "https://pytorch.org/vision/stable/models.html", provides: "VGG-16 ImageNet weights for Gram-matrix style embeddings", calledFrom: "Embeddings Action" },
+  { name: "Hugging Face Hub", url: "https://huggingface.co", provides: "SigLIP (google/siglip-base-patch16-224), DINOv2 (facebook/dinov2-with-registers-small), and CSD (tomg-group-umd/CSD-ViT-L) weights; the ONNX SigLIP text model for visual search", calledFrom: "Metadata Action, Browser" },
+  { name: "PyTorch Hub", url: "https://pytorch.org/vision/stable/models.html", provides: "VGG-16 ImageNet weights for Gram-matrix style embeddings", calledFrom: "Metadata Action" },
 ]
 
 const stack: StackLayer[] = [
@@ -149,7 +149,7 @@ const ComicSnaps: FC = () => {
 
         <SectionHeading id="overview" title="Overview" />
         <p>
-        Comic Snaps is a web app I built for myself and friends to collect and document comic book panels we like. With comics being a highly collaborative, serialized, typically short-form medium, it's easy to find yourself swiming in a sea of different artists, colorists, writers, letterers. Despite my love of various titles, I often found it difficult to keep track of the beloved creators behind them. Comic Snaps has made this a breeze; leveraging automation and some generous public integrations to handle all of the leg-work. 
+        Comic Snaps is a web app I built for myself and friends to collect and document comic book panels we like. With comics being a highly collaborative, serialized, typically short-form medium, it's easy to find yourself swimming in a sea of different artists, colorists, writers, letterers. Despite my love of various titles, I often found it difficult to keep track of the beloved creators behind them. Comic Snaps has made this a breeze; leveraging automation and some generous public integrations to handle all of the leg-work. 
         </p>
         <p>
         I've also used this project as an opportunity to try out different kinds of open-source neural network vision models and offer some interactive and educational primers on how they work.
@@ -169,15 +169,15 @@ const ComicSnaps: FC = () => {
         <MermaidDiagram chart={architectureChart} />
 
         <p>
-        On the backend, another GitHub Action runs a Python script after each relevant repo update to compute metadata and neural network embeddings for new panels. The basic metadata covers pixel dimensions, dominant CIELAB colors, perceptual hashes (pHash), and a colorfulness metric that separates black-and-white art from color. The script also pulls artist and series descriptions from the MediaWiki API, then falls back to the Comic Vine API to fill in whatever's still missing and add fields like publisher, start year, issue count, and artist birth/death years.
+        On the backend, another GitHub Action runs Python scripts after each relevant repo update to compute metadata and neural network embeddings for new panels. The basic metadata covers pixel dimensions, dominant CIELAB colors, perceptual hashes (pHash), and a colorfulness metric that separates black-and-white art from color. It also pulls artist and series descriptions from the MediaWiki API, then falls back to the Comic Vine API to fill in whatever's still missing and add fields like publisher, start year, issue count, and artist birth/death years. Metron comes last, filling remaining gaps and adding the creator credits for each issue.
         </p>
 
         <p>
-        For more interesting visual categorization, the script generates four kinds of embeddings. SigLIP (768 dimensions) handles conceptual and semantic similarity, and DINOv2 (384 dimensions) handles structure and composition. VGG-16 Gram matrices, reduced with PCA, capture mark-making style (hatching, stippling, inking) regardless of what the panel depicts. CSD (Contrastive Style Descriptors, a CLIP model fine-tuned on artistic style) turned out to be the best of the four at grouping an artist's panels, even across different series.
+        For more interesting visual categorization, the Action generates four kinds of embeddings. SigLIP (768 dimensions) handles conceptual and semantic similarity, and DINOv2 (384 dimensions) handles structure and composition. VGG-16 Gram matrices, reduced with PCA, capture mark-making style (hatching, stippling, inking) regardless of what the panel depicts. CSD (Contrastive Style Descriptors, a CLIP model fine-tuned on artistic style) turned out to be the best of the four at grouping an artist's panels, even across different series.
         </p>
 
         <p>
-        The frontend uses these embeddings for sorting and browsing. You can arrange the gallery into greedy nearest-neighbor chains using any of the distance metrics, or open a force-directed similarity graph of the whole collection, where node positions and edge thickness show how close panels are in composition, meaning, or rendering style. There's also an opt-in visual search: you describe what you're looking for, like "a car at night," and SigLIP's text model, running in the browser with Transformers.js, matches the phrase against the panels' existing SigLIP vectors. Nothing you type leaves the browser.
+        The frontend uses these embeddings for sorting and browsing. You can arrange the gallery into greedy nearest-neighbor chains using any of the distance metrics, or open a force-directed similarity graph centered on any panel, which shows its nearest neighbors in composition, meaning, or rendering style. Edge length reflects how close they are, and double-clicking a neighbor recenters the graph on it. There's also an opt-in visual search: you describe what you're looking for, like "a car at night," and SigLIP's text model, running in the browser with Transformers.js, matches the phrase against the panels' existing SigLIP vectors. Nothing you type leaves the browser.
         </p>
 
         <SectionHeading id="agent" title="Agent" className="mt-10" />

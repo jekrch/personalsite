@@ -72,7 +72,7 @@ const imagePaths: CarouselSlide[] = [
 ]
 
 const integrations: Integration[] = [
-  { name: "MIDI.js Soundfonts", url: "https://github.com/gleitz/midi-js-soundfonts", provides: "MusyngKite instrument samples for playback", calledFrom: "Browser" },
+  { name: "MIDI.js Soundfonts", url: "https://github.com/gleitz/midi-js-soundfonts", provides: "MusyngKite and FluidR3_GM instrument samples for playback", calledFrom: "Browser" },
   { name: "Google Identity Services", url: "https://developers.google.com/identity/gsi/web", provides: "OAuth token for optional Drive sync (drive.file scope)", calledFrom: "Browser" },
   { name: "Google Drive API", url: "https://developers.google.com/drive/api", provides: "Saves and loads the song library as a JSON file in the user's own Drive", calledFrom: "Browser" },
   { name: "Umami", url: "https://umami.is", provides: "Privacy-friendly page analytics", calledFrom: "Browser" },
@@ -152,7 +152,7 @@ const ChordBuildr: FC = () => {
         </p>
         <MermaidDiagram chart={architectureChart} />
         <p>
-          Everything else runs client-side too. Instrument samples come from the MIDI.js soundfonts and play through Web Audio. The song library autosaves to localStorage, and signing in with Google adds a copy as a JSON file in your own Drive.
+          Everything else runs client-side too. Instruments are either samples from the MIDI.js soundfonts or synthesized voices, played through Web Audio. The song library autosaves to localStorage, and signing in with Google adds a copy as a JSON file in your own Drive.
         </p>
         <p>
           The same Docker Compose setup also runs a Go API and an MCP server over the database. These expose the voice-leading engine, a SQL function that searches for the smoothest progression from a starting chord, so I can prompt for progressions from an LLM client. They only run locally for now.

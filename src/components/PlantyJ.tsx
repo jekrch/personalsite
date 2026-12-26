@@ -18,19 +18,21 @@ const Security = draft("PlantyJSecurity")
 const architectureChart = `flowchart TD
   user([User])
   tg[Telegram Bot]
-  cf[Cloudflare Worker: fetch + cron]
-  kv[(KV: job queue + cache)]
+  cf[Cloudflare Worker: webhook + queue + cron]
+  queue[(Cloudflare Queue: long LLM jobs)]
+  kv[(KV: threads · proposals · analysis queue)]
   gem[Gemini API]
   repo[(GitHub Repo)]
   metaAction[GitHub Action: metadata + BioCLIP]
   meta[Metadata: pHash · CIELAB · dims]
-  emb[BioCLIP: 512-d embeddings · ToL species ID]
-  enrich[GBIF · POWO · Wikipedia]
+  emb[BioCLIP 2: 768-d embeddings · ToL species ID]
+  enrich[GBIF · POWO · Wikipedia · iNaturalist · Wikidata · NatureServe]
   pages[GitHub Pages]
 
   user -->|photo / command| tg
   tg --> cf
-  cf -->|queue LLM jobs| kv
+  cf <-->|runs long| queue
+  cf <-->|state| kv
   cf -->|"/ask · /identify · /analyze"| gem
   cf -->|commit| repo
   repo --> pages
@@ -43,7 +45,7 @@ const architectureChart = `flowchart TD
   classDef gray fill:#e5e7eb,stroke:#9ca3af,color:#374151
   classDef ext fill:#f3f4f6,stroke:#9ca3af,color:#4b5563
   class repo,metaAction teal
-  class tg,cf,kv,pages,meta,emb gray
+  class tg,cf,queue,kv,pages,meta,emb gray
   class gem,enrich,user ext
 `
 
@@ -52,7 +54,7 @@ const imagePaths: CarouselSlide[] = [
   {
     video: "/demos/plantyj-tour.mp4",
     poster: "/demos/plantyj-tour.poster.jpg",
-    label: "PlantyJ demo: the wall of garden photos sorted by visual similarity, a search for New England asters, one opened to its species details, the Cardinal's and Red Admiral's relationships lit up in the web view, and the taxonomy tree",
+    label: "PlantyJ demo: the wall of garden photos filtered to insects, a Monarch opened to its garden zone, species description, lineage, conservation status, life-cycle timeline, BioCLIP match and ecological fit, its relationships and the Cardinal's in the web view, and the taxonomy tree",
     aspect: 1600 / 1088,
     heroOf: "/images/plantyj1.png",
   },
@@ -69,15 +71,15 @@ const imagePaths: CarouselSlide[] = [
 
 const integrations: Integration[] = [
   { name: "Telegram Bot API", url: "https://core.telegram.org/bots/api", provides: "Photos, captions, and commands in (webhook); bot replies out", calledFrom: "Bot Worker" },
-  { name: "Gemini API", url: "https://ai.google.dev/gemini-api/docs", provides: "/ask answers, change proposals, /identify, ecological fit analysis grounded with Google Search; context caching", calledFrom: "Bot Worker (cron)" },
+  { name: "Gemini API", url: "https://ai.google.dev/gemini-api/docs", provides: "/ask answers, change proposals, /identify, ecological fit analysis grounded with Google Search", calledFrom: "Bot Worker" },
   { name: "GitHub API", url: "https://docs.github.com/en/rest", provides: "Commits photos, plant data, and relationships to the repo", calledFrom: "Bot Worker" },
   { name: "GBIF API", url: "https://techdocs.gbif.org/en/openapi/", provides: "Canonical taxonomy and vernacular names", calledFrom: "Metadata Action, browser" },
   { name: "POWO API", url: "https://powo.science.kew.org", provides: "Native range", calledFrom: "Metadata Action, browser" },
   { name: "Wikipedia API", url: "https://www.mediawiki.org/wiki/API:Main_page", provides: "Species descriptions and summaries", calledFrom: "Metadata Action, browser" },
   { name: "iNaturalist API", url: "https://api.inaturalist.org/v1/docs/", provides: "Taxon records; species autocomplete", calledFrom: "Metadata Action, browser" },
-  { name: "Wikidata API", url: "https://www.wikidata.org/wiki/Wikidata:Data_access", provides: "Traits such as toxicity and edibility", calledFrom: "Metadata Action" },
+  { name: "Wikidata API", url: "https://www.wikidata.org/wiki/Wikidata:Data_access", provides: "Link to the species' Wikidata item", calledFrom: "Metadata Action" },
   { name: "NatureServe Explorer API", url: "https://explorer.natureserve.org/api-docs/", provides: "Conservation status", calledFrom: "Metadata Action" },
-  { name: "Hugging Face Hub", url: "https://huggingface.co/imageomics/bioclip", provides: "BioCLIP weights for embeddings and Tree of Life species ID", calledFrom: "Embeddings Action" },
+  { name: "Hugging Face Hub", url: "https://huggingface.co/imageomics/bioclip-2", provides: "BioCLIP 2 weights for embeddings and Tree of Life species ID", calledFrom: "Metadata Action" },
   { name: "Google Identity Services", url: "https://developers.google.com/identity/gsi/web", provides: "Sign-in for Drive-backed gardens and share-link usernames", calledFrom: "Browser, public Worker" },
   { name: "Google Drive API", url: "https://developers.google.com/drive/api", provides: "Stores user-owned gardens in their own Drive; serves published gardens through a read proxy", calledFrom: "Browser, public Worker" },
   { name: "Umami", url: "https://umami.is", provides: "Privacy-friendly page analytics", calledFrom: "Browser" },
@@ -87,9 +89,9 @@ const stack: StackLayer[] = [
   { layer: "Frontend", tech: "React 19, TypeScript, Vite, build-time prerender" },
   { layer: "UI & visualization", tech: "Tailwind CSS 4, d3-hierarchy (phylogenetic tree), d3-force (relationship web), d3-shape, react-joyride (guided tour), Lucide icons" },
   { layer: "Ingest & agent", tech: "Telegram bot webhook → Cloudflare Worker with a one-minute cron, @google/genai" },
-  { layer: "Queue & cache", tech: "Cloudflare KV (LLM job queue, Gemini context-cache state, share-link usernames)" },
+  { layer: "Queue & state", tech: "Cloudflare Queues (long model calls, batch /confirm runs), Cloudflare KV (threads, pending proposals, rate limits, analysis queue, cost ledger, share-link usernames)" },
   { layer: "Data pipeline", tech: "GitHub Actions, Python 3.11, Pillow, ImageHash (pHash), scikit-image (CIELAB), NumPy" },
-  { layer: "ML models", tech: "PyTorch, OpenCLIP, pybioclip; BioCLIP" },
+  { layer: "ML models", tech: "PyTorch, OpenCLIP, pybioclip; BioCLIP 2" },
   { layer: "Storage", tech: "JSON and images committed to the GitHub repo (no database); Drive gardens cached in IndexedDB" },
   { layer: "Hosting", tech: "GitHub Pages; a separate Cloudflare Worker for the public garden proxy" },
   { layer: "Tooling & tests", tech: "Bun, bun test" },
@@ -126,7 +128,7 @@ const PlantyJ: FC = () => {
 
         <SectionHeading id="architecture" title="Architecture" className="mt-10" />
         <p>
-        Like Comic Snaps, one of the goals was to lean on automation so the day to day experience is just taking photos and typing questions, while keeping the running cost at zero. There's no database and no server I pay for. The repo is the database, the static site reads JSON straight out of it, and every heavier feature is bolted on as a GitHub Action or a cron driven Cloudflare Worker.
+        Like Comic Snaps, one of the goals was to lean on automation so the day to day experience is just taking photos and typing questions, while keeping the running cost at zero. There's no database and no server I pay for. The repo is the database, the static site reads JSON straight out of it, and every heavier feature is bolted on as a GitHub Action or part of a Cloudflare Worker.
         </p>
 
         <p>
@@ -134,23 +136,23 @@ const PlantyJ: FC = () => {
         </p>
 
         <p>
-        The main differentiator here is the agent. Anything that needs an LLM (the question answering, the change proposals, the ecological analysis) is never run inside the webhook. The worker writes a job to a KV backed queue and returns immediately, and a one minute cron drains that queue, calls Gemini, and posts the result back to Telegram. Gemini calls routinely take ten to sixty seconds, well past a webhook timeout, so without the queue the agent wouldn't work at all.
+        The main differentiator here is the agent. A question or a change request starts inside the webhook, and if Gemini hasn't answered within ten seconds the worker hands it to a Cloudflare Queue, which runs one job at a time and posts the result back to Telegram. Gemini calls can take ten to sixty seconds, too long to hold a webhook open, so without the queue the slower answers would never arrive. The ecological analysis has its own queue in KV, which a one minute cron works through a few at a time.
         </p>
 
         <MermaidDiagram chart={architectureChart} />
 
         <p>
-        On the backend, another GitHub Action runs a Python script whenever the plant data changes. It backfills per image metadata (pixel dimensions for layout placeholders), and it runs every new photo through BioCLIP, a vision model fine tuned on the Tree of Life dataset. BioCLIP gives two things: a 512 dimensional embedding used for similarity sorting that clusters by species and visual form, and a Tree of Life species prediction written back into the record with a confidence score. The same job enriches each species from GBIF for canonical taxonomy and vernacular names, POWO for native range, and Wikipedia for a description, with each source tracked so re-runs only hit each API once and a third party hiccup never fails the build.
+        On the backend, another GitHub Action runs Python scripts whenever the plant data changes. It backfills per image metadata (pixel dimensions for layout placeholders), and it runs every new photo through BioCLIP 2, a vision model trained on the TreeOfLife-200M dataset. BioCLIP gives two things: a 768 dimensional embedding used for similarity sorting that clusters by species and visual form, and a Tree of Life species prediction written back into the record with a confidence score. The same job enriches each species from GBIF for canonical taxonomy and vernacular names, POWO for native range, and Wikipedia for a description, with each source tracked so re-runs only hit each API once and a third party hiccup never fails the build.
         </p>
 
         <p>
-        I also added an ecological fit analysis. For every plant or animal paired with the zone it was photographed in, the bot can produce a short write up of how well that specimen fits that niche, grounded against Google Search so the cited sources are real, and tagged with a GOOD, BAD, or MIXED verdict. Those run through Gemini's Batch API to keep the cost down, so it's a submit then poll workflow, and the verdicts surface on the site in the organism info drawer, on the phylogenetic tree, and as a filter on the gallery.
+        I also added an ecological fit analysis. For every plant or animal paired with the zone it was photographed in, the bot can produce a short write up of how well that specimen fits that niche, grounded against Google Search so the cited sources are real, and tagged with a GOOD, BAD, or MIXED verdict. A single /analyze command queues every pairing that doesn't have one yet, the cron commits them to the repo in small batches, and the verdicts surface on the site in the organism info drawer, on the phylogenetic tree, and as a filter on the gallery.
         </p>
 
         <TelegramChat chat={plantyjChat} className="mb-6 w-full max-w-sm max-md:mx-auto md:float-right md:ml-14 lg:ml-20 xl:ml-24 md:mb-3 md:w-[20rem] lg:w-[21rem]" />
 
         <p>
-        Another agentic piece I'm fond of is photo identification. When we find something we can't name, we send the photo with /identify as the caption and an optional hint about what it might be or where it is. That runs on the same queued cron path as the question answering, so the webhook never blocks on it, and the image goes to Gemini's vision model grounded against the live rollup of every known plant and zone, the property's location and USDA zone, and the current date so seasonality informs what's plausible. The bot replies with up to three ranked candidates, each with a common and scientific name, a confidence, a one line note on what to look for to confirm it, and a ready to ingest caption. If it's clearly a plant already in the journal, the caption reuses that plant's short code so the photo just attaches to it. Otherwise it drafts a fresh entry. A /pick commits the chosen option exactly like a normal photo upload.
+        Another agentic piece I'm fond of is photo identification. When we find something we can't name, we send the photo with /identify as the caption and an optional hint about what it might be or where it is. That runs the same way as the question answering, moving to the queue if it takes too long, and the image goes to Gemini's vision model grounded against the live rollup of every known plant and zone, the property's location and USDA zone, and the current date so seasonality informs what's plausible. The bot replies with up to three ranked candidates, each with a common and scientific name, a confidence, a one line note on what to look for to confirm it, and a ready to ingest caption. If it's clearly a plant already in the journal, the caption reuses that plant's short code so the photo just attaches to it. Otherwise it drafts a fresh entry. A /pick commits the chosen option exactly like a normal photo upload.
         </p>
 
         <p>

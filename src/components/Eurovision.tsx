@@ -122,10 +122,10 @@ const EurovisionRanker: FC = () => {
           Eurovision Ranker is a web app that makes it easy to rank your favorite Eurovision contestants for each contest year going back to 1956. The ranking is stored in the URL so you can save it for later reference or share it with friends. There's a "tour" on the site that demos other features: e.g. you can generate YouTube playlists, explore the official voting results from previous years, view a heat map of your ranking, and other functions that I've added per requests from the Eurovision fan community.
         </p>
         <p>
-          When I first started working on this back in 2022 (roughly the time that I became a believer in this weird event) there were no modern, easily accessible tools for facilitaing viewer rankings. My partner, Jenny, and I would write out the contestants on pieces of paper so we could rearrange them while we debated. 
+          When I first started working on this back in 2022 (roughly the time that I became a believer in this weird event) there were no modern, easily accessible tools for facilitating viewer rankings. My partner, Jenny, and I would write out the contestants on pieces of paper so we could rearrange them while we debated. 
         </p> 
         <p className="mb-10">
-          The lack of tooling back then was a bit surprising. After all, the 2023 Eurovision Song Contest finale drew 168 million viewers, eclipsing the Super Bowl of that same year by over 50 million! Viewers play a critical role in determining the winner over 3 separate events where they cast votes deciding the fates of around 50 contestants. So unsurprisingly, much of the social media surrounding the event is focused on ranking artists in various categories. In short, the contest seemed to be crying out for a solution here, and this app has been my ever-evolving reply. 
+          The lack of tooling back then was a bit surprising. After all, the 2023 Eurovision Song Contest reached 162 million viewers, eclipsing the Super Bowl of that same year by over 45 million! Viewers play a critical role in determining the winner over 3 separate events where they cast votes deciding the fates of around 40 contestants. So unsurprisingly, much of the social media surrounding the event is focused on ranking artists in various categories. In short, the contest seemed to be crying out for a solution here, and this app has been my ever-evolving reply. 
         </p>
 
         <ImageCarousel items={imagePaths} className="min-h-[20em] lg:min-h-[35em] md:min-h-[35em] sm:min-h-[25em] max-sm:min-h-[25em]" />
@@ -137,7 +137,7 @@ const EurovisionRanker: FC = () => {
           Anyone can sign up with an email address or a Google account. A Google sign-in is linked to an existing account only when Google runs that mailbox, since an address on another domain may have changed hands since Google verified it. Sign-up and password reset give the same reply whether or not an address has an account, and the emails they send are limited per mailbox and per client. There's also a cap on the total number of accounts, which I can raise without a deploy, in case a lot of people arrive at once.
         </p>
         <p>
-          To keep hosting cheap, the API, Postgres 16, and Caddy (for TLS) run on one small DigitalOcean droplet. Terraform in a private repo provisions it with a firewall, a reserved IP, and a block volume for the database, and cloud-init sets up Docker Compose on first boot.
+          To keep hosting cheap, the API, Postgres 16, and Caddy (for TLS) run on one small DigitalOcean droplet, alongside the Umami instance that handles analytics for my sites. Terraform in a private repo provisions it with a firewall, a reserved IP, and a block volume for the database, and cloud-init sets up Docker Compose on first boot.
         </p>
         <MermaidDiagram chart={architectureChart} />
         <p>

@@ -57,8 +57,8 @@ export const projects: Project[] = [
     startYear: 2026,
     description: "An agentic garden journal maintained with prompts and photos.",
     summary:
-      "A garden journal driven from a Telegram group with an LLM agent built in. Photos and captions are committed to the repo by a Cloudflare Worker; questions and plain-English change requests go through a KV-backed job queue drained by a cron Worker that calls Gemini, and every proposed change waits for /confirm. A GitHub Actions pipeline runs BioCLIP for species prediction and embeddings and enriches records from GBIF, POWO and Wikipedia.",
-    tech: ["React 19", "TypeScript", "Cloudflare Workers", "Cloudflare KV", "Gemini", "Telegram Bot API", "GitHub Actions", "Python", "PyTorch", "BioCLIP", "D3"],
+      "A garden journal driven from a Telegram group with an LLM agent built in. Photos and captions are committed to the repo by a Cloudflare Worker; questions and plain-English change requests go to Gemini, moving to a Cloudflare Queue when a call runs long, and every proposed change waits for /confirm. A GitHub Actions pipeline runs BioCLIP 2 for species prediction and embeddings and enriches records from GBIF, POWO and Wikipedia.",
+    tech: ["React 19", "TypeScript", "Cloudflare Workers", "Cloudflare Queues", "Cloudflare KV", "Gemini", "Telegram Bot API", "GitHub Actions", "Python", "PyTorch", "BioCLIP", "D3"],
     imageUrl: "/images/plantyj1.png",
     heroClip: { video: "/demos/plantyj-hero.mp4", poster: "/demos/plantyj-hero.poster.webp" },
     gallery: [
@@ -146,7 +146,7 @@ export const projects: Project[] = [
     description: "A data-driven home for a long-running film club.",
     summary:
       "The site for a film club running since 2020: upcoming picks, where to stream them, every member's scores and reviews, and stats on the club's taste. Members sign in with Google and edit on the site; a Cloudflare Worker verifies the token and commits changes through the GitHub API, and a GitHub Actions pipeline enriches films from OMDb and TMDb and rebuilds the static site.",
-    tech: ["React 19", "TypeScript", "Cloudflare Workers", "Google sign-in", "JWT", "GitHub Actions", "Python", "pandas", "Highcharts", "PWA"],
+    tech: ["React 19", "TypeScript", "Cloudflare Workers", "Google sign-in", "JWT", "GitHub Actions", "Python", "Highcharts", "PWA"],
     imageUrl: "/images/filmclub1.png",
     heroClip: { video: "/demos/criterion-hero.mp4", poster: "/demos/criterion-hero.poster.webp" },
     gallery: [
